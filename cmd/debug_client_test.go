@@ -27,6 +27,7 @@ func TestNewSimpleClientWritesCliDebugSummary(t *testing.T) {
 			},
 		},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 	var out bytes.Buffer
 	ctx.debugLogger = &DebugLogger{enabled: true, out: &out}
 
@@ -68,6 +69,7 @@ func TestNewSimpleClientUsesProfileEndpointWhenNoFlag(t *testing.T) {
 			},
 		},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 
 	var out bytes.Buffer
 	ctx.debugLogger = &DebugLogger{enabled: true, out: &out}

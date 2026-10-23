@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"encoding/json"
 	"io/ioutil"
 	"os"
 	"path/filepath"
@@ -76,5 +77,25 @@ func withConfigDirForTest(dir string) func() {
 	}
 	return func() {
 		configFileDirFunc = oldFunc
+	}
+}
+
+// useConfigOnDiskForTest 把内存中的配置写入独立的临时配置目录。凭证与 profile 选择由
+// SDK（defaults.SelectCliProfile / NewCliOrDefaultCredentials）从 config.json 读取，
+// 因此依赖 profile 选择的测试需要让磁盘上的配置与 ctx.config 一致。
+func useConfigOnDiskForTest(t *testing.T, cfg *Configure) {
+	t.Helper()
+	dir := tempDirForTest(t)
+	restore := withConfigDirForTest(dir)
+	t.Cleanup(func() {
+		restore()
+		_ = os.RemoveAll(dir)
+	})
+	data, err := json.Marshal(cfg)
+	if err != nil {
+		t.Fatalf("marshal config: %v", err)
+	}
+	if err := ioutil.WriteFile(filepath.Join(dir, ConfigFile), data, 0600); err != nil {
+		t.Fatalf("write config: %v", err)
 	}
 }

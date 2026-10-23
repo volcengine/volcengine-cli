@@ -127,6 +127,7 @@ func TestValidateForceCallAcceptsProfileEndpointForUnlistedService(t *testing.T)
 			},
 		},
 	}
+	useConfigOnDiskForTest(t, c.config)
 	parser := NewParser([]string{"---force", "---version", "2024-01-01"})
 	if _, err := parser.ReadArgs(c); err != nil {
 		t.Fatalf("ReadArgs returned error: %v", err)
@@ -180,6 +181,7 @@ func TestValidateForceCallRejectsProfileEndpointWhenResolverStandard(t *testing.
 			},
 		},
 	}
+	useConfigOnDiskForTest(t, c.config)
 	parser := NewParser([]string{"---force", "---version", "2024-01-01"})
 	if _, err := parser.ReadArgs(c); err != nil {
 		t.Fatalf("ReadArgs returned error: %v", err)
@@ -205,6 +207,7 @@ func TestValidateForceCallAcceptsExplicitEndpointWithStandardResolver(t *testing
 			},
 		},
 	}
+	useConfigOnDiskForTest(t, c.config)
 	parser := NewParser([]string{"---force", "---version", "2024-01-01", "---endpoint", "open.volcengineapi.com"})
 	if _, err := parser.ReadArgs(c); err != nil {
 		t.Fatalf("ReadArgs returned error: %v", err)
@@ -266,6 +269,7 @@ func TestValidateForceCallUsesNonCurrentProfileEndpoint(t *testing.T) {
 			"prod":    {Name: "prod", Endpoint: "prod.volcengineapi.com"},
 		},
 	}
+	useConfigOnDiskForTest(t, c.config)
 	parser := NewParser([]string{"---force", "---version", "2024-01-01", "---profile", "prod"})
 	if _, err := parser.ReadArgs(c); err != nil {
 		t.Fatalf("ReadArgs returned error: %v", err)
@@ -281,6 +285,7 @@ func TestValidateForceCallRejectsMissingProfile(t *testing.T) {
 		Current:  "default",
 		Profiles: map[string]*Profile{"default": {Name: "default", Endpoint: "open.volcengineapi.com"}},
 	}
+	useConfigOnDiskForTest(t, c.config)
 	parser := NewParser([]string{"---force", "---version", "2024-01-01", "---profile", "missing"})
 	if _, err := parser.ReadArgs(c); err != nil {
 		t.Fatalf("ReadArgs returned error: %v", err)

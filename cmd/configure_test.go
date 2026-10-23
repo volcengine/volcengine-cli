@@ -440,6 +440,7 @@ func TestNewSimpleClientProfileOverrideNotFound(t *testing.T) {
 			},
 		},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 
 	f, _ := ctx.fixedFlags.AddByName("profile")
 	f.SetValue("nonexistent")
@@ -477,6 +478,7 @@ func TestNewSimpleClientProfileOverrideValid(t *testing.T) {
 			},
 		},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 
 	f, _ := ctx.fixedFlags.AddByName("profile")
 	f.SetValue("prod")
@@ -506,6 +508,7 @@ func TestNewSimpleClientRegionOverride(t *testing.T) {
 			},
 		},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 
 	f, _ := ctx.fixedFlags.AddByName("region")
 	f.SetValue("cn-shanghai")
@@ -536,6 +539,7 @@ func TestNewSimpleClientEndpointOverride(t *testing.T) {
 			},
 		},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 
 	f, _ := ctx.fixedFlags.AddByName("endpoint")
 	f.SetValue("override.example.com")
@@ -567,6 +571,7 @@ func TestNewSimpleClientProfileProxyConfig(t *testing.T) {
 			},
 		},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 
 	client, err := NewSimpleClient(ctx)
 	if err != nil {
@@ -598,6 +603,7 @@ func TestNewSimpleClientNoProfileAllowsDefaultChainWithoutExplicitCredentials(t 
 		Current:  "",
 		Profiles: map[string]*Profile{},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 
 	// Default chain providers, including IMDS, resolve credentials when a request is sent.
 	// Client construction must not require an explicit local credential signal.
@@ -628,6 +634,7 @@ func TestNewSimpleClientNoProfileMissingCredentialAndRegionReportsCredentialFirs
 		Current:  "",
 		Profiles: map[string]*Profile{},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 
 	_, err := NewSimpleClient(ctx)
 	if err == nil {
@@ -658,6 +665,7 @@ func TestNewSimpleClientEmptyCurrentIgnoresDefaultProfile(t *testing.T) {
 			},
 		},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 
 	// Empty Current must fall back to the default credential chain, NOT silently
 	// adopt the "default" profile. Region therefore comes from the environment
@@ -695,6 +703,7 @@ func TestNewSimpleClientCurrentTakesPriorityOverEnvProfile(t *testing.T) {
 			},
 		},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 
 	// Profile selection priority is ---profile > Current > VOLCENGINE_PROFILE, so
 	// the configured Current (default) wins over VOLCENGINE_PROFILE=prod.
@@ -724,6 +733,7 @@ func TestNewSimpleClientEnvProfileUsedWhenCurrentEmpty(t *testing.T) {
 			},
 		},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 
 	// With empty Current, VOLCENGINE_PROFILE selects the profile.
 	client, err := NewSimpleClient(ctx)
@@ -755,6 +765,7 @@ func TestNewSimpleClientProfileMissingEndpointFallsBackToEnv(t *testing.T) {
 			},
 		},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 
 	// Endpoint priority is ---endpoint > profile.Endpoint > VOLCENGINE_ENDPOINT, so
 	// an empty profile endpoint falls back to the environment variable.
@@ -777,6 +788,7 @@ func TestNewSimpleClientNoProfileUsesDefaultChain(t *testing.T) {
 		Current:  "",
 		Profiles: map[string]*Profile{},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 
 	client, err := NewSimpleClient(ctx)
 	if err != nil {
@@ -797,6 +809,7 @@ func TestNewSimpleClientNoProfileMissingRegion(t *testing.T) {
 		Current:  "",
 		Profiles: map[string]*Profile{},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 
 	_, err := NewSimpleClient(ctx)
 	if err == nil {
@@ -824,6 +837,7 @@ func TestNewSimpleClientProfileMissingRegion(t *testing.T) {
 			},
 		},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 
 	_, err := NewSimpleClient(ctx)
 	if err == nil {
@@ -851,6 +865,7 @@ func TestNewSimpleClientProfileMissingRegionFallsBackToEnv(t *testing.T) {
 			},
 		},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 
 	client, err := NewSimpleClient(ctx)
 	if err != nil {
@@ -876,6 +891,7 @@ func TestNewSimpleClientRegionOverrideFixesEmptyProfileRegion(t *testing.T) {
 			},
 		},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 
 	f, _ := ctx.fixedFlags.AddByName("region")
 	f.SetValue("cn-shanghai")
@@ -899,6 +915,7 @@ func TestNewSimpleClientRegionOverrideFixesEmptyEnvRegion(t *testing.T) {
 		Current:  "",
 		Profiles: map[string]*Profile{},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 
 	f, _ := ctx.fixedFlags.AddByName("region")
 	f.SetValue("ap-southeast-1")
@@ -1132,6 +1149,7 @@ func withTestCtxConfig(t *testing.T, cfg *Configure) func() {
 	t.Helper()
 	old := ctx.config
 	ctx.config = cfg
+	useConfigOnDiskForTest(t, ctx.config)
 	return func() { ctx.config = old }
 }
 

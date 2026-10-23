@@ -15,6 +15,8 @@ When a service command creates an SDK client, credentials and runtime settings a
 3. The profile named by `VOLCENGINE_PROFILE` or `VOLCSTACK_PROFILE`.
 4. The SDK default credential chain: environment variables, OIDC, CLI config provider, ECS instance role, and other SDK providers.
 
+Steps 2 and 3 use only the first non-empty name (`current` first). If that profile does not exist, the default credential chain is used. Once a profile is selected, credential environment variables such as `VOLCENGINE_ACCESS_KEY` do not override it. This selection is implemented by `defaults.NewCliOrDefaultCredentials` in the Volcengine Go SDK, so tools built on the SDK can resolve credentials the same way as `ve`.
+
 Region priority:
 
 1. `--region`
@@ -219,11 +221,11 @@ If `--profile` is empty, the interactive flow lets you press Enter and defaults 
 
 ### Daily Auto-Refresh
 
-When the current profile is an SSO profile, service commands automatically check and refresh STS temporary credentials:
+When the current profile is an SSO profile, service commands automatically check and refresh credentials:
 
-- Reuse `session-token` when it has not expired.
-- If STS credentials are missing or expired, use cached SSO access token plus `account-id` / `role-name` to request new STS credentials and write them back to the profile.
-- If the SSO access token is expired or close to expiry, only a silent refresh with refresh token is attempted. Service commands do not automatically open a browser.
+- Reuse the profile's `session-token` when it has not expired.
+- Otherwise, use the cached SSO access token plus `account-id` / `role-name` to request STS credentials. The new STS credentials are used for the current command only and are no longer written back to the profile.
+- If the SSO access token is expired or close to expiry, only a silent refresh with refresh token is attempted, and the new access token is written back to `~/.volcengine/sso/cache` so later commands and other tools built on the Volcengine SDK can reuse it. Service commands do not automatically open a browser.
 - If cache is missing, refresh token is missing, client registration expired, or refresh fails, the command asks you to run `ve sso login`.
 
 ### SSO Login
@@ -265,7 +267,7 @@ Logout does not delete SSO profiles, delete sso-session configuration, or clear 
 
 ## Console Login
 
-Console Login uses the OAuth 2.0 Device Authorization Grant and caches temporary STS credentials locally.
+Console Login uses the OAuth 2.0 Device Authorization Grant and caches temporary STS credentials locally. When the STS credentials expire, service commands renew them silently with the cached refresh token and write them back to the cache, so later commands and other tools built on the Volcengine SDK can reuse them.
 
 ```shell
 # Log in with the default profile. If region is omitted, the CLI prompts for it

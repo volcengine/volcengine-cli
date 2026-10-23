@@ -10,7 +10,6 @@ import (
 	"os/user"
 	"runtime"
 	"strings"
-	"time"
 )
 
 func IsRepeatedField(f string) bool {
@@ -82,20 +81,5 @@ func OpenBrowser(url string) error {
 		return exec.Command("open", url).Start()
 	default:
 		return fmt.Errorf("无法自动打开浏览器，请手动访问")
-	}
-}
-
-func UnixTimestampToTime(ts int64) time.Time {
-	switch {
-	case ts >= 1e18: // 纳秒
-		return time.Unix(0, ts)
-	case ts >= 1e15: // 微秒
-		return time.Unix(0, ts*int64(time.Microsecond))
-	case ts >= 1e12: // 毫秒
-		sec := ts / 1000
-		nsec := (ts % 1000) * int64(time.Millisecond)
-		return time.Unix(sec, nsec)
-	default: // 秒
-		return time.Unix(ts, 0)
 	}
 }
