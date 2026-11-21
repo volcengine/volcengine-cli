@@ -11,7 +11,6 @@
 
 > 火山引擎 CLI（`ve`）是火山引擎的统一命令行入口，面向开发者、自动化脚本与 AI Agent，提供通用 OpenAPI 调用、凭证与 profile 管理、SSO/Console Login、Proxy-CLI、Skill 与 MCP 能力。
 >
-> - 当前版本：v2.0.1（见 [GitHub Releases](https://github.com/volcengine/volcengine-cli/releases)）
 > - 安装：`npm install -g @volcengine/cli`（Release 预编译包与源码编译见下文）
 > - 官方文档：[入门指南](./docs/1-GettingStarted-zh.md)（完整目录见文末「文档」节）
 

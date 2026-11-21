@@ -11,7 +11,6 @@ To help us improve your experience with Volcengine SKILL & CLI, we invite you to
 
 > Volcengine CLI (`ve`) is the unified command-line entry point for Volcengine, for developers, automation scripts and AI agents: generic OpenAPI calls, credential and profile management, SSO/Console Login, Proxy-CLI, Skills and MCP.
 >
-> - Current version: v2.0.1 (see [GitHub Releases](https://github.com/volcengine/volcengine-cli/releases))
 > - Install: `npm install -g @volcengine/cli` (prebuilt release binaries and source build documented below)
 > - Official docs: [Getting Started](./docs/1-GettingStarted.md) (full index in the Documentation section below)
 
