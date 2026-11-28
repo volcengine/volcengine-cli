@@ -1,7 +1,7 @@
 {
   "name": "@volcengine/cli",
   "version": "1.2.2",
-  "description": "Volcengine CLI npm installer",
+  "description": "Volcengine CLI (ve): the unified command-line tool for Volcengine OpenAPI calls, credentials and profiles, SSO, Proxy-CLI, Skills and MCP",
   "bin": {
     "ve": "bin/ve"
   },
@@ -22,6 +22,10 @@
     "火山引擎"
   ],
   "license": "Apache-2.0",
+  "homepage": "https://github.com/volcengine/volcengine-cli#readme",
+  "bugs": {
+    "url": "https://github.com/volcengine/volcengine-cli/issues"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/volcengine/volcengine-cli"
