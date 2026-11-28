@@ -183,7 +183,7 @@ func profileCredentialIdentity(profile *Profile) string {
 	if profile == nil {
 		return ""
 	}
-	mode := strings.ToLower(strings.TrimSpace(profile.Mode))
+	mode := normalizeProfileMode(profile.Mode)
 	accessKey := profile.AccessKey
 	if mode == ModeSSO || mode == ModeConsoleLogin {
 		accessKey = ""

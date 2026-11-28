@@ -38,7 +38,7 @@ Endpoint 的最终优先级是：
 | `ak` | AK/SK 静态凭证，默认模式 | `access-key`, `secret-key` |
 | `sso` | SSO 单点登录 | 通过 `ve configure sso` 配置 |
 | `console-login` | 控制台 OAuth 登录换取临时 STS 凭证 | 通过 `ve login` 写入 |
-| `ramrolearn` | 使用 AK/SK 调 STS AssumeRole | `access-key`, `secret-key`, `role-name`, `account-id` |
+| `iamrole` | 使用 AK/SK 调 STS AssumeRole | `access-key`, `secret-key`, `role-name`, `account-id` |
 | `oidc` | 使用 OIDC Token 换取临时凭证 | `oidc-token-file`, `role-trn` |
 | `ecsrole` | ECS 实例角色，通过 IMDS 获取凭证 | `role-name` |
 
@@ -68,7 +68,7 @@ ve configure set --profile sts-dev --region cn-beijing \
 ### AssumeRole
 
 ```shell
-ve configure set --profile ram-dev --mode ramrolearn --region cn-beijing \
+ve configure set --profile role-dev --mode iamrole --region cn-beijing \
   --access-key AK --secret-key SK \
   --role-name YourRoleName --account-id 2100000000
 ```
@@ -92,7 +92,7 @@ ve configure set --profile ecs-role --mode ecsrole --region cn-beijing \
 
 ```shell
 profile: 配置名称。新建或修改 profile 时必填。
-mode: 凭证模式。可选 ak, sso, console-login, ramrolearn, oidc, ecsrole；未传时新 profile 默认为 ak。
+mode: 凭证模式。可选 ak, sso, console-login, iamrole, oidc, ecsrole；未传时新 profile 默认为 ak。
 access-key: AK。
 secret-key: SK。
 session-token: 临时凭证 Session Token。
@@ -103,8 +103,8 @@ http-proxy: SSL 关闭时 SDK 使用的 HTTP 代理。
 https-proxy: SDK 使用的 HTTPS 代理。
 disable-ssl: 是否禁用 SSL。只在显式传参时写入。
 use-dual-stack: 是否启用双栈 endpoint。只在显式传参时写入。
-role-name: ramrolearn 和 ecsrole 模式必填。
-account-id: ramrolearn 模式必填。
+role-name: iamrole 和 ecsrole 模式必填。
+account-id: iamrole 模式必填。
 oidc-token-file: oidc 模式必填。
 role-trn: oidc 模式必填。
 login-session: console-login 模式字段，由 ve login 写入，不建议手动配置。

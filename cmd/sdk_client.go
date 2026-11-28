@@ -465,7 +465,7 @@ func debugCredentialMode(profile *Profile) string {
 	if profile == nil {
 		return "default-chain"
 	}
-	mode := strings.ToLower(strings.TrimSpace(profile.Mode))
+	mode := normalizeProfileMode(profile.Mode)
 	if mode == "" {
 		return ModeAK
 	}

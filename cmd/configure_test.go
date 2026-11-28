@@ -121,36 +121,36 @@ func TestValidateProfileModeAkValid(t *testing.T) {
 	}
 }
 
-func TestValidateProfileModeRamRoleArnRequiresAllFields(t *testing.T) {
+func TestValidateProfileModeIamRoleRequiresAllFields(t *testing.T) {
 	// missing account-id
 	err := validateProfileMode(&Profile{
 		Name:      "test",
-		Mode:      ModeRamRoleArn,
+		Mode:      ModeIamRole,
 		AccessKey: "ak",
 		SecretKey: "sk",
 		RoleName:  "role",
 	})
 	if err == nil {
-		t.Fatal("expected ramrolearn mode to require account-id")
+		t.Fatal("expected iamrole mode to require account-id")
 	}
 
 	// missing role-name
 	err = validateProfileMode(&Profile{
 		Name:      "test",
-		Mode:      ModeRamRoleArn,
+		Mode:      ModeIamRole,
 		AccessKey: "ak",
 		SecretKey: "sk",
 		AccountId: "123",
 	})
 	if err == nil {
-		t.Fatal("expected ramrolearn mode to require role-name")
+		t.Fatal("expected iamrole mode to require role-name")
 	}
 }
 
-func TestValidateProfileModeRamRoleArnValid(t *testing.T) {
+func TestValidateProfileModeIamRoleValid(t *testing.T) {
 	err := validateProfileMode(&Profile{
 		Name:      "test",
-		Mode:      ModeRamRoleArn,
+		Mode:      ModeIamRole,
 		AccessKey: "ak",
 		SecretKey: "sk",
 		RoleName:  "role",
@@ -158,7 +158,7 @@ func TestValidateProfileModeRamRoleArnValid(t *testing.T) {
 		Region:    "cn-beijing",
 	})
 	if err != nil {
-		t.Fatalf("expected ramrolearn mode to be valid, got error: %v", err)
+		t.Fatalf("expected iamrole mode to be valid, got error: %v", err)
 	}
 }
 
@@ -1527,7 +1527,7 @@ func TestConfigureSetHelpIncludesCredentialExamples(t *testing.T) {
 	out := b.String()
 	for _, want := range []string{
 		"ve configure set --profile test --region cn-beijing --access-key ak --secret-key sk",
-		"ve configure set --profile test-ram --mode ramrolearn",
+		"ve configure set --profile test-role --mode iamrole",
 		"ve configure set --profile test-oidc --mode oidc",
 		"ve configure set --profile test-ecs --mode ecsrole",
 	} {

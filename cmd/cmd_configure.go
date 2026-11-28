@@ -102,11 +102,11 @@ func newConfigureSetCmd() *cobra.Command {
       1. if profile not exist, add new;
       2. if profile exist, modify target field
 
-  supported modes: ak, sso, console-login, ramrolearn, oidc, ecsrole
+  supported modes: ak, sso, console-login, iamrole, oidc, ecsrole
 
 Examples:
   ve configure set --profile test --region cn-beijing --access-key ak --secret-key sk
-  ve configure set --profile test-ram --mode ramrolearn --region cn-beijing --access-key ak --secret-key sk --role-name YourRoleName --account-id 2100000000
+  ve configure set --profile test-role --mode iamrole --region cn-beijing --access-key ak --secret-key sk --role-name YourRoleName --account-id 2100000000
   ve configure set --profile test-oidc --mode oidc --region cn-beijing --oidc-token-file /path/to/oidc/token --role-trn trn:iam::2100000000:role/YourRoleName
   ve configure set --profile test-ecs --mode ecsrole --region cn-beijing --role-name YourEcsRoleName`),
 		DisableFlagsInUseLine: true,
@@ -115,7 +115,7 @@ Examples:
 	cmd.SetUsageTemplate(configureActionUsageTemplate())
 
 	cmd.Flags().StringVar(&profileFlags.Name, "profile", "", tr("target profile name"))
-	cmd.Flags().StringVar(&profileFlags.Mode, "mode", "", tr("credential mode (ak, sso, console-login, ramrolearn, oidc, ecsrole)"))
+	cmd.Flags().StringVar(&profileFlags.Mode, "mode", "", tr("credential mode (ak, sso, console-login, iamrole, oidc, ecsrole)"))
 	cmd.Flags().StringVar(&profileFlags.AccessKey, "access-key", "", tr("your access key(AK)"))
 	cmd.Flags().StringVar(&profileFlags.SecretKey, "secret-key", "", tr("your secret key(SK)"))
 	cmd.Flags().StringVar(&profileFlags.Region, "region", "", tr("your region"))
@@ -125,8 +125,8 @@ Examples:
 	cmd.Flags().StringVar(&profileFlags.HTTPSProxy, "https-proxy", "", tr("HTTPS proxy URL used by the SDK"))
 	cmd.Flags().StringVar(&profileFlags.SessionToken, "session-token", "", tr("your session token"))
 	cmd.Flags().StringVar(&profileFlags.SsoSessionName, "sso-session", "", tr("your sso session name"))
-	cmd.Flags().StringVar(&profileFlags.AccountId, "account-id", "", tr("your account id (required for ramrolearn mode)"))
-	cmd.Flags().StringVar(&profileFlags.RoleName, "role-name", "", tr("your role name (required for ramrolearn/ecsrole mode)"))
+	cmd.Flags().StringVar(&profileFlags.AccountId, "account-id", "", tr("your account id (required for iamrole mode)"))
+	cmd.Flags().StringVar(&profileFlags.RoleName, "role-name", "", tr("your role name (required for iamrole/ecsrole mode)"))
 	cmd.Flags().StringVar(&profileFlags.OidcTokenFile, "oidc-token-file", "", tr("path to OIDC token file (required for oidc mode)"))
 	cmd.Flags().StringVar(&profileFlags.RoleTrn, "role-trn", "", tr("role TRN (required for oidc mode)"))
 
@@ -141,7 +141,7 @@ Examples:
 
 // validateProfileMode 校验 profile 的 mode 及其必填参数
 func validateProfileMode(profile *Profile) error {
-	mode := strings.ToLower(strings.TrimSpace(profile.Mode))
+	mode := normalizeProfileMode(profile.Mode)
 	switch mode {
 	case "", ModeAK:
 		if profile.AccessKey == "" {
@@ -156,18 +156,18 @@ func validateProfileMode(profile *Profile) error {
 		if profile.LoginSession == "" {
 			return trErrorf("mode %q requires login-session; run 've login' first", ModeConsoleLogin)
 		}
-	case ModeRamRoleArn:
+	case ModeIamRole:
 		if profile.AccessKey == "" {
-			return trErrorf("mode %q requires --access-key", ModeRamRoleArn)
+			return trErrorf("mode %q requires --access-key", ModeIamRole)
 		}
 		if profile.SecretKey == "" {
-			return trErrorf("mode %q requires --secret-key", ModeRamRoleArn)
+			return trErrorf("mode %q requires --secret-key", ModeIamRole)
 		}
 		if profile.RoleName == "" {
-			return trErrorf("mode %q requires --role-name", ModeRamRoleArn)
+			return trErrorf("mode %q requires --role-name", ModeIamRole)
 		}
 		if profile.AccountId == "" {
-			return trErrorf("mode %q requires --account-id", ModeRamRoleArn)
+			return trErrorf("mode %q requires --account-id", ModeIamRole)
 		}
 	case ModeOIDC:
 		if profile.OidcTokenFile == "" {
@@ -181,7 +181,7 @@ func validateProfileMode(profile *Profile) error {
 			return trErrorf("mode %q requires --role-name", ModeEcsRole)
 		}
 	default:
-		return trErrorf("unsupported mode %q, supported modes: ak, sso, console-login, ramrolearn, oidc, ecsrole", mode)
+		return trErrorf("unsupported mode %q, supported modes: ak, sso, console-login, iamrole, oidc, ecsrole", mode)
 	}
 	return nil
 }

@@ -181,7 +181,7 @@ result = {"instances": len(instances), "types": len(details)}
 - SSO profile：绑定 SSO session、账号和角色，CLI 刷新临时 STS 密钥；
 - Console Login profile：绑定 login session 和账号，登录缓存刷新；
 - AK profile：绑定 AccessKey，SecretKey 或 SessionToken 可以变化；
-- 角色类 profile（`ramrolearn`、`oidc`、`ecsrole`）：绑定源 AccessKey 和角色目标（`RoleTrn`、`AccountId`、`RoleName`、OIDC token 文件）。
+- 角色类 profile（`iamrole`、`oidc`、`ecsrole`）：绑定源 AccessKey 和角色目标（`RoleTrn`、`AccountId`、`RoleName`、OIDC token 文件）。
 
 默认凭证链和请求 Header 凭证按 AccessKey ID 绑定。本地无法证明轮换后的密钥属于同一主体，因此密钥轮换按身份变化处理。任何身份变化都会在发送前以 `IdentityChanged` 拒绝该调用，并结束运行，状态为 `aborted`。未指定 `region` 的调用使用绑定的默认 Region，即使运行期间 profile 的 Region 发生变化。
 
