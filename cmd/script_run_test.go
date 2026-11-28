@@ -417,6 +417,7 @@ func TestScriptBindingRejectsRoleTargetChangeBeforeSending(t *testing.T) {
 	defer cleanup()
 	profile := &Profile{Name: "default", Mode: ModeIamRole, AccessKey: "base-ak", SecretKey: "base-sk", Region: "cn-beijing", AccountId: "account-a", RoleName: "role-a", Endpoint: mock.server.URL}
 	cfg := &Configure{Current: "default", Profiles: map[string]*Profile{"default": profile}}
+	useConfigOnDiskForTest(t, cfg)
 	base, err := newVolcengineMCPInvoker(cfg, "default", "")
 	if err != nil {
 		t.Fatal(err)
