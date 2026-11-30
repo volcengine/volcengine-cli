@@ -491,12 +491,28 @@ func debugLogClientConfig(ctx *Context, info debugClientConfig) {
 	)
 }
 
+// clientConfigWithErrorProvider 对应新版 SDK Session.ClientConfigWithError。
+type clientConfigWithErrorProvider interface {
+	ClientConfigWithError(serviceName string, cfgs ...*volcengine.Config) (client.Config, error)
+}
+
 func (s *SdkClient) initClient(svc string, version string) (*client.Client, error) {
 	if s == nil || s.Session == nil {
 		return nil, fmt.Errorf("failed to initialize SDK client for service %q: session is not configured", svc)
 	}
-	config := s.Session.ClientConfig(svc)
-	// SDK 的 ClientConfig 会吞掉 endpoint resolver 错误并返回零值配置。
+	// 较新的 SDK 提供 ClientConfigWithError：ClientConfig 解析失败时返回非空骨架配置，
+	// 错误延迟到请求 Validate 阶段才暴露。优先使用前者，在构造阶段就返回可读错误。
+	// 通过接口断言调用，兼容尚未提供该方法的旧版 SDK。
+	var config client.Config
+	if withErr, ok := interface{}(s.Session).(clientConfigWithErrorProvider); ok {
+		var err error
+		if config, err = withErr.ClientConfigWithError(svc); err != nil {
+			return nil, fmt.Errorf("failed to initialize SDK client for service %q: %w", svc, err)
+		}
+	} else {
+		config = s.Session.ClientConfig(svc)
+	}
+	// 旧版 SDK 的 ClientConfig 会吞掉 endpoint resolver 错误并返回零值配置。
 	// 调用方可能传入 SDK 尚未收录的 service，必须在解引用前转成可读错误，避免 CLI panic。
 	if config.Config == nil {
 		return nil, fmt.Errorf("failed to initialize SDK client for service %q: endpoint or service configuration could not be resolved", svc)
