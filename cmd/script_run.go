@@ -96,6 +96,11 @@ func (s *scriptAPIInvoker) Invoke(ctx context.Context, call scriptrun.Call) (map
 		}
 		service = resolved
 	} else if !rootSupport.IsValidAction(service, call.API) {
+		// An action that exists only in a retired version keeps the
+		// retirement and migration message, as on the command line.
+		if d, ok := retiredServiceWithAction(service, call.API); ok {
+			return nil, rejected(scriptErrorRetiredAPI, d.retiredCallError().Error())
+		}
 		return nil, rejected(scriptErrorUnsupportedAPI, fmt.Sprintf(tr("unsupported API %s.%s; use search_api to find supported service codes and actions"), call.Service, call.API))
 	}
 	// Retired API versions are blocked before any request, as for the CLI and call_api.

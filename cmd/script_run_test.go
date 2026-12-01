@@ -1141,3 +1141,42 @@ result = errors
 		t.Fatalf("requests = %+v, want none", requests)
 	}
 }
+
+// A script in the earlier call_api(service, api) form that names an action
+// existing only in the retired RDS MySQL 2018-01-01 gets RetiredAPI with the
+// migration message, as the command line does; nothing is sent.
+func TestScriptRunRetiredOnlyActionKeepsMigrationMessage(t *testing.T) {
+	mock := newScriptMockAPI(t)
+	dir, _ := setupScriptProfile(t, mock.server.URL)
+	if err := safety.SavePolicy(dir, &safety.Policy{Enabled: true, Rules: []safety.Rule{{Pattern: "*:*", Action: safety.ActionAllow}}}); err != nil {
+		t.Fatal(err)
+	}
+	report := runScriptForTest(t, `
+codes = []
+for service in ("rdsmysql", "rds_mysql", "rdsmysqlv2"):
+    try:
+        await call_api(service, "ListDBInstances")
+        codes.append("sent")
+    except APIError as error:
+        codes.append(error.code + ": " + str(error))
+result = codes
+`, scriptrun.DefaultLimits())
+	if report.Status != scriptrun.RunStatusSucceeded {
+		t.Fatalf("run = %s / %+v", report.Status, report.Error)
+	}
+	var codes []string
+	if err := json.Unmarshal(report.Result.Result, &codes); err != nil {
+		t.Fatalf("result %s: %v", report.Result.Result, err)
+	}
+	if len(codes) != 3 {
+		t.Fatalf("codes = %q", codes)
+	}
+	for _, code := range codes {
+		if !strings.HasPrefix(code, scriptErrorRetiredAPI+": ") || !strings.Contains(code, "has been retired") || !strings.Contains(code, "rdsmysqlv2") {
+			t.Errorf("code = %q, want RetiredAPI with the migration message", code)
+		}
+	}
+	if requests := mock.snapshot(); len(requests) != 0 {
+		t.Fatalf("requests = %+v, want none", requests)
+	}
+}
