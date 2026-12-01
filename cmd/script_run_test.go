@@ -44,12 +44,13 @@ func scriptTestPython(t *testing.T) string {
 }
 
 type scriptAPIRequest struct {
-	Action     string
-	Query      map[string]string
-	AccessKey  string
-	Region     string
-	Token      string
-	Authorized bool
+	SignedService string
+	Action        string
+	Query         map[string]string
+	AccessKey     string
+	Region        string
+	Token         string
+	Authorized    bool
 }
 
 // scriptMockAPI is a Volcengine OpenAPI mock that records signed requests.
@@ -85,6 +86,9 @@ func (m *scriptMockAPI) serve(w http.ResponseWriter, r *http.Request) {
 		scope := strings.Split(strings.SplitN(authorization[start+len("Credential="):], ",", 2)[0], "/")
 		if len(scope) >= 3 {
 			request.AccessKey, request.Region, request.Authorized = scope[0], scope[2], true
+		}
+		if len(scope) >= 4 {
+			request.SignedService = scope[3]
 		}
 	}
 	m.mu.Lock()
@@ -1033,5 +1037,84 @@ result = codes
 	}
 	if requests := mock.snapshot(); len(requests) != 0 {
 		t.Fatalf("retired API calls reached the API: %+v", requests)
+	}
+}
+
+// A script names an API as the MCP tools do, by service code, API version and
+// action. The request is signed for that service and sent with that version.
+// The earlier call_api(service, api, ...) form with a CLI service name still
+// runs, so scripts written before the version was added keep working.
+func TestScriptRunCallAPIForms(t *testing.T) {
+	mock := newScriptMockAPI(t)
+	dir, _ := setupScriptProfile(t, mock.server.URL)
+	if err := safety.SavePolicy(dir, &safety.Policy{Enabled: true, Rules: []safety.Rule{{Pattern: "*:*", Action: safety.ActionAllow}}}); err != nil {
+		t.Fatal(err)
+	}
+	report := runScriptForTest(t, `
+await call_api("rds_mysql", "2022-01-01", "DescribeDBInstances", {"PageSize": 10})
+await call_api("iam", "2021-08-01", "CreateProject", {"ProjectName": "p"})
+await call_api("IAM", "2018-01-01", "ListUsers")
+await call_api("ecs", version="2020-04-01", api="DescribeInstances", parameters={"MaxResults": 1})
+await call_api("ecs", "2020-04-01", api="DescribeInstances")
+# earlier form: CLI service name, no version
+await call_api("ecs", "DescribeInstances", {"MaxResults": 1})
+await call_api("rdsmysqlv2", "DescribeDBInstances")
+await call_api("iam20210801", "CreateProject", None, "cn-shanghai")
+codes = []
+for arguments in (("iam", "2099-01-01", "CreateProject"), ("iam", "2018-01-01", "CreateProject"), ("no_such", "2020-04-01", "X"), ("rds_mysql", "2018-01-01", "CreateDBInstance")):
+    try:
+        await call_api(*arguments)
+        codes.append("sent")
+    except APIError as error:
+        codes.append(error.code + ": " + str(error))
+result = codes
+`, scriptrun.DefaultLimits())
+	if report.Status != scriptrun.RunStatusSucceeded {
+		t.Fatalf("run = %s / %+v", report.Status, report.Error)
+	}
+	want := []struct{ service, version, action, region string }{
+		{"rds_mysql", "2022-01-01", "DescribeDBInstances", "cn-beijing"},
+		{"iam", "2021-08-01", "CreateProject", "cn-beijing"},
+		{"iam", "2018-01-01", "ListUsers", "cn-beijing"},
+		{"ecs", "2020-04-01", "DescribeInstances", "cn-beijing"},
+		{"ecs", "2020-04-01", "DescribeInstances", "cn-beijing"},
+		{"ecs", "2020-04-01", "DescribeInstances", "cn-beijing"},
+		{"rds_mysql", "2022-01-01", "DescribeDBInstances", "cn-beijing"},
+		{"iam", "2021-08-01", "CreateProject", "cn-shanghai"},
+	}
+	requests := mock.snapshot()
+	if len(requests) != len(want) {
+		t.Fatalf("requests = %d, want %d: %+v", len(requests), len(want), requests)
+	}
+	for i, request := range requests {
+		got := struct{ service, version, action, region string }{request.SignedService, request.Query["Version"], request.Action, request.Region}
+		if got != want[i] {
+			t.Errorf("request %d = %+v, want %+v", i+1, got, want[i])
+		}
+	}
+	var codes []string
+	if err := json.Unmarshal(report.Result.Result, &codes); err != nil {
+		t.Fatalf("result %s: %v", report.Result.Result, err)
+	}
+	wantCodes := []string{
+		scriptErrorUnsupportedAPI + `: unsupported version "2099-01-01" of service "iam"; supported versions: 2018-01-01, 2021-08-01`,
+		scriptErrorUnsupportedAPI + `: unsupported API iam 2018-01-01 CreateProject; CreateProject is in version 2021-08-01 of iam`,
+		scriptErrorUnsupportedAPI + `: unsupported service "no_such"; use search_api or list_services to find supported services`,
+		scriptErrorRetiredAPI,
+	}
+	for i, code := range codes {
+		if i >= len(wantCodes) || !strings.HasPrefix(code, wantCodes[i]) {
+			t.Errorf("rejected call %d = %q, want prefix %q", i+1, code, wantCodes[i])
+		}
+	}
+	if len(codes) != len(wantCodes) {
+		t.Fatalf("rejected calls = %v", codes)
+	}
+	// The journal records the version the script asked for.
+	if call := report.Result.Calls[0]; call.Service != "rds_mysql" || call.Version != "2022-01-01" || call.API != "DescribeDBInstances" {
+		t.Errorf("journal entry = %+v", call)
+	}
+	if call := report.Result.Calls[5]; call.Service != "ecs" || call.Version != "" {
+		t.Errorf("journal entry of the earlier form = %+v", call)
 	}
 }

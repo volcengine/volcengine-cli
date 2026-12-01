@@ -45,10 +45,13 @@ const (
 	ErrorCodeInvalidRequest    = "InvalidRequest"
 )
 
-// Call is one API request issued by a script.
+// Call is one API request issued by a script. Version is empty for a call in
+// the earlier call_api(service, api, ...) form, where Service is a CLI
+// service name.
 type Call struct {
 	Seq        int
 	Service    string
+	Version    string
 	API        string
 	Region     string
 	Parameters map[string]interface{}
@@ -104,6 +107,7 @@ type ScriptError struct {
 type JournalEntry struct {
 	Seq        int    `json:"seq"`
 	Service    string `json:"service"`
+	Version    string `json:"version,omitempty"`
 	API        string `json:"api"`
 	Region     string `json:"region,omitempty"`
 	Status     string `json:"status"`

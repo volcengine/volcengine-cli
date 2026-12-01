@@ -7,8 +7,10 @@
 `ve mcp` exposes API discovery, public documentation search and retrieval, single API calls and, when explicitly enabled, multi-API scripts through the Model Context Protocol. It provides these tools:
 
 - `search_api`: the first step for API discovery. Searches the official public Volcengine API catalog by keywords or task and returns compact records. No cloud credentials are needed. See [API search](#api-search).
-- `list_services` / `list_apis`: fallback discovery when `search_api` fails or finds nothing useful. They list every service code supported by the CLI and every supported API of one service.
+- `list_services` / `list_apis`: fallback discovery when `search_api` fails or finds nothing useful. They list every service code and API version supported by the CLI (one entry per version) and every supported API of one service version.
 - `get_api_parameters`: inspect request parameters, types, required fields, and an example.
+
+Every MCP tool identifies an API the way the official API catalog does: by service code, API version and action (for example `iam`, `2021-08-01`, `CreateProject`). `list_apis`, `get_api_parameters` and `call_api` require `service` and `version`; pass them unchanged from `search_api`, `list_services` or `list_apis`. Service codes match case-insensitively. CLI command names such as `iam20210801` are not accepted by the MCP tools.
 - `call_api`: call one API supported by the CLI per tool call. Volcengine IAM evaluates the cloud credential, and the local CLI safety policy is checked before credentials are resolved or a request is sent.
 - `run_script` (opt-in, stdio only): run a Python script that orchestrates several API calls with loops, branches, pagination, data processing and bounded concurrency. See [run_script](#run_script).
 - `search_docs`: search public Volcengine documentation, optionally filter by service code, and return titles, URLs, and text snippets. This tool does not require cloud credentials.
@@ -114,8 +116,8 @@ Every `call_api` request reloads and evaluates `~/.volcengine/safety-policy.json
 `search_api` calls the official public endpoint `https://api.volcengine.com/api/common/search/all-new` with an anonymous `GET` and the parameters `Query`, `Type=api`, `Limit` and `Offset`. It sends no cloud credentials, signature, cookies or client ID, and needs no configuration. Requests time out after 15 seconds.
 
 - **Arguments:** `query` (required, up to 1,000 characters), `limit` (1–50, default 10; the endpoint returns at most 50 records per page) and `offset` (default 0). For the next page, pass `NextOffset` as `offset`; it is absent on the last page. The endpoint reports `Total` and does not filter by service.
-- **Output:** compact JSON, to save tokens: `{"Total":…,"NextOffset":…,"APIs":[{"action":…,"service":…,"version":…,"FullContent":…,"score":…}]}`. Each record has exactly these five fields, taken unchanged from the official row: `BizInfo.Action`, `BizInfo.ServiceCode`, `BizInfo.Version`, `FullContent` and `Score`. The catalog can return several versions of an action and APIs this CLI does not support; records are returned as published. Rows without a service code and action are skipped.
-- **Parameters:** search results are not parameter definitions. Use `get_api_parameters` for the parameters this CLI sends; `call_api` always uses the CLI's built-in version of a service, which `list_apis` and `get_api_parameters` describe.
+- **Output:** compact JSON, to save tokens: `{"Total":…,"NextOffset":…,"APIs":[{"action":…,"service":…,"version":…,"FullContent":…,"score":…,"supported":…,"supported_versions":[…]}]}`. The first five fields are taken unchanged from the official row: `BizInfo.Action`, `BizInfo.ServiceCode`, `BizInfo.Version`, `FullContent` and `Score`. `supported` tells whether this CLI can call the API at that version; when it is `false`, `supported_versions` lists the versions of the service that this CLI can call the action in, and is absent when there are none. The catalog can return several versions of an action and APIs this CLI does not support; records are returned as published. Rows without a service code and action are skipped.
+- **Parameters:** search results are not parameter definitions. Use `get_api_parameters` with the record's service, version and action for the parameters this CLI sends.
 - **Errors:** an endpoint error (for example HTTP 400 `InvalidParam`) becomes a tool error with the HTTP status, error code, message and `RequestId` (or the `X-Tt-Logid` header), and suggests falling back to `list_services` and `list_apis`. Invalid JSON, a missing `Result` and responses larger than 4 MiB are protocol errors.
 
 <a id="run_script"></a>
@@ -134,7 +136,7 @@ ve mcp --enable-run-script
 ### Script contract
 
 - CPython 3.9 or newer, standard library only. Third-party packages and `pip` are not part of the contract; the ve-managed runtime is CPython 3.12.15. Top-level `await` is allowed.
-- `await call_api(service, api, parameters=None, region=None)` calls one API and returns the full response object; the API data is under `response["Result"]`, for example `response["Result"]["Vpcs"]`. Use the same service codes and actions as `call_api`; `parameters` is a dict.
+- `await call_api(service, version, api, parameters=None, region=None)` calls one API and returns the full response object; the API data is under `response["Result"]`, for example `response["Result"]["Vpcs"]`. Use the same service codes, versions and actions as `call_api`; `parameters` is a dict. Scripts written for the earlier `call_api(service, api, parameters=None, region=None)`, with a CLI service name and no version, still run.
 - Failures raise `APIError` with `.code`, `.status`, `.request_id` and `.seq`. `.status` is `rejected` (not sent), `failed` (the API returned an error) or `unknown` (the request may have reached the API, for example after a per-call timeout or cancellation).
 - `args` holds the tool's `args` input. Assign a JSON-serializable value to the global `result`. `print()` and stderr output are captured into `output` (64 KiB by default; truncation is flagged). Output cannot corrupt the protocol: the worker moves the protocol to private file descriptors and points stdout at the output stream.
 - Use `asyncio.gather` for concurrency. At most `max_concurrency` calls are in flight; extra calls wait.
@@ -144,14 +146,14 @@ import asyncio
 
 instances, token = [], ""
 while True:
-    page = await call_api("ecs", "DescribeInstances", {"MaxResults": 100, "NextToken": token})
+    page = await call_api("ecs", "2020-04-01", "DescribeInstances", {"MaxResults": 100, "NextToken": token})
     instances += page["Result"]["Instances"]
     token = page["Result"].get("NextToken", "")
     if not token:
         break
 
 types = sorted({i["InstanceTypeId"] for i in instances})
-details = await asyncio.gather(*[call_api("ecs", "DescribeInstanceTypes", {"InstanceTypeIds.1": t}) for t in types])
+details = await asyncio.gather(*[call_api("ecs", "2020-04-01", "DescribeInstanceTypes", {"InstanceTypeIds.1": t}) for t in types])
 result = {"instances": len(instances), "types": len(details)}
 ```
 

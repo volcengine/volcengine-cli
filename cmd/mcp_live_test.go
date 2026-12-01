@@ -104,7 +104,7 @@ func callLiveMCPAPI(t *testing.T, client *mcpclient.Client) {
 	result, err := client.CallTool(ctx, &protocol.CallToolRequest{
 		Name: "call_api",
 		Arguments: map[string]interface{}{
-			"service": "sts", "api": "GetCallerIdentity", "parameters": map[string]interface{}{},
+			"service": "sts", "version": "2018-01-01", "api": "GetCallerIdentity", "parameters": map[string]interface{}{},
 		},
 	})
 	if err != nil {

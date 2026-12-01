@@ -7,8 +7,10 @@
 `ve mcp` 通过 Model Context Protocol 暴露 API 检索、公开文档检索与读取、单次 API 调用，以及显式开启后的多 API 脚本编排能力，提供以下 Tool：
 
 - `search_api`：API 发现的首选工具。按关键词或任务描述检索火山引擎官方公开 API 目录，返回精简记录，无需云账号凭证。详见 [API 检索](#api-检索)。
-- `list_services` / `list_apis`：`search_api` 失败或没有找到合适结果时的兜底方式，分别列出 CLI 支持的全部服务（service code），以及某个服务支持的全部 API。
+- `list_services` / `list_apis`：`search_api` 失败或没有找到合适结果时的兜底方式，分别列出 CLI 支持的全部服务 service code 与 API 版本（每个版本一条），以及某个服务版本支持的全部 API。
 - `get_api_parameters`：查询请求参数、类型、必填项和示例。
+
+所有 MCP Tool 都按官方 API 目录的方式标识一个 API：service code、API 版本和 action（例如 `iam`、`2021-08-01`、`CreateProject`）。`list_apis`、`get_api_parameters` 和 `call_api` 的 `service` 与 `version` 为必填，请原样使用 `search_api`、`list_services` 或 `list_apis` 返回的值。service code 不区分大小写。MCP Tool 不接受 `iam20210801` 这类 CLI 命令名。
 - `call_api`：每次 Tool 调用执行一个 CLI 支持的 API。火山引擎 IAM 对云凭证进行权限判断；本地 CLI 安全策略会在解析凭证和发送请求之前执行检查。
 - `run_script`（需显式开启，仅 stdio）：运行 Python 脚本编排多个 API 调用，支持循环、分支、分页、数据处理和有上限的并发。详见 [run_script](#run_script)。
 - `search_docs`：搜索公开的火山引擎文档，可按 service code 过滤，并返回标题、URL 和正文摘要。该工具无需云账号凭证。
@@ -114,8 +116,8 @@ MCP API 调用按以下顺序解析 Region：
 `search_api` 以匿名 `GET` 请求调用官方公开接口 `https://api.volcengine.com/api/common/search/all-new`，参数为 `Query`、`Type=api`、`Limit` 和 `Offset`。不发送云凭证、签名、Cookie 或客户端 ID，也无需任何配置。请求超时时间为 15 秒。
 
 - **参数**：`query`（必填，最多 1,000 个字符）、`limit`（1–50，默认 10；接口每页最多返回 50 条）和 `offset`（默认 0）。翻页时把返回的 `NextOffset` 作为下一次的 `offset`；最后一页不返回 `NextOffset`。接口会返回 `Total`，不支持按服务过滤。
-- **输出**：为节省 token，返回紧凑 JSON：`{"Total":…,"NextOffset":…,"APIs":[{"action":…,"service":…,"version":…,"FullContent":…,"score":…}]}`。每条记录只包含这五个字段，原样取自官方结果行的 `BizInfo.Action`、`BizInfo.ServiceCode`、`BizInfo.Version`、`FullContent` 和 `Score`。目录可能返回同一 action 的多个版本，也可能返回本 CLI 不支持的 API；记录按官方结果原样返回。缺少 service code 或 action 的行会被跳过。
-- **参数**：检索结果不是参数定义。请使用 `get_api_parameters` 查询本 CLI 发送的参数；`call_api` 始终使用 CLI 内置的服务版本，即 `list_apis` 和 `get_api_parameters` 所描述的版本。
+- **输出**：为节省 token，返回紧凑 JSON：`{"Total":…,"NextOffset":…,"APIs":[{"action":…,"service":…,"version":…,"FullContent":…,"score":…,"supported":…,"supported_versions":[…]}]}`。前五个字段原样取自官方结果行的 `BizInfo.Action`、`BizInfo.ServiceCode`、`BizInfo.Version`、`FullContent` 和 `Score`。`supported` 表示本 CLI 能否按该版本调用此 API；为 `false` 时，`supported_versions` 列出本 CLI 可调用该 action 的服务版本，没有则不返回。目录可能返回同一 action 的多个版本，也可能返回本 CLI 不支持的 API；记录按官方结果原样返回。缺少 service code 或 action 的行会被跳过。
+- **参数**：检索结果不是参数定义。请用记录中的 service、version 和 action 调用 `get_api_parameters`，查询本 CLI 发送的参数。
 - **错误**：接口错误（例如 HTTP 400 `InvalidParam`）会转为 Tool 错误，包含 HTTP 状态码、错误码、错误信息和 `RequestId`（或 `X-Tt-Logid` Header），并提示改用 `list_services` 和 `list_apis` 兜底。响应不是合法 JSON、缺少 `Result` 或超过 4 MiB 时视为协议错误。
 
 <a id="run_script"></a>
@@ -134,7 +136,7 @@ ve mcp --enable-run-script
 ### 脚本约定
 
 - CPython 3.9 及以上版本，仅限标准库。第三方包和 `pip` 不属于约定范围；CLI 管理的 Python 运行时为 CPython 3.12.15。支持顶层 `await`。
-- `await call_api(service, api, parameters=None, region=None)` 调用一个 API 并返回完整响应对象；API 数据位于 `response["Result"]` 下，例如 `response["Result"]["Vpcs"]`。service code 和 action 与 `call_api` 相同，`parameters` 为 dict。
+- `await call_api(service, version, api, parameters=None, region=None)` 调用一个 API 并返回完整响应对象；API 数据位于 `response["Result"]` 下，例如 `response["Result"]["Vpcs"]`。service code、版本和 action 与 `call_api` 相同，`parameters` 为 dict。为旧写法 `call_api(service, api, parameters=None, region=None)`（使用 CLI 服务名、不带版本）编写的脚本仍可运行。
 - 失败时抛出 `APIError`，包含 `.code`、`.status`、`.request_id` 和 `.seq`。`.status` 为 `rejected`（未发送）、`failed`（API 返回错误）或 `unknown`（请求可能已到达 API，例如单次调用超时或取消后）。
 - 全局变量 `args` 为 Tool 的 `args` 输入。将可 JSON 序列化的值赋给全局变量 `result`。`print()` 和 stderr 输出会被收集到 `output`（默认 64 KiB，截断时会标记）。输出不会破坏协议：worker 会把协议迁移到私有文件描述符，并把 stdout 指向输出流。
 - 使用 `asyncio.gather` 实现并发。同时进行中的调用最多为 `max_concurrency` 个，超出的调用会排队等待。
@@ -144,14 +146,14 @@ import asyncio
 
 instances, token = [], ""
 while True:
-    page = await call_api("ecs", "DescribeInstances", {"MaxResults": 100, "NextToken": token})
+    page = await call_api("ecs", "2020-04-01", "DescribeInstances", {"MaxResults": 100, "NextToken": token})
     instances += page["Result"]["Instances"]
     token = page["Result"].get("NextToken", "")
     if not token:
         break
 
 types = sorted({i["InstanceTypeId"] for i in instances})
-details = await asyncio.gather(*[call_api("ecs", "DescribeInstanceTypes", {"InstanceTypeIds.1": t}) for t in types])
+details = await asyncio.gather(*[call_api("ecs", "2020-04-01", "DescribeInstanceTypes", {"InstanceTypeIds.1": t}) for t in types])
 result = {"instances": len(instances), "types": len(details)}
 ```
 

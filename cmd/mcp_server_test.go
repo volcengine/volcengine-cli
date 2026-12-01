@@ -159,7 +159,7 @@ func TestMCPCallAPIForwardsExplicitSafetyApproval(t *testing.T) {
 	registerMCPTools(registrar, rootSupport, recordingMCPInvoker{calls: calls}, &fakeDocsModule{}, nil, nil)
 
 	result, err := registrar.handlers["call_api"](context.Background(), &protocol.CallToolRequest{Arguments: map[string]interface{}{
-		"service": "sts", "api": "GetCallerIdentity", "yes": true,
+		"service": "sts", "version": "2018-01-01", "api": "GetCallerIdentity", "yes": true,
 	}})
 	if err != nil || result.IsError {
 		t.Fatalf("call_api result = %#v, error = %v", result, err)
@@ -173,7 +173,7 @@ func TestMCPCallAPIRejectsNonBooleanSafetyApproval(t *testing.T) {
 	registrar := &recordingMCPRegistrar{}
 	registerMCPTools(registrar, rootSupport, stubMCPInvoker{}, &fakeDocsModule{}, nil, nil)
 	result, err := registrar.handlers["call_api"](context.Background(), &protocol.CallToolRequest{Arguments: map[string]interface{}{
-		"service": "sts", "api": "GetCallerIdentity", "yes": "true",
+		"service": "sts", "version": "2018-01-01", "api": "GetCallerIdentity", "yes": "true",
 	}})
 	if err != nil || !result.IsError {
 		t.Fatalf("call_api result = %#v, error = %v", result, err)
@@ -195,8 +195,8 @@ func TestMCPCallAPIRegionIsOptionalAndValidated(t *testing.T) {
 		arguments map[string]interface{}
 		want      string
 	}{
-		{name: "omitted", arguments: map[string]interface{}{"service": "sts", "api": "GetCallerIdentity"}},
-		{name: "provided", arguments: map[string]interface{}{"service": "sts", "api": "GetCallerIdentity", "region": "ap-southeast-1"}, want: "ap-southeast-1"},
+		{name: "omitted", arguments: map[string]interface{}{"service": "sts", "version": "2018-01-01", "api": "GetCallerIdentity"}},
+		{name: "provided", arguments: map[string]interface{}{"service": "sts", "version": "2018-01-01", "api": "GetCallerIdentity", "region": "ap-southeast-1"}, want: "ap-southeast-1"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			result, err := handler(context.Background(), &protocol.CallToolRequest{Arguments: test.arguments})
@@ -210,7 +210,7 @@ func TestMCPCallAPIRegionIsOptionalAndValidated(t *testing.T) {
 	}
 
 	result, err := handler(context.Background(), &protocol.CallToolRequest{Arguments: map[string]interface{}{
-		"service": "sts", "api": "GetCallerIdentity", "region": "invalid/region",
+		"service": "sts", "version": "2018-01-01", "api": "GetCallerIdentity", "region": "invalid/region",
 	}})
 	if err != nil || !result.IsError {
 		t.Fatalf("invalid region result = %#v, error = %v", result, err)
@@ -613,7 +613,7 @@ func testMCPHTTPProtocol(t *testing.T, transportName string) {
 	}
 	assertMCPClientTools(t, client)
 	result, err := client.CallTool(context.Background(), &protocol.CallToolRequest{
-		Name: "call_api", Arguments: map[string]interface{}{"service": "sts", "api": "GetCallerIdentity", "region": "ap-southeast-1", "parameters": map[string]interface{}{}},
+		Name: "call_api", Arguments: map[string]interface{}{"service": "sts", "version": "2018-01-01", "api": "GetCallerIdentity", "region": "ap-southeast-1", "parameters": map[string]interface{}{}},
 	})
 	if err != nil || result.IsError {
 		t.Fatalf("CallTool() result = %#v, error = %v", result, err)

@@ -45,13 +45,14 @@ func mcpCallAPIInputSchema(approvalDescription string) json.RawMessage {
 	}{
 		Type: "object",
 		Properties: map[string]property{
-			"service":    {Type: "string"},
+			"service":    {Type: "string", Description: "OpenAPI service code, as returned by search_api, list_services and list_apis."},
+			"version":    {Type: "string", Description: "API version of the service, as returned by search_api, list_services and list_apis (for example 2020-04-01)."},
 			"api":        {Type: "string"},
 			"region":     {Type: "string", Description: "Override the region for this API call.", Pattern: "^[A-Za-z0-9][A-Za-z0-9-]{0,127}$"},
 			"parameters": {Type: "object", AdditionalProperties: true},
 			"yes":        {Type: "boolean", Description: approvalDescription},
 		},
-		Required: []string{"service", "api"},
+		Required: []string{"service", "version", "api"},
 	}
 	// This closed type contains only strings, booleans, maps and slices, so
 	// marshaling cannot fail. Descriptions are escaped by encoding/json.
@@ -70,13 +71,17 @@ type mcpAPISearchModule interface {
 
 // mcpAPISearchItem is one search result with only the official identity,
 // FullContent and upstream score, to save tokens. Parameters come from
-// get_api_parameters.
+// get_api_parameters. Supported tells whether this CLI can call the API at
+// that version; when it cannot, SupportedVersions lists the versions of the
+// service that have the action.
 type mcpAPISearchItem struct {
-	Action      string  `json:"action"`
-	Service     string  `json:"service"`
-	Version     string  `json:"version"`
-	FullContent string  `json:"FullContent"`
-	Score       float64 `json:"score"`
+	Action            string   `json:"action"`
+	Service           string   `json:"service"`
+	Version           string   `json:"version"`
+	FullContent       string   `json:"FullContent"`
+	Score             float64  `json:"score"`
+	Supported         bool     `json:"supported"`
+	SupportedVersions []string `json:"supported_versions,omitempty"`
 }
 
 type mcpAPISearchResult struct {
@@ -87,10 +92,12 @@ type mcpAPISearchResult struct {
 
 const mcpDiscoveryFallbackHint = "fall back to list_services and list_apis"
 
-func newMCPAPISearchResult(result apisearch.SearchResult) mcpAPISearchResult {
+func newMCPAPISearchResult(support *RootSupport, result apisearch.SearchResult) mcpAPISearchResult {
 	compact := mcpAPISearchResult{Total: result.Total, NextOffset: result.NextOffset, APIs: make([]mcpAPISearchItem, 0, len(result.APIs))}
 	for _, record := range result.APIs {
-		compact.APIs = append(compact.APIs, mcpAPISearchItem{Action: record.Action, Service: record.ServiceCode, Version: record.Version, FullContent: record.FullContent, Score: record.Score})
+		item := mcpAPISearchItem{Action: record.Action, Service: record.ServiceCode, Version: record.Version, FullContent: record.FullContent, Score: record.Score}
+		item.Supported, item.SupportedVersions = mcpAPISupport(support, record.ServiceCode, record.Version, record.Action)
+		compact.APIs = append(compact.APIs, item)
 	}
 	return compact
 }
@@ -98,7 +105,7 @@ func newMCPAPISearchResult(result apisearch.SearchResult) mcpAPISearchResult {
 // registerMCPTools registers the MCP tools. scriptRunner is nil unless
 // trusted local script execution was explicitly enabled.
 func registerMCPTools(registrar mcpToolRegistrar, support *RootSupport, invoker mcpAPIInvoker, docsModule mcpDocsModule, searchModule mcpAPISearchModule, scriptRunner mcpScriptRunner) {
-	searchAPITool := protocol.NewToolWithRawSchema("search_api", "Start API discovery here. Searches the official public Volcano Engine API catalog (no credentials needed) and returns, per result, only action, service, version, FullContent and score as published by the catalog. Get the parameters this CLI sends with get_api_parameters; call_api uses the CLI's built-in version of the service. Use NextOffset as offset for more results. If the search fails or finds nothing useful, fall back to list_services and list_apis.", json.RawMessage(`{"type":"object","properties":{"query":{"type":"string","description":"Keywords or a natural-language task.","minLength":1,"maxLength":1000},"limit":{"type":"integer","description":"Page size.","minimum":1,"maximum":50,"default":10},"offset":{"type":"integer","description":"Number of records to skip; use NextOffset from the previous page.","minimum":0,"default":0}},"required":["query"],"additionalProperties":false}`))
+	searchAPITool := protocol.NewToolWithRawSchema("search_api", "Start API discovery here. Searches the official public Volcano Engine API catalog (no credentials needed) and returns, per result, action, service, version, FullContent and score as published by the catalog. Pass service, version and action unchanged to get_api_parameters and call_api. supported tells whether this CLI can call the API at that version; when it is false, supported_versions lists the versions of the service that this CLI can call the action in (none if absent). Use NextOffset as offset for more results. If the search fails or finds nothing useful, fall back to list_services and list_apis.", json.RawMessage(`{"type":"object","properties":{"query":{"type":"string","description":"Keywords or a natural-language task.","minLength":1,"maxLength":1000},"limit":{"type":"integer","description":"Page size.","minimum":1,"maximum":50,"default":10},"offset":{"type":"integer","description":"Number of records to skip; use NextOffset from the previous page.","minimum":0,"default":0}},"required":["query"],"additionalProperties":false}`))
 	searchAPITool.Annotations = mcpExternalReadOnlyToolAnnotations()
 	registrar.RegisterTool(searchAPITool, func(ctx context.Context, request *protocol.CallToolRequest) (*protocol.CallToolResult, error) {
 		if searchModule == nil {
@@ -120,30 +127,34 @@ func registerMCPTools(registrar mcpToolRegistrar, support *RootSupport, invoker 
 		if err != nil {
 			return mcpErrorResult(fmt.Errorf("%w; %s", err, mcpDiscoveryFallbackHint)), nil
 		}
-		return mcpCompactJSONResult(newMCPAPISearchResult(result))
+		return mcpCompactJSONResult(newMCPAPISearchResult(support, result))
 	})
 
-	listServicesTool := protocol.NewToolWithRawSchema("list_services", "Fallback discovery when search_api fails or finds nothing useful: list every Volcano Engine service code supported by this CLI. Use the returned service code with list_apis.", json.RawMessage(`{"type":"object","properties":{}}`))
+	listServicesTool := protocol.NewToolWithRawSchema("list_services", "Fallback discovery when search_api fails or finds nothing useful: list every Volcano Engine service code and API version supported by this CLI. A service with several API versions has one entry per version. Use the returned service and version with list_apis.", json.RawMessage(`{"type":"object","properties":{}}`))
 	listServicesTool.Annotations = mcpReadOnlyToolAnnotations()
 	registrar.RegisterTool(listServicesTool, func(_ context.Context, _ *protocol.CallToolRequest) (*protocol.CallToolResult, error) {
 		return mcpJSONResult(listMCPServices(support))
 	})
 
-	listAPIsTool := protocol.NewToolWithRawSchema("list_apis", "Fallback discovery when search_api fails or finds nothing useful: list every supported API action for one Volcano Engine service code returned by list_services.", json.RawMessage(`{"type":"object","properties":{"service":{"type":"string"}},"required":["service"]}`))
+	listAPIsTool := protocol.NewToolWithRawSchema("list_apis", "Fallback discovery when search_api fails or finds nothing useful: list every supported API action of one Volcano Engine service code and API version returned by list_services.", json.RawMessage(`{"type":"object","properties":{"service":{"type":"string"},"version":{"type":"string","description":"API version of the service, as returned by search_api, list_services and list_apis (for example 2020-04-01)."}},"required":["service","version"]}`))
 	listAPIsTool.Annotations = mcpReadOnlyToolAnnotations()
 	registrar.RegisterTool(listAPIsTool, func(_ context.Context, request *protocol.CallToolRequest) (*protocol.CallToolResult, error) {
 		serviceName, err := mcpStringArgument(request.Arguments, "service", true)
 		if err != nil {
 			return mcpErrorResult(err), nil
 		}
-		result, err := listMCPAPIs(support, serviceName)
+		version, err := mcpStringArgument(request.Arguments, "version", true)
+		if err != nil {
+			return mcpErrorResult(err), nil
+		}
+		result, err := listMCPAPIs(support, serviceName, version)
 		if err != nil {
 			return mcpErrorResult(err), nil
 		}
 		return mcpJSONResult(result)
 	})
 
-	getParametersTool := protocol.NewToolWithRawSchema("get_api_parameters", "Get request parameters, types, required fields, and an example for a Volcano Engine API.", json.RawMessage(`{"type":"object","properties":{"service":{"type":"string"},"api":{"type":"string"}},"required":["service","api"]}`))
+	getParametersTool := protocol.NewToolWithRawSchema("get_api_parameters", "Get request parameters, types, required fields, and an example for a Volcano Engine API, identified by service code, API version and action.", json.RawMessage(`{"type":"object","properties":{"service":{"type":"string"},"version":{"type":"string","description":"API version of the service, as returned by search_api, list_services and list_apis (for example 2020-04-01)."},"api":{"type":"string"}},"required":["service","version","api"]}`))
 	getParametersTool.Annotations = mcpReadOnlyToolAnnotations()
 	registrar.RegisterTool(getParametersTool, func(_ context.Context, request *protocol.CallToolRequest) (*protocol.CallToolResult, error) {
 		serviceName, err := mcpStringArgument(request.Arguments, "service", true)
@@ -154,14 +165,18 @@ func registerMCPTools(registrar mcpToolRegistrar, support *RootSupport, invoker 
 		if err != nil {
 			return mcpErrorResult(err), nil
 		}
-		result, err := getMCPAPIParameters(support, serviceName, api)
+		version, err := mcpStringArgument(request.Arguments, "version", true)
+		if err != nil {
+			return mcpErrorResult(err), nil
+		}
+		result, err := getMCPAPIParameters(support, serviceName, version, api)
 		if err != nil {
 			return mcpErrorResult(err), nil
 		}
 		return mcpJSONResult(result)
 	})
 
-	callAPITool := protocol.NewToolWithRawSchema("call_api", "Call any supported Volcano Engine API. Cloud IAM permissions and the local safety policy determine whether the call is allowed.", mcpCallAPIInputSchema(safety.MCPApprovalDescription))
+	callAPITool := protocol.NewToolWithRawSchema("call_api", "Call any supported Volcano Engine API, identified by service code, API version and action. Cloud IAM permissions and the local safety policy determine whether the call is allowed.", mcpCallAPIInputSchema(safety.MCPApprovalDescription))
 	readOnly, destructive, idempotent, openWorld := false, true, false, true
 	callAPITool.Annotations = &protocol.ToolAnnotations{
 		ReadOnlyHint: &readOnly, DestructiveHint: &destructive, IdempotentHint: &idempotent, OpenWorldHint: &openWorld,
@@ -191,7 +206,15 @@ func registerMCPTools(registrar mcpToolRegistrar, support *RootSupport, invoker 
 		if err != nil {
 			return mcpErrorResult(err), nil
 		}
-		result, err := invoker.CallAPI(ctx, serviceName, api, region, parameters, yes)
+		version, err := mcpStringArgument(request.Arguments, "version", true)
+		if err != nil {
+			return mcpErrorResult(err), nil
+		}
+		cliService, err := resolveMCPAPI(support, serviceName, version, api)
+		if err != nil {
+			return mcpErrorResult(err), nil
+		}
+		result, err := invoker.CallAPI(ctx, cliService, api, region, parameters, yes)
 		if err != nil {
 			return mcpErrorResult(err), nil
 		}

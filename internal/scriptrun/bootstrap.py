@@ -111,10 +111,37 @@ def _ve_main():
             elif kind == "cancel":
                 loop.call_soon_threadsafe(cancel_script)
 
-    async def call_api(service, api, parameters=None, region=None):
-        """Call one Volcengine OpenAPI action through the CLI broker."""
+    def split_call_arguments(args, kwargs):
+        # call_api(service, version, api, parameters=None, region=None) is the
+        # contract. The earlier call_api(service, api, parameters=None,
+        # region=None), which names a CLI service and has no version, is still
+        # accepted so scripts written for it keep running: a third positional
+        # argument that is a string can only be the api of the current form.
+        names = ("version", "api", "parameters", "region")
+        if len(args) > len(names):
+            raise TypeError("call_api(service, version, api, parameters=None, region=None) takes at most 5 positional arguments")
+        current = "version" in kwargs or (len(args) >= 2 and isinstance(args[1], str)) or (len(args) == 1 and "api" in kwargs)
+        if not current:
+            names = names[1:]
+        values = dict(zip(names, args))
+        for name, value in kwargs.items():
+            if name not in ("version", "api", "parameters", "region"):
+                raise TypeError("call_api() got an unexpected keyword argument %r" % name)
+            if name in values:
+                raise TypeError("call_api() got multiple values for argument %r" % name)
+            values[name] = value
+        return values.get("version"), values.get("api"), values.get("parameters"), values.get("region")
+
+    async def call_api(service, *args, **kwargs):
+        """Call one Volcengine OpenAPI action through the CLI broker.
+
+        call_api(service, version, api, parameters=None, region=None)
+        """
+        version, api, parameters, region = split_call_arguments(args, kwargs)
         if not isinstance(service, str) or not service:
             raise TypeError("service must be a non-empty string")
+        if version is not None and (not isinstance(version, str) or not version):
+            raise TypeError("version must be a non-empty string")
         if not isinstance(api, str) or not api:
             raise TypeError("api must be a non-empty string")
         if parameters is None:
@@ -125,6 +152,8 @@ def _ve_main():
             raise TypeError("region must be a string")
         call_id = next(ids)
         message = {"type": "call", "id": call_id, "service": service, "api": api, "parameters": parameters}
+        if version:
+            message["version"] = version
         if region:
             message["region"] = region
         future = loop.create_future()

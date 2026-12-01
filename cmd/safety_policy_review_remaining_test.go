@@ -61,7 +61,7 @@ func TestReviewSafetyNullEnabledMeansDisabled(t *testing.T) {
 			}
 			atomic.StoreInt32(&requests, 0)
 			result, err := registrar.handlers["call_api"](callContext, &protocol.CallToolRequest{Arguments: map[string]interface{}{
-				"service": "sts", "api": "GetCallerIdentity",
+				"service": "sts", "version": "2018-01-01", "api": "GetCallerIdentity",
 			}})
 			if err != nil || result == nil {
 				t.Fatalf("call_api transport error: %v, result=%#v", err, result)
