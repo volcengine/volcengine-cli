@@ -34,3 +34,35 @@ func TestRDSMySQLSpellingsCallCurrentVersion(t *testing.T) {
 		t.Errorf("visible services = %s", visible)
 	}
 }
+
+// Actions that exist only in the retired RDS MySQL 2018-01-01 keep the
+// retirement and migration message instead of a generic unsupported action,
+// with or without an explicit --version 2018-01-01. Nothing is sent.
+func TestRDSMySQLRetiredOnlyActionsKeepMigrationMessage(t *testing.T) {
+	reviewSafetyEnvironment(t)
+	withIsolatedInvocationFlags(t)
+	previousHook := executeInvocationHook
+	calls := 0
+	executeInvocationHook = func(_ *Context, _ invocationParams, _ func() (invocationInput, error)) error {
+		calls++
+		return nil
+	}
+	t.Cleanup(func() { executeInvocationHook = previousHook })
+	for _, args := range [][]string{
+		{"rdsmysql", "ListDBInstances"},
+		{"rds_mysql", "ListDBInstanceIPLists", "--InstanceId", "x"},
+		{"rdsmysqlv2", "ListDBInstances"},
+		{"rdsmysql", "ListDBInstances", "--version", "2018-01-01"},
+	} {
+		err := reviewRunAPICommand(t, args...)
+		if err == nil || !strings.Contains(err.Error(), "has been retired") || !strings.Contains(err.Error(), "rdsmysqlv2") {
+			t.Errorf("%v: error = %v, want the retirement message", args, err)
+		}
+	}
+	if err := reviewRunAPICommand(t, "rdsmysqlv2", "NoSuchAction"); err == nil || err.Error() != `"NoSuchAction" is not a supported action of "rdsmysqlv2"` {
+		t.Errorf("unknown action error = %v", err)
+	}
+	if calls != 0 {
+		t.Fatalf("execution calls = %d, want 0", calls)
+	}
+}

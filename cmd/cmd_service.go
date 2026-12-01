@@ -18,11 +18,7 @@ func generateServiceCommands() {
 			continue
 		}
 		validActions := rootSupport.GetAllAction(svc)
-		// 旧版服务默认入口已隐藏，但显式查看帮助时在顶部展示废弃与迁移提示。
 		cmdUsageTemplate := usageTemplate
-		if deprecated, ok := deprecatedServiceByCanonical(svc); ok {
-			cmdUsageTemplate = deprecated.helpNotice() + usageTemplate
-		}
 		spellings := append([]string{svc}, cliServiceSpellings(svc)...)
 		// Each spelling needs its own command tree: a shallow copy leaves the
 		// action's Parent pointing at the canonical service command.

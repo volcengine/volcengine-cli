@@ -35,10 +35,15 @@ func mcpServicesOfCode(support *RootSupport, service string) []string {
 	return services
 }
 
+// mcpVersionsOf lists the API versions of CLI services that can be called.
+// Retired versions are left out, so a hint never points to a version that is
+// then rejected as retired.
 func mcpVersionsOf(support *RootSupport, cliServices []string) string {
 	versions := make([]string, 0, len(cliServices))
 	for _, cliService := range cliServices {
-		versions = append(versions, support.GetVersion(cliService))
+		if _, retired := deprecatedServiceByCanonical(cliService); !retired {
+			versions = append(versions, support.GetVersion(cliService))
+		}
 	}
 	return strings.Join(versions, ", ")
 }
@@ -74,7 +79,7 @@ func resolveMCPAPI(support *RootSupport, service, version, api string) (string, 
 	}
 	var others []string
 	for _, other := range mcpServicesOfCode(support, service) {
-		if support.IsValidAction(other, api) {
+		if _, retired := deprecatedServiceByCanonical(other); !retired && support.IsValidAction(other, api) {
 			others = append(others, other)
 		}
 	}

@@ -98,14 +98,6 @@ func (d deprecatedService) retiredCallError() error {
 	}, "\n"))
 }
 
-// helpNotice 构造旧服务帮助顶部的下线提示（帮助仍可查看，调用一律阻断）。
-func (d deprecatedService) helpNotice() string {
-	return strings.Join([]string{
-		trf("%s API %s has been retired and can no longer be called from the CLI.", d.productName, d.deprecatedVersion),
-		trf("Please migrate to API %s using ve %s.", d.replacementVersion, d.newServiceCommand),
-	}, "\n") + "\n\n"
-}
-
 // cliServiceName 返回命令行服务名（含兼容写法）对应的 RootSupport 包名：去掉下划线；
 // 若结果是已下线且有替代版本的服务（rdsmysql），则使用替代服务（rdsmysqlv2）。
 // 因此 rdsmysql、rds_mysql、rds_mysql_v2 与 rdsmysqlv2 调用同一个服务；
@@ -131,4 +123,16 @@ func cliServiceSpellings(svc string) []string {
 		}
 	}
 	return spellings
+}
+
+// retiredServiceWithAction 查找由 svc 替代、且包含 action 的已下线服务，
+// 用于仅存在于旧版的 action（如 rdsmysql ListDBInstances）：命令行给出下线与迁移提示，
+// 而不是笼统的「不支持的 action」。
+func retiredServiceWithAction(svc, action string) (deprecatedService, bool) {
+	for _, d := range deprecatedServices {
+		if d.newServiceCommand == svc && rootSupport.IsValidAction(d.canonicalService, action) {
+			return d, true
+		}
+	}
+	return deprecatedService{}, false
 }

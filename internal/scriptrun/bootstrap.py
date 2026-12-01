@@ -118,11 +118,13 @@ def _ve_main():
         # accepted so scripts written for it keep running: a third positional
         # argument that is a string can only be the api of the current form.
         names = ("version", "api", "parameters", "region")
-        if len(args) > len(names):
-            raise TypeError("call_api(service, version, api, parameters=None, region=None) takes at most 5 positional arguments")
         current = "version" in kwargs or (len(args) >= 2 and isinstance(args[1], str)) or (len(args) == 1 and "api" in kwargs)
         if not current:
             names = names[1:]
+        if len(args) > len(names):
+            if current:
+                raise TypeError("call_api(service, version, api, parameters=None, region=None) takes at most 5 positional arguments")
+            raise TypeError("call_api(service, api, parameters=None, region=None) takes at most 4 positional arguments")
         values = dict(zip(names, args))
         for name, value in kwargs.items():
             if name not in ("version", "api", "parameters", "region"):

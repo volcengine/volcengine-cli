@@ -101,7 +101,8 @@ MCP API 调用按以下顺序解析 Region：
 ```json
 {
   "service": "ecs",
-  "api": "UpdateInstance",
+  "version": "2020-04-01",
+  "api": "StopInstance",
   "parameters": {"InstanceId": "i-xxxxx"},
   "yes": true
 }
@@ -214,7 +215,7 @@ result = {"instances": len(instances), "types": len(details)}
 执行器可以替换。托管沙箱适配器实现相同的执行器接口：在沙箱中运行 bootstrap worker，并把它的帧转发给 CLI broker，凭证、策略和调用日志都保留在沙箱之外。帧格式为 4 字节大端长度加一个 UTF-8 JSON 对象（协议版本 1）：
 
 - broker → worker：`start`（`code`、`args`）、`result`（`id`、`seq`、`ok`、`data` 或 `error`）、`cancel`；
-- worker → broker：`call`（`id`、`service`、`api`、`region`、`parameters`）、`done`（`result`）、`error`（`type`、`message`、`traceback`）。
+- worker → broker：`call`（`id`、`service`、`version`、`api`、`region`、`parameters`；旧写法 `call_api(service, api, ...)` 不带 `version`）、`done`（`result`）、`error`（`type`、`message`、`traceback`）。
 
 用户代码只会在收到 `start` 之后运行。
 

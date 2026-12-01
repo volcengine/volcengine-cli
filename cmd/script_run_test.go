@@ -1103,3 +1103,41 @@ result = codes
 		t.Errorf("journal entry of the earlier form = %+v", call)
 	}
 }
+
+// Extra positional arguments are rejected with TypeError in both call_api
+// forms, before any request is sent, as call_api(service, api, parameters,
+// region) always did.
+func TestScriptRunCallAPIRejectsExtraArguments(t *testing.T) {
+	mock := newScriptMockAPI(t)
+	dir, _ := setupScriptProfile(t, mock.server.URL)
+	if err := safety.SavePolicy(dir, &safety.Policy{Enabled: true, Rules: []safety.Rule{{Pattern: "*:*", Action: safety.ActionAllow}}}); err != nil {
+		t.Fatal(err)
+	}
+	report := runScriptForTest(t, `
+errors = []
+for arguments in (("vpc", "DescribeVpcs", {}, "cn-shanghai", "EXTRA"), ("vpc", "2020-04-01", "DescribeVpcs", {}, "cn-shanghai", "EXTRA")):
+    try:
+        await call_api(*arguments)
+        errors.append("accepted")
+    except TypeError as error:
+        errors.append(str(error))
+result = errors
+`, scriptrun.DefaultLimits())
+	if report.Status != scriptrun.RunStatusSucceeded {
+		t.Fatalf("run = %s / %+v", report.Status, report.Error)
+	}
+	var errors []string
+	if err := json.Unmarshal(report.Result.Result, &errors); err != nil {
+		t.Fatalf("result %s: %v", report.Result.Result, err)
+	}
+	want := []string{
+		"call_api(service, api, parameters=None, region=None) takes at most 4 positional arguments",
+		"call_api(service, version, api, parameters=None, region=None) takes at most 5 positional arguments",
+	}
+	if strings.Join(errors, "|") != strings.Join(want, "|") {
+		t.Fatalf("errors = %q, want %q", errors, want)
+	}
+	if requests := mock.snapshot(); len(requests) != 0 {
+		t.Fatalf("requests = %+v, want none", requests)
+	}
+}

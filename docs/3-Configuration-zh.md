@@ -222,7 +222,7 @@ pattern 必须且只能包含一个冒号，service 和 action 均不能为空�
 交互式终端命中 `confirm` 时会提示输入 `yes`。Agent 每次先不带 `--yes` 调用，仅遇确认拦截（未发送 API 请求）才简要说明目标和影响，询问是否继续，然后结束当前轮次，等待用户的新回复。确认后由 Agent 内部添加 `--yes` 或 `-y`，按原参数重试一次，无需用户理解或操作此参数。重试后即丢弃批准，即使失败；下次操作重新从不带批准参数开始。这是 Agent 行为约束，不是 CLI 强制的一次性令牌。以下为获批后的重试示例：
 
 ```shell
-ve ecs UpdateInstance --InstanceId i-xxxxx --yes
+ve ecs StopInstance --InstanceId i-xxxxx --yes
 ```
 
 `--yes` 只能跳过 `confirm`，不能绕过 `deny`。MCP 客户端在重试 `call_api` 时传入 `yes: true`，详见 [MCP 服务](6-MCP-zh.md#安全策略)。脚本通过 `run_script` 的 `yes: true`（`ve script run` 使用 `--yes`）整体批准，不遵循 `VOLCENGINE_SAFETY_SKIP_CONFIRM`，详见 [run_script](6-MCP-zh.md#run_script)。

@@ -27,10 +27,6 @@ func generateActionCmd(serviceName string, actionMeta map[string]*VolcengineMeta
 		params := exposedActionParams(meta, apiMeta)
 		publicParameters := exposedActionParameterNames(meta, apiMeta)
 		long := formatActionLong(serviceName, action)
-		if deprecated, ok := deprecatedServiceByCanonical(serviceName); ok {
-			// 旧服务 action 帮助顶部同样展示废弃与迁移提示；Short 保持简洁，不污染动作列表。
-			long = deprecated.helpNotice() + long
-		}
 		actionCmd := &cobra.Command{
 			Use:                action,
 			Short:              formatActionShort(serviceName, action),

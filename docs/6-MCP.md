@@ -101,7 +101,8 @@ Every `call_api` request reloads and evaluates `~/.volcengine/safety-policy.json
 ```json
 {
   "service": "ecs",
-  "api": "UpdateInstance",
+  "version": "2020-04-01",
+  "api": "StopInstance",
   "parameters": {"InstanceId": "i-xxxxx"},
   "yes": true
 }
@@ -214,7 +215,7 @@ If none is usable, the error lists why each local candidate was rejected. The `r
 The executor is replaceable. A hosted sandbox adapter implements the same executor interface: it runs the bootstrap worker inside the sandbox and relays its frames to the CLI broker, which keeps credentials, policy and the journal outside the sandbox. Frames are a 4-byte big-endian length followed by a UTF-8 JSON object (protocol version 1):
 
 - broker → worker: `start` (`code`, `args`), `result` (`id`, `seq`, `ok`, `data` or `error`), `cancel`;
-- worker → broker: `call` (`id`, `service`, `api`, `region`, `parameters`), `done` (`result`), `error` (`type`, `message`, `traceback`).
+- worker → broker: `call` (`id`, `service`, `version`, `api`, `region`, `parameters`; `version` is absent in the earlier `call_api(service, api, ...)` form), `done` (`result`), `error` (`type`, `message`, `traceback`).
 
 User code runs only after `start`.
 

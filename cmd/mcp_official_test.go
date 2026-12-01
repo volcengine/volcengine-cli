@@ -45,6 +45,10 @@ func TestResolveMCPAPI(t *testing.T) {
 		{service: "iam", version: "", api: "CreateProject", wantErr: `unsupported version "" of service "iam"; supported versions: 2018-01-01, 2021-08-01`},
 		{service: "iam", version: "2018-01-01", api: "CreateProject", wantErr: "unsupported API iam 2018-01-01 CreateProject; CreateProject is in version 2021-08-01 of iam"},
 		{service: "iam", version: "2018-01-01", api: "NoSuchAPI", wantErr: "unsupported API iam 2018-01-01 NoSuchAPI; use list_apis to find the supported APIs of this version"},
+		// Hints never point to a retired version: ListDBInstances exists only
+		// in the retired rds_mysql 2018-01-01.
+		{service: "rds_mysql", version: "2022-01-01", api: "ListDBInstances", wantErr: "unsupported API rds_mysql 2022-01-01 ListDBInstances; use list_apis to find the supported APIs of this version"},
+		{service: "rds_mysql", version: "2099-01-01", api: "DescribeDBInstances", wantErr: `unsupported version "2099-01-01" of service "rds_mysql"; supported versions: 2022-01-01`},
 		// CLI service names are not part of the protocol.
 		{service: "iam20210801", version: "2021-08-01", api: "CreateProject", wantErr: `unsupported service "iam20210801"; use search_api or list_services to find supported services`},
 		{service: "rdsmysqlv2", version: "2022-01-01", api: "DescribeDBInstances", wantErr: `unsupported service "rdsmysqlv2"; use search_api or list_services to find supported services`},
@@ -212,5 +216,27 @@ func TestMCPAPISupport(t *testing.T) {
 		if supported != test.supported || strings.Join(versions, ",") != test.versions {
 			t.Errorf("mcpAPISupport(%s, %s, %s) = %v, %v; want %v, [%s]", test.service, test.version, test.api, supported, versions, test.supported, test.versions)
 		}
+	}
+}
+
+// No hint for any action of the retired rds_mysql 2018-01-01 points back to
+// that version, so a model is never sent round in a loop.
+func TestMCPHintsSkipRetiredVersions(t *testing.T) {
+	retiredOnly := 0
+	for _, api := range rootSupport.GetAllAction("rdsmysql") {
+		_, err := resolveMCPAPI(rootSupport, "rds_mysql", "2022-01-01", api)
+		if err == nil {
+			continue
+		}
+		retiredOnly++
+		if strings.Contains(err.Error(), "2018-01-01") {
+			t.Errorf("resolveMCPAPI(rds_mysql, 2022-01-01, %s) = %v", api, err)
+		}
+		if supported, versions := mcpAPISupport(rootSupport, "rds_mysql", "2018-01-01", api); supported || len(versions) != 0 {
+			t.Errorf("mcpAPISupport(rds_mysql, 2018-01-01, %s) = %v, %v", api, supported, versions)
+		}
+	}
+	if retiredOnly == 0 {
+		t.Fatal("expected actions that exist only in rds_mysql 2018-01-01")
 	}
 }
