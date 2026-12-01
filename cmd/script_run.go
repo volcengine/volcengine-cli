@@ -83,8 +83,9 @@ func (s *scriptAPIInvoker) Invoke(ctx context.Context, call scriptrun.Call) (map
 	}
 	// A call names its API by service code, version and action, as the MCP
 	// tools do. A call without a version is in the earlier form, where the
-	// service is a CLI service name.
-	service := call.Service
+	// service is named as on the command line: rdsmysql, rds_mysql and
+	// rds_mysql_v2 call rdsmysqlv2.
+	service := cliServiceName(call.Service)
 	if call.Version != "" {
 		resolved, err := resolveMCPAPI(rootSupport, call.Service, call.Version, call.API)
 		if err != nil {

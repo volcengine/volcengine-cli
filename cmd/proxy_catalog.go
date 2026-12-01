@@ -30,7 +30,7 @@ func reservedProxyCommand(name string) bool {
 	case "ve", "help", "version", "enable-color", "disable-color", "completion", "__complete", "__completeNoDesc", "configure", "docs", "login", "logout", "proxycli", "mcp", "script", "sso", "skills", "skill", "upgrade", internalProxyUpdateCommand, upgrade.InternalUpgradeHelperCommand, upgrade.InternalUpgradeCleanupCommand:
 		return true
 	}
-	return rootSupport.IsValidSvc(strings.ReplaceAll(name, "_", ""))
+	return rootSupport.IsValidSvc(cliServiceName(name))
 }
 func proxyDirectNames(spec proxycli.ToolSpec) []string {
 	names := []string{}

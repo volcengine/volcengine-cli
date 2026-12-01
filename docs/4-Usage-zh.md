@@ -108,7 +108,7 @@ ve ecs DescribeInstances --InstanceIds.1 i-1234567890abcdef0
 ve rdsmysqlv2 DescribeAllowLists --InstanceId mysql-xxxxxx --RegionId cn-beijing
 ```
 
-> RDS MySQL API 2018-01-01 已在 CLI 下线：判定依据是最终请求的 API 版本，而非命令名。只要最终版本为 2018-01-01，调用会立即报不兼容版本错误且不发起请求，包括 `ve rdsmysql` / `ve rds_mysql` 的默认调用、带 `--force` 的调用，以及任意命令显式指定 `--version 2018-01-01`（如 `ve rdsmysqlv2 ... --version 2018-01-01`）。显式指定 `--version 2022-01-01` 的调用不受影响；请将存量脚本迁移到 API 2022-01-01 的 `ve rdsmysqlv2`。
+> RDS MySQL API 2018-01-01 已在 CLI 下线。`ve rdsmysql`、`ve rds_mysql`、`ve rds_mysql_v2` 与 `ve rdsmysqlv2` 都调用 API 2022-01-01，`run_script` 中以这些名字调用 `call_api` 也一样。判定依据是最终请求的 API 版本，而非命令名：显式指定 `--version 2018-01-01`（如 `ve rdsmysqlv2 ... --version 2018-01-01`，含带 `--force` 的调用）会立即报不兼容版本错误且不发起请求。
 
 参数名和值使用空格分隔。当前 CLI 参数语法是：
 

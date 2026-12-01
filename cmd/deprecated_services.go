@@ -105,3 +105,30 @@ func (d deprecatedService) helpNotice() string {
 		trf("Please migrate to API %s using ve %s.", d.replacementVersion, d.newServiceCommand),
 	}, "\n") + "\n\n"
 }
+
+// cliServiceName 返回命令行服务名（含兼容写法）对应的 RootSupport 包名：去掉下划线；
+// 若结果是已下线且有替代版本的服务（rdsmysql），则使用替代服务（rdsmysqlv2）。
+// 因此 rdsmysql、rds_mysql、rds_mysql_v2 与 rdsmysqlv2 调用同一个服务；
+// 显式指定已下线版本（--version 2018-01-01）仍按最终版本阻断。
+func cliServiceName(name string) string {
+	svc := strings.ReplaceAll(name, "_", "")
+	if d, ok := deprecatedServiceByCanonical(svc); ok && d.newServiceCommand != "" {
+		return d.newServiceCommand
+	}
+	return svc
+}
+
+// cliServiceSpellings 返回调用 svc 的其他命令写法：兼容写法，以及由 svc 替代的已下线服务名。
+func cliServiceSpellings(svc string) []string {
+	var spellings []string
+	candidates := append([]string(nil), compatible_support_cmd...)
+	for _, d := range deprecatedServices {
+		candidates = append(candidates, d.canonicalService)
+	}
+	for _, name := range candidates {
+		if name != svc && cliServiceName(name) == svc {
+			spellings = append(spellings, name)
+		}
+	}
+	return spellings
+}

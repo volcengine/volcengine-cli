@@ -119,7 +119,7 @@ func exposedActionParameterNames(meta *VolcengineMeta, apiMeta *ApiMeta) map[str
 }
 
 func publicActionParameterNames(serviceName, action string) map[string]struct{} {
-	serviceName = strings.ReplaceAll(serviceName, "_", "")
+	serviceName = cliServiceName(serviceName)
 	actions := rootSupport.SupportAction[serviceName]
 	if actions == nil || actions[action] == nil {
 		return nil
