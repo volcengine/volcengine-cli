@@ -214,6 +214,11 @@ func registerMCPTools(registrar mcpToolRegistrar, support *RootSupport, invoker 
 		if err != nil {
 			return mcpErrorResult(err), nil
 		}
+		// Retired versions are blocked before the invoker, which words the
+		// error for the command line.
+		if err := mcpRetiredServiceError(support, cliService); err != nil {
+			return mcpErrorResult(err), nil
+		}
 		result, err := invoker.CallAPI(ctx, cliService, api, region, parameters, yes)
 		if err != nil {
 			return mcpErrorResult(err), nil

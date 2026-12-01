@@ -65,8 +65,8 @@ func listMCPAPIs(support *RootSupport, service, version string) ([]mcpAPIResult,
 	if err != nil {
 		return nil, err
 	}
-	if d, ok := deprecatedServiceByCanonical(cliService); ok {
-		return nil, d.retiredCallError()
+	if err := mcpRetiredServiceError(support, cliService); err != nil {
+		return nil, err
 	}
 	service, version = mcpOfficialService(support, cliService)
 	results := make([]mcpAPIResult, 0, len(support.GetAllAction(cliService)))
@@ -86,8 +86,8 @@ func getMCPAPIParameters(support *RootSupport, service, version, api string) (*m
 	if err != nil {
 		return nil, err
 	}
-	if d, ok := deprecatedServiceByCanonical(cliService); ok {
-		return nil, d.retiredCallError()
+	if err := mcpRetiredServiceError(support, cliService); err != nil {
+		return nil, err
 	}
 	service, version = mcpOfficialService(support, cliService)
 	info := support.GetApiInfo(cliService, api)

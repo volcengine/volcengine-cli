@@ -1100,7 +1100,7 @@ result = codes
 		scriptErrorUnsupportedAPI + `: unsupported version "2099-01-01" of service "iam"; supported versions: 2018-01-01, 2021-08-01`,
 		scriptErrorUnsupportedAPI + `: unsupported API iam 2018-01-01 CreateProject; CreateProject is in version 2021-08-01 of iam`,
 		scriptErrorUnsupportedAPI + `: unsupported service "no_such"; use search_api or list_services to find supported services`,
-		scriptErrorRetiredAPI,
+		scriptErrorRetiredAPI + ": RDS MySQL API 2018-01-01 has been retired and is no longer available; use version 2022-01-01 of rds_mysql",
 	}
 	for i, code := range codes {
 		if i >= len(wantCodes) || !strings.HasPrefix(code, wantCodes[i]) {

@@ -102,3 +102,15 @@ func mcpAPISupport(support *RootSupport, service, version, api string) (bool, []
 	}
 	return false, versions
 }
+
+// mcpRetiredServiceError returns the error for a retired API version named
+// through the MCP tools. It points to the replacement version of the same
+// service code, not to a CLI command.
+func mcpRetiredServiceError(support *RootSupport, cliService string) error {
+	d, ok := deprecatedServiceByCanonical(cliService)
+	if !ok {
+		return nil
+	}
+	service, _ := mcpOfficialService(support, cliService)
+	return fmt.Errorf("%s API %s has been retired and is no longer available; use version %s of %s", d.productName, d.deprecatedVersion, d.replacementVersion, service)
+}

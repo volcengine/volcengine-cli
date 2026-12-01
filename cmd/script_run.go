@@ -90,6 +90,9 @@ func (s *scriptAPIInvoker) Invoke(ctx context.Context, call scriptrun.Call) (map
 		if err != nil {
 			return nil, rejected(scriptErrorUnsupportedAPI, err.Error())
 		}
+		if err := mcpRetiredServiceError(rootSupport, resolved); err != nil {
+			return nil, rejected(scriptErrorRetiredAPI, err.Error())
+		}
 		service = resolved
 	} else if !rootSupport.IsValidAction(service, call.API) {
 		return nil, rejected(scriptErrorUnsupportedAPI, fmt.Sprintf(tr("unsupported API %s.%s; use search_api to find supported service codes and actions"), call.Service, call.API))

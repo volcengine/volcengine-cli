@@ -91,8 +91,17 @@ func TestMCPListToolsReturnServiceVersionAPI(t *testing.T) {
 	if !found {
 		t.Error("list_apis(iam, 2021-08-01) does not list CreateProject")
 	}
-	if _, err := listMCPAPIs(rootSupport, "rds_mysql", "2018-01-01"); err == nil || !strings.Contains(err.Error(), "retired") {
-		t.Errorf("list_apis of the retired version error = %v", err)
+	// The retired version points to the current one, not to a CLI command.
+	for name, call := range map[string]func() error{
+		"list_apis": func() error { _, err := listMCPAPIs(rootSupport, "rds_mysql", "2018-01-01"); return err },
+		"get_api_parameters": func() error {
+			_, err := getMCPAPIParameters(rootSupport, "rds_mysql", "2018-01-01", "CreateDBInstance")
+			return err
+		},
+	} {
+		if err := call(); err == nil || err.Error() != "RDS MySQL API 2018-01-01 has been retired and is no longer available; use version 2022-01-01 of rds_mysql" {
+			t.Errorf("%s of the retired version error = %v", name, err)
+		}
 	}
 	parameters, err := getMCPAPIParameters(rootSupport, "RDS_MySQL", "2022-01-01", "DescribeDBInstances")
 	if err != nil || parameters.Service != "rds_mysql" || parameters.Version != "2022-01-01" {
@@ -178,7 +187,7 @@ func TestMCPCallAPIRetiredVersion(t *testing.T) {
 		}
 		return result.Content[0].(*protocol.TextContent).Text
 	}
-	if text := call("2018-01-01"); !strings.Contains(text, "retired") {
+	if text := call("2018-01-01"); text != "RDS MySQL API 2018-01-01 has been retired and is no longer available; use version 2022-01-01 of rds_mysql" {
 		t.Errorf("2018-01-01: %s", text)
 	}
 	if text := call("2022-01-01"); !strings.Contains(text, "blocked by safety policy") {
