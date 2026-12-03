@@ -3,6 +3,8 @@ package cmd
 import (
 	"fmt"
 	"os"
+
+	"github.com/volcengine/volcengine-go-sdk/volcengine/credentials/clicreds"
 )
 
 // ConsoleLogout holds runtime state for the volcengine logout flow.
@@ -135,7 +137,7 @@ func removeLoginCache(loginSession string) error {
 		return trErrorf("resolving cache file path: %w", err)
 	}
 
-	if err := os.Remove(cachePath); err != nil && !os.IsNotExist(err) {
+	if err := clicreds.RemoveTokenCacheFile(cachePath); err != nil {
 		return trErrorf("removing %s: %w", cachePath, err)
 	}
 	return nil

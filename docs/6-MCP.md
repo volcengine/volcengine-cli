@@ -181,7 +181,7 @@ At start, a run binds to the resolved profile, credential source (`profile`, `de
 - SSO profiles: the SSO session, account and role are bound, and the CLI refreshes the temporary STS keys;
 - Console Login profiles: the login session and account are bound, and the login cache refreshes;
 - AK profiles: the access key is bound, and the secret key or session token may change;
-- role-assuming profiles (`ramrolearn`, `oidc`, `ecsrole`): the source access key and the role target (`RoleTrn`, `AccountId`, `RoleName`, OIDC token file) are bound.
+- role-assuming profiles (`iamrole`, `oidc`, `ecsrole`): the source access key and the role target (`RoleTrn`, `AccountId`, `RoleName`, OIDC token file) are bound.
 
 Default-chain and request-header credentials are bound by access key ID. A rotated key cannot be proven to belong to the same principal locally, so it is treated as an identity change. Any identity change rejects the call with `IdentityChanged` before it is sent and ends the run with status `aborted`. A call without a `region` uses the bound default region, even if the profile's region changes during the run.
 

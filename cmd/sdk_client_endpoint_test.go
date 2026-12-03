@@ -45,6 +45,7 @@ func TestResolveClientEndpointPriority(t *testing.T) {
 			},
 		},
 	}
+	useConfigOnDiskForTest(t, c.config)
 
 	// profile resolver/host without flag
 	_, _, profile, err := selectInvocationProfile(c)
@@ -86,6 +87,7 @@ func TestSelectInvocationProfilePriorityAndMissing(t *testing.T) {
 
 	c := NewContext()
 	c.config = cfg
+	useConfigOnDiskForTest(t, c.config)
 	name, source, profile, err := selectInvocationProfile(c)
 	if err != nil || name != "default" || source != "current" || profile == nil {
 		t.Fatalf("current profile: name=%q source=%q profile=%v err=%v", name, source, profile, err)
@@ -93,6 +95,7 @@ func TestSelectInvocationProfilePriorityAndMissing(t *testing.T) {
 
 	c = NewContext()
 	c.config = cfg
+	useConfigOnDiskForTest(t, c.config)
 	parser := NewParser([]string{"---profile", "prod"})
 	if _, err := parser.ReadArgs(c); err != nil {
 		t.Fatalf("ReadArgs: %v", err)
@@ -104,6 +107,7 @@ func TestSelectInvocationProfilePriorityAndMissing(t *testing.T) {
 
 	c = NewContext()
 	c.config = cfg
+	useConfigOnDiskForTest(t, c.config)
 	parser = NewParser([]string{"---profile", "missing"})
 	if _, err := parser.ReadArgs(c); err != nil {
 		t.Fatalf("ReadArgs: %v", err)

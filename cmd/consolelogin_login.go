@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/volcengine/volcengine-cli/util"
+	"github.com/volcengine/volcengine-go-sdk/volcengine/credentials/clicreds"
 )
 
 const scopeAllAll = "Console:All:All"
@@ -347,9 +348,10 @@ func loginCacheFilePath(loginSession string) (string, error) {
 	return filepath.Join(cacheDir, name), nil
 }
 
-// writeLoginCache atomically writes the token cache to disk with 0600
-// permissions. It writes to a temporary file first, then renames.
-func writeLoginCache(cache *LoginTokenCache) (retErr error) {
+// writeLoginCache writes the token cache to disk with 0600 permissions,
+// following the shared token cache protocol implemented by the SDK (cache lock
+// + atomic replace), so it never races with SDK refresh write-backs.
+func writeLoginCache(cache *LoginTokenCache) error {
 	data, err := json.MarshalIndent(cache, "", "  ")
 	if err != nil {
 		return trErrorf("marshalling login cache: %w", err)
@@ -359,35 +361,8 @@ func writeLoginCache(cache *LoginTokenCache) (retErr error) {
 	if err != nil {
 		return err
 	}
-
-	dir := filepath.Dir(cachePath)
-	tmpFile, err := os.CreateTemp(dir, ".tmp-login-cache-*")
-	if err != nil {
-		return trErrorf("creating temp file: %w", err)
-	}
-	tmpName := tmpFile.Name()
-	closed := false
-	defer func() {
-		if retErr != nil {
-			if !closed {
-				_ = tmpFile.Close()
-			}
-			_ = os.Remove(tmpName)
-		}
-	}()
-
-	if _, err := tmpFile.Write(data); err != nil {
-		return trErrorf("writing temp cache file: %w", err)
-	}
-	if err := tmpFile.Close(); err != nil {
-		return trErrorf("closing temp cache file: %w", err)
-	}
-	closed = true
-	if err := os.Chmod(tmpName, 0600); err != nil {
-		return trErrorf("setting cache file permissions: %w", err)
-	}
-	if err := os.Rename(tmpName, cachePath); err != nil {
-		return trErrorf("renaming temp cache file: %w", err)
+	if err := clicreds.SaveTokenCacheFile(cachePath, data); err != nil {
+		return trErrorf("writing login cache %s: %w", cachePath, err)
 	}
 	return nil
 }
@@ -453,9 +428,10 @@ func extractLoginSession(idToken string) (string, error) {
 }
 
 // ---------------------------------------------------------------------------
-// EnsureValidLoginToken checks the cached login token for the given profile,
-// refreshes it if expired, and returns usable STS credentials. It is
-// intended to be called by sdk_client.go before making API calls.
+// EnsureValidLoginToken returns usable STS credentials for the given profile.
+// Reading, refreshing and writing back the login cache is delegated to the SDK
+// (shared token cache protocol), so ve and other CLIs built on the SDK share
+// one cache without refreshing it independently.
 // ---------------------------------------------------------------------------
 
 func EnsureValidLoginToken(cfg *Configure, profileName string) (*STSCredentials, error) {
@@ -463,7 +439,6 @@ func EnsureValidLoginToken(cfg *Configure, profileName string) (*STSCredentials,
 		return nil, trErrorf("no configuration loaded")
 	}
 
-	// 1. Look up profile and its login_session.
 	profile, ok := cfg.Profiles[profileName]
 	if !ok || profile == nil {
 		return nil, trErrorf("profile %q not found in config", profileName)
@@ -472,88 +447,42 @@ func EnsureValidLoginToken(cfg *Configure, profileName string) (*STSCredentials,
 		return nil, trErrorf("profile %q does not have a login_session; run 've login' first", profileName)
 	}
 
-	// 2. Read the token cache.
-	cache, err := readLoginCache(profile.LoginSession)
+	cachePath, err := loginCacheFilePath(profile.LoginSession)
 	if err != nil {
+		return nil, err
+	}
+	if _, err := os.Stat(cachePath); err != nil {
 		return nil, trErrorf("no active session. Please run 've login' first")
 	}
 
-	// 3. Parse STS credentials from the cached access_token.
-	//    access_token in the cache is stored as json.RawMessage.
-	//    It could be a JSON string (quoted) or a JSON object.
-	var accessTokenStr string
-	if err := json.Unmarshal(cache.AccessToken, &accessTokenStr); err != nil {
-		// Not a JSON string; use the raw bytes directly.
-		accessTokenStr = string(cache.AccessToken)
-	}
-
-	creds, err := ParseSTSCredentials(accessTokenStr)
-	if err != nil {
-		return nil, trErrorf("parsing cached STS credentials: %w", err)
-	}
-
-	// 4. Check whether the credentials have expired using issued_at + expires_in.
-	issuedAt, err := time.Parse(time.RFC3339, cache.IssuedAt)
-	if err != nil {
-		return nil, trErrorf("parsing issued_at %q: %w", cache.IssuedAt, err)
-	}
-	expiration := issuedAt.Add(time.Duration(cache.ExpiresIn) * time.Second)
-
-	// 5. If still valid (with a 60-second safety buffer), return immediately.
-	if time.Now().UTC().Before(expiration.Add(-60 * time.Second)) {
-		return creds, nil
-	}
-
-	// 6. Token expired; attempt refresh.
-	if cache.RefreshToken == "" {
-		return nil, trErrorf(
-			"no refresh token available. Session expired. Please run 've login' to re-authenticate",
-		)
-	}
-
-	endpointURL := cache.EndpointURL
-	if endpointURL == "" {
-		endpointURL = defaultConsoleEndpoint
-	}
-
-	oauthClient := NewConsoleOAuthClient(&ConsoleOAuthClientConfig{
-		EndpointURL: endpointURL,
-	})
-
-	tokenResp, err := oauthClient.ExchangeToken(context.Background(), &ConsoleTokenRequest{
-		GrantType:    "refresh_token",
-		RefreshToken: cache.RefreshToken,
-		ClientID:     cache.ClientID,
-		Scope:        cache.Scope,
-	})
+	result, err := clicreds.RefreshConsoleLoginToken(filepath.Dir(cachePath), profile.LoginSession)
 	if err != nil {
 		return nil, trErrorf(
 			"failed to refresh session token. Please run 've login' to re-authenticate. %w", err,
 		)
 	}
+	warnLoginCachePersistError(result.PersistErr)
+	return &STSCredentials{
+		AccessKeyID:     result.Value.AccessKeyID,
+		SecretAccessKey: result.Value.SecretAccessKey,
+		SessionToken:    result.Value.SessionToken,
+	}, nil
+}
 
-	// 7. Parse new credentials.
-	newCreds, err := ParseSTSCredentials(tokenResp.AccessToken)
-	if err != nil {
-		return nil, trErrorf("parsing refreshed STS credentials: %w", err)
+// warnLoginCachePersistError reports a failed write-back of refreshed
+// credentials; the credentials themselves remain usable.
+func warnLoginCachePersistError(err error) {
+	if err == nil {
+		return
 	}
+	fmt.Fprintf(os.Stderr, tr("Warning: failed to update login cache: %v\n"), err)
+}
 
-	// 8. Update the cache on disk.
-	cache.AccessToken = json.RawMessage(tokenResp.AccessToken)
-	if tokenResp.RefreshToken != "" {
-		cache.RefreshToken = tokenResp.RefreshToken
+// warnSsoCachePersistError reports a failed write-back of a refreshed SSO
+// token; the credentials themselves remain usable.
+func warnSsoCachePersistError(err error) {
+	if err == nil {
+		return
 	}
-	if tokenResp.IDToken != "" {
-		cache.IDToken = tokenResp.IDToken
-	}
-	cache.IssuedAt = time.Now().UTC().Format(time.RFC3339)
-	cache.ExpiresIn = tokenResp.ExpiresIn
-	cache.TokenType = tokenResp.TokenType
-
-	if err := writeLoginCache(cache); err != nil {
-		// Non-fatal: credentials are still valid in memory.
-		fmt.Fprintf(os.Stderr, tr("Warning: failed to update login cache: %v\n"), err)
-	}
-
-	return newCreds, nil
+	fmt.Fprintf(os.Stderr, tr("Warning: failed to update SSO token cache: %v\n"), err)
 }

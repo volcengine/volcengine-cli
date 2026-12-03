@@ -5,7 +5,6 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 )
@@ -371,74 +370,6 @@ func TestGetFreshTokenForLoginIgnoresCachedRefreshToken(t *testing.T) {
 	}
 }
 
-func TestGetValidTokenForBusinessUsesCachedAccessTokenOutsideRefreshWindow(t *testing.T) {
-	sso, cleanupSso := setupSsoTokenTest(t)
-	defer cleanupSso()
-	cacheTokenForTest(t, sso, &SsoTokenCache{
-		AccessToken:           "cached-access",
-		RefreshToken:          "cached-refresh",
-		ExpiresAt:             time.Now().Add(30 * time.Minute).Format(time.RFC3339),
-		ClientId:              "cached-client",
-		ClientSecret:          "cached-secret",
-		ClientSecretExpiresAt: validClientSecretExpiry(),
-	})
-	fakeOAuth := &fakeOAuthClient{}
-	newOAuthClientForSSO = func(region string) OAuthClientAPI {
-		return fakeOAuth
-	}
-
-	token, err := newDeviceCodeFetcher(sso).GetValidTokenForBusiness()
-	if err != nil {
-		t.Fatalf("GetValidTokenForBusiness() error = %v", err)
-	}
-	if token.AccessToken != "cached-access" {
-		t.Fatalf("access token = %q, want cached-access", token.AccessToken)
-	}
-	if len(fakeOAuth.createRequests) != 0 || len(fakeOAuth.startRequests) != 0 {
-		t.Fatalf("business path should reuse cached token without OAuth calls, create=%d start=%d", len(fakeOAuth.createRequests), len(fakeOAuth.startRequests))
-	}
-}
-
-func TestGetValidTokenForBusinessRefreshesNearExpiryAndPreservesRefreshToken(t *testing.T) {
-	sso, cleanupSso := setupSsoTokenTest(t)
-	defer cleanupSso()
-	cacheTokenForTest(t, sso, &SsoTokenCache{
-		AccessToken:           "expiring-access",
-		RefreshToken:          "old-refresh",
-		ExpiresAt:             time.Now().Add(5 * time.Minute).Format(time.RFC3339),
-		ClientId:              "cached-client",
-		ClientSecret:          "cached-secret",
-		ClientSecretExpiresAt: validClientSecretExpiry(),
-	})
-	fakeOAuth := &fakeOAuthClient{
-		refreshResp: &CreateTokenResponse{AccessToken: "refreshed-access", ExpiresIn: 3600},
-	}
-	newOAuthClientForSSO = func(region string) OAuthClientAPI {
-		return fakeOAuth
-	}
-
-	token, err := newDeviceCodeFetcher(sso).GetValidTokenForBusiness()
-	if err != nil {
-		t.Fatalf("GetValidTokenForBusiness() error = %v", err)
-	}
-	if token.AccessToken != "refreshed-access" {
-		t.Fatalf("access token = %q, want refreshed-access", token.AccessToken)
-	}
-	if token.RefreshToken != "old-refresh" {
-		t.Fatalf("refresh token = %q, want old-refresh", token.RefreshToken)
-	}
-	if len(fakeOAuth.createRequests) != 1 {
-		t.Fatalf("CreateToken calls = %d, want 1", len(fakeOAuth.createRequests))
-	}
-	req := fakeOAuth.createRequests[0]
-	if req.GrantType != "refresh_token" || req.RefreshToken != "old-refresh" {
-		t.Fatalf("refresh request = %#v, want refresh_token with old-refresh", req)
-	}
-	if len(fakeOAuth.startRequests) != 0 {
-		t.Fatalf("business refresh must not start device authorization")
-	}
-}
-
 func TestClientFromTokenCacheRejectsExpiredClient(t *testing.T) {
 	client := clientFromTokenCache(&SsoTokenCache{
 		ClientId:              "cached-client",
@@ -473,105 +404,5 @@ func TestLoadReusableClientDoesNotReturnExpiredClient(t *testing.T) {
 	}
 	if client != nil {
 		t.Fatalf("loadReusableClient() = %#v, want nil when all cached clients are expired", client)
-	}
-}
-
-func TestGetValidTokenForBusinessRequiresLoginWhenRefreshUnavailable(t *testing.T) {
-	tests := []struct {
-		name  string
-		token *SsoTokenCache
-		oauth *fakeOAuthClient
-	}{
-		{
-			name: "missing refresh token",
-			token: &SsoTokenCache{
-				AccessToken:           "expired-access",
-				ExpiresAt:             time.Now().Add(-time.Minute).Format(time.RFC3339),
-				ClientId:              "cached-client",
-				ClientSecret:          "cached-secret",
-				ClientSecretExpiresAt: validClientSecretExpiry(),
-			},
-			oauth: &fakeOAuthClient{},
-		},
-		{
-			name: "expired client registration",
-			token: &SsoTokenCache{
-				AccessToken:           "expired-access",
-				RefreshToken:          "refresh-token",
-				ExpiresAt:             time.Now().Add(-time.Minute).Format(time.RFC3339),
-				ClientId:              "cached-client",
-				ClientSecret:          "cached-secret",
-				ClientSecretExpiresAt: expiredClientSecretExpiry(),
-			},
-			oauth: &fakeOAuthClient{},
-		},
-		{
-			name: "refresh request failed",
-			token: &SsoTokenCache{
-				AccessToken:           "expired-access",
-				RefreshToken:          "refresh-token",
-				ExpiresAt:             time.Now().Add(-time.Minute).Format(time.RFC3339),
-				ClientId:              "cached-client",
-				ClientSecret:          "cached-secret",
-				ClientSecretExpiresAt: validClientSecretExpiry(),
-			},
-			oauth: &fakeOAuthClient{refreshErr: errors.New("invalid refresh token")},
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			sso, cleanupSso := setupSsoTokenTest(t)
-			defer cleanupSso()
-			cacheTokenForTest(t, sso, tt.token)
-			newOAuthClientForSSO = func(region string) OAuthClientAPI {
-				return tt.oauth
-			}
-
-			_, err := newDeviceCodeFetcher(sso).GetValidTokenForBusiness()
-			if err == nil {
-				t.Fatalf("GetValidTokenForBusiness() error = nil, want login guidance")
-			}
-			if !strings.Contains(err.Error(), "sso login") {
-				t.Fatalf("error = %q, want sso login guidance", err.Error())
-			}
-			if len(tt.oauth.startRequests) != 0 {
-				t.Fatalf("business refresh failure must not start device authorization")
-			}
-		})
-	}
-}
-
-func TestGetRoleCredentialsRefreshesAccessTokenBeforeFetchingCredentials(t *testing.T) {
-	sso, cleanupSso := setupSsoTokenTest(t)
-	defer cleanupSso()
-	cacheTokenForTest(t, sso, &SsoTokenCache{
-		AccessToken:           "expiring-access",
-		RefreshToken:          "refresh-token",
-		ExpiresAt:             time.Now().Add(time.Minute).Format(time.RFC3339),
-		ClientId:              "cached-client",
-		ClientSecret:          "cached-secret",
-		ClientSecretExpiresAt: validClientSecretExpiry(),
-	})
-	fakeOAuth := &fakeOAuthClient{
-		refreshResp: &CreateTokenResponse{AccessToken: "refreshed-access", RefreshToken: "refresh-token", ExpiresIn: 3600},
-	}
-	fakePortal := &fakePortalClient{}
-	newOAuthClientForSSO = func(region string) OAuthClientAPI {
-		return fakeOAuth
-	}
-	newPortalClientForSSO = func(region string) PortalClientAPI {
-		return fakePortal
-	}
-
-	credentials, err := sso.GetRoleCredentials()
-	if err != nil {
-		t.Fatalf("GetRoleCredentials() error = %v", err)
-	}
-	if credentials.AccessKeyID != "ak" {
-		t.Fatalf("AccessKeyID = %q, want ak", credentials.AccessKeyID)
-	}
-	if fakePortal.lastAccessToken != "refreshed-access" {
-		t.Fatalf("portal access token = %q, want refreshed-access", fakePortal.lastAccessToken)
 	}
 }

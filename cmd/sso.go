@@ -15,9 +15,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/manifoldco/promptui"
 	"github.com/volcengine/volcengine-cli/util"
+	"github.com/volcengine/volcengine-go-sdk/volcengine/credentials/clicreds"
 )
-
-const ssoAccessTokenRefreshWindow = 5 * time.Minute
 
 var (
 	// getSsoConfigFileDir 是 SSO 缓存目录的注入点，生产环境固定使用 util.GetConfigFileDir。
@@ -56,7 +55,6 @@ type SSOService interface {
 	Login() error
 	Logout() error
 	GetAccessToken() (string, error)
-	GetRoleCredentials() (*RoleCredentials, error)
 }
 
 // 编译期断言：确保 *Sso 实现了 SSOService 接口（缺方法会直接编译失败）。
@@ -91,50 +89,6 @@ func (s *Sso) applySessionDefaults(session *SsoSession) {
 	if len(s.Scopes) == 0 {
 		s.Scopes = session.RegistrationScopes
 	}
-}
-
-// EnsureValidStsToken 确保 SSO 模式下的 STS Token 有效（过期或缺失则刷新）。
-func (s *Sso) EnsureValidStsToken(ctx *Context) error {
-	if ctx == nil || ctx.config == nil {
-		return trErrorf("failed to refresh stsToken: failed to obtain the config in ctx")
-	}
-	if s == nil || s.Profile == nil {
-		return trErrorf("failed to refresh stsToken: profile is nil")
-	}
-
-	if s.SsoSessionName == "" {
-		s.SsoSessionName = s.Profile.SsoSessionName
-	}
-	if s.Region == "" {
-		s.Region = s.Profile.Region
-	}
-
-	stsToken := strings.TrimSpace(s.Profile.SessionToken)
-	expiration := s.Profile.StsExpiration
-	if stsToken != "" && expiration > 0 && time.Now().Before(util.UnixTimestampToTime(expiration)) {
-		return nil
-	}
-
-	ssoSession, err := s.loadSsoSession(ctx.config)
-	if err != nil {
-		return err
-	}
-	s.applySessionDefaults(ssoSession)
-	if strings.TrimSpace(s.StartURL) == "" {
-		return trErrorf("the start URL of SSO session %s is not configured", s.SsoSessionName)
-	}
-
-	roleCredentials, err := s.GetRoleCredentials()
-	if err != nil {
-		return trErrorf("failed to get role credentials: %w", err)
-	}
-
-	s.Profile.AccessKey = roleCredentials.AccessKeyID
-	s.Profile.SecretKey = roleCredentials.SecretAccessKey
-	s.Profile.SessionToken = roleCredentials.SessionToken
-	s.Profile.StsExpiration = roleCredentials.Expiration
-	ctx.config.Profiles[s.Profile.Name] = s.Profile
-	return WriteConfigToFile(ctx.config)
 }
 
 // SsoTokenCache 保存 SSO 访问令牌及客户端凭据的缓存结构。
@@ -262,19 +216,6 @@ func tokenExpired(expiresAt string) bool {
 		return true
 	}
 	return time.Now().After(expTime)
-}
-
-// tokenNeedsRefresh 判断 access token 是否需要刷新。
-// 业务命令不会等到完全过期才刷新，而是在过期前窗口内提前静默续期。
-func tokenNeedsRefresh(expiresAt string) bool {
-	if expiresAt == "" {
-		return true
-	}
-	expTime, err := time.Parse(time.RFC3339, expiresAt)
-	if err != nil {
-		return true
-	}
-	return !time.Now().Add(ssoAccessTokenRefreshWindow).Before(expTime)
 }
 
 // clientSecretExpired 判断客户端密钥是否过期（0 表示无过期时间）。
@@ -485,22 +426,6 @@ func (f *DeviceCodeFetcher) ensureClientForInteractiveAuth(ctx context.Context, 
 	}
 	if err := f.persistClientCredentials(client, cached); err != nil {
 		return nil, err
-	}
-	return client, nil
-}
-
-// loadClientForRefresh 返回业务静默刷新可用的 OAuth client。
-// 这里故意不自动注册新 client：注册/授权属于登录语义，业务命令只做 refresh，失败则要求用户显式登录。
-func (f *DeviceCodeFetcher) loadClientForRefresh(cached *SsoTokenCache) (*RegisterClientResponse, error) {
-	client, err := f.loadReusableClient(cached)
-	if err != nil {
-		return nil, err
-	}
-	if client == nil || client.ClientID == "" || client.ClientSecret == "" {
-		return nil, trErrorf("SSO access token cannot be refreshed because client credentials are missing; please log in using the `sso login` command")
-	}
-	if clientSecretExpired(client.ClientSecretExpiresAt) {
-		return nil, trErrorf("SSO access token cannot be refreshed because client registration has expired; please log in using the `sso login` command")
 	}
 	return client, nil
 }
@@ -740,34 +665,6 @@ func (f *DeviceCodeFetcher) GetFreshTokenForLogin() (*SsoTokenCache, error) {
 	return f.performDeviceAuthorization(ctx, client)
 }
 
-// GetValidTokenForBusiness 返回业务命令可用的 access token 缓存。
-// 业务命令只允许静默 refresh，不允许回退到设备码授权，避免普通 API 调用突然打开浏览器或阻塞等待用户授权。
-func (f *DeviceCodeFetcher) GetValidTokenForBusiness() (*SsoTokenCache, error) {
-	ctx := context.Background()
-	cached, err := f.loadCachedToken()
-	if err != nil {
-		return nil, err
-	}
-	if cached == nil || strings.TrimSpace(cached.AccessToken) == "" {
-		return nil, trErrorf("no cached access token found; please log in using the `sso login` command")
-	}
-	if !tokenNeedsRefresh(cached.ExpiresAt) {
-		return cached, nil
-	}
-	if strings.TrimSpace(cached.RefreshToken) == "" {
-		return nil, trErrorf("SSO access token cannot be refreshed because refresh token is missing; please log in using the `sso login` command")
-	}
-	client, err := f.loadClientForRefresh(cached)
-	if err != nil {
-		return nil, err
-	}
-	token, err := f.refreshToken(ctx, cached.RefreshToken, client)
-	if err != nil {
-		return nil, trErrorf("failed to refresh SSO access token; please log in using the `sso login` command: %w", err)
-	}
-	return token, nil
-}
-
 // SetProfile 通过 SSO 登录并写入配置文件。
 func (s *Sso) SetProfile() error {
 	if !s.UseDeviceCode {
@@ -815,7 +712,7 @@ func (s *Sso) SetProfile() error {
 	return nil
 }
 
-// setAccessTokenToCache 将 token 缓存写入到指定会话文件。
+// setAccessTokenToCache 将 token 缓存写入到指定会话文件（遵循 SDK 共享 cache 协议）。
 func (s *Sso) setAccessTokenToCache(startURL, sessionName string, token *SsoTokenCache) error {
 	cacheDir, err := s.getSsoCacheDir()
 	if err != nil {
@@ -827,10 +724,12 @@ func (s *Sso) setAccessTokenToCache(startURL, sessionName string, token *SsoToke
 	}
 	_ = os.Chmod(cacheDir, 0700)
 
+	data, err := json.MarshalIndent(token, "", "  ")
+	if err != nil {
+		return trErrorf("failed to encode the token cache: %v", err)
+	}
 	fileName := s.generateCacheFileName(startURL, sessionName)
-	filePath := filepath.Join(cacheDir, fileName)
-
-	return writeJSONFileAtomic(filePath, 0600, token)
+	return clicreds.SaveTokenCacheFile(filepath.Join(cacheDir, fileName), data)
 }
 
 // chooseAccountAndRole 交互式选择账号与角色。
@@ -869,27 +768,6 @@ func (s *Sso) chooseAccountAndRole(token *SsoTokenCache) (string, string, error)
 	}
 
 	return account.AccountID, role.RoleName, nil
-}
-
-// GetRoleCredentials 获取当前 profile 对应角色的临时凭证。
-func (s *Sso) GetRoleCredentials() (*RoleCredentials, error) {
-	accessToken, err := s.GetValidAccessToken()
-	if err != nil {
-		return nil, trErrorf("failed to get access token: %w", err)
-	}
-
-	var client PortalClientAPI = newPortalClientForSSO(s.Region)
-	ctx := context.Background()
-	resp, err := client.GetRoleCredentials(ctx, &GetRoleCredentialsRequest{
-		AccessToken: accessToken,
-		AccountID:   s.Profile.AccountId,
-		RoleName:    s.Profile.RoleName,
-	})
-	if err != nil {
-		return nil, trErrorf("failed to get role credentials: %w", err)
-	}
-
-	return &resp.RoleCredentials, nil
 }
 
 // fetchAllAccounts 拉取全部账号（分页遍历）。
@@ -1074,17 +952,6 @@ func (s *Sso) GetAccessToken() (string, error) {
 	return tokenCache.AccessToken, nil
 }
 
-// GetValidAccessToken 获取业务命令可用的 access token。
-// access token 未进入刷新窗口时直接复用；过期或即将过期时仅尝试 refresh_token 静默续期。
-func (s *Sso) GetValidAccessToken() (string, error) {
-	fetcher := newDeviceCodeFetcher(s)
-	tokenCache, err := fetcher.GetValidTokenForBusiness()
-	if err != nil {
-		return "", err
-	}
-	return tokenCache.AccessToken, nil
-}
-
 // Login 执行 SSO 登录并写入缓存。
 func (s *Sso) Login() error {
 	if !s.UseDeviceCode {
@@ -1128,22 +995,22 @@ func (s *Sso) Logout() error {
 		return trErrorf("the sign-in URL of SSO session %s is not configured", s.SsoSessionName)
 	}
 
+	filePath, err := s.tokenCacheFilePath()
+	if err != nil {
+		return err
+	}
 	tokenCache, err := s.readTokenCache()
 	if err != nil {
 		return err
 	}
-
-	if tokenCache == nil {
-		// 没有本地 token 缓存，仍需清理 profile 中的临时凭据。
-		return s.clearProfileStsCredentials(cfg)
+	if tokenCache != nil {
+		if err := s.revokeCachedToken(tokenCache); err != nil {
+			return err
+		}
 	}
-
-	if err := s.revokeCachedToken(tokenCache); err != nil {
-		return err
-	}
-
-	if err := s.clearCachedToken(tokenCache); err != nil {
-		return err
+	// logout 优先级最高：删除 cache 锁与 cache 文件，不等待 SDK 写回。
+	if err := clicreds.RemoveTokenCacheFile(filePath); err != nil {
+		return trErrorf("failed to remove token cache file: %v", err)
 	}
 
 	if err := s.clearProfileStsCredentials(cfg); err != nil {
@@ -1175,21 +1042,6 @@ func (s *Sso) revokeCachedToken(tokenCache *SsoTokenCache) error {
 		ClientSecret: clientSecret,
 		Token:        token,
 	})
-}
-
-// clearCachedToken 删除 token 缓存文件。
-func (s *Sso) clearCachedToken(tokenCache *SsoTokenCache) error {
-	if tokenCache == nil {
-		return trErrorf("token cache is empty")
-	}
-	filePath, err := s.tokenCacheFilePath()
-	if err != nil {
-		return err
-	}
-	if err := os.Remove(filePath); err != nil && !os.IsNotExist(err) {
-		return trErrorf("failed to remove token cache file: %v", err)
-	}
-	return nil
 }
 
 // clearProfileStsCredentials 清理当前会话相关 profile 的临时凭据。

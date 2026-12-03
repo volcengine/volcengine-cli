@@ -24,7 +24,7 @@ const (
 	ModeSSO           = "sso"
 	ModeConsoleLogin  = "console-login"
 	ModeAK            = "ak"
-	ModeRamRoleArn    = "ramrolearn"
+	ModeIamRole       = "iamrole"
 	ModeOIDC          = "oidc"
 	ModeEcsRole       = "ecsrole"
 	ConfigFile        = "config.json"
@@ -33,6 +33,21 @@ const (
 	// maskedConfigPadding 是部分遮盖时固定输出的星号个数，不随真实长度变化，避免泄露值的长度。
 	maskedConfigPadding = 16
 )
+
+// modeLegacyRamRoleArn 是 iamrole 模式的旧名称。已有 profile 和脚本里可能还在用，所以继续接受，
+// 但帮助、文档和报错信息里只展示 ModeIamRole。
+const modeLegacyRamRoleArn = "ramrolearn"
+
+// normalizeProfileMode 返回去掉首尾空白并转为小写的 mode，并把 iamrole 的旧名称映射为 ModeIamRole。
+// 只用于比较和展示，写入配置文件时仍保留用户传入的原值，避免新版 CLI 改写已有 profile。
+func normalizeProfileMode(mode string) string {
+	mode = strings.ToLower(strings.TrimSpace(mode))
+	switch mode {
+	case modeLegacyRamRoleArn:
+		return ModeIamRole
+	}
+	return mode
+}
 
 // maskRule 描述 `configure get/list` 展示 profile 时某个字段的遮盖方式。
 type maskRule struct {

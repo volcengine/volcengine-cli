@@ -182,43 +182,43 @@ Modes:
       1. if profile not exist, add new;
       2. if profile exist, modify target field
 
-  supported modes: ak, sso, console-login, ramrolearn, oidc, ecsrole
+  supported modes: ak, sso, console-login, iamrole, oidc, ecsrole
 
 Examples:
   ve configure set --profile test --region cn-beijing --access-key ak --secret-key sk
-  ve configure set --profile test-ram --mode ramrolearn --region cn-beijing --access-key ak --secret-key sk --role-name YourRoleName --account-id 2100000000
+  ve configure set --profile test-role --mode iamrole --region cn-beijing --access-key ak --secret-key sk --role-name YourRoleName --account-id 2100000000
   ve configure set --profile test-oidc --mode oidc --region cn-beijing --oidc-token-file /path/to/oidc/token --role-trn trn:iam::2100000000:role/YourRoleName
   ve configure set --profile test-ecs --mode ecsrole --region cn-beijing --role-name YourEcsRoleName`: `说明：
   新增配置档案或修改指定配置档案：
       1. 配置档案不存在时新增；
       2. 配置档案存在时修改指定字段
 
-  支持的模式：ak、sso、console-login、ramrolearn、oidc、ecsrole
+  支持的模式：ak、sso、console-login、iamrole、oidc、ecsrole
 
 示例：
   ve configure set --profile test --region cn-beijing --access-key ak --secret-key sk
-  ve configure set --profile test-ram --mode ramrolearn --region cn-beijing --access-key ak --secret-key sk --role-name YourRoleName --account-id 2100000000
+  ve configure set --profile test-role --mode iamrole --region cn-beijing --access-key ak --secret-key sk --role-name YourRoleName --account-id 2100000000
   ve configure set --profile test-oidc --mode oidc --region cn-beijing --oidc-token-file /path/to/oidc/token --role-trn trn:iam::2100000000:role/YourRoleName
   ve configure set --profile test-ecs --mode ecsrole --region cn-beijing --role-name YourEcsRoleName`,
-	"credential mode (ak, sso, console-login, ramrolearn, oidc, ecsrole)": "凭证模式（ak、sso、console-login、ramrolearn、oidc、ecsrole）",
-	"your access key(AK)":                                   "您的访问密钥（AK）",
-	"your secret key(SK)":                                   "您的私密密钥（SK）",
-	"your region":                                           "您的地域",
-	"endpoint bind with region":                             "与地域绑定的接入地址",
-	"endpoint resolver (auto-addressing)":                   "接入地址解析器（自动寻址）",
-	"HTTP proxy URL used by the SDK when SSL is disabled":   "SDK 禁用 SSL 时使用的 HTTP 代理地址",
-	"HTTPS proxy URL used by the SDK":                       "SDK 使用的 HTTPS 代理地址",
-	"your session token":                                    "您的会话令牌",
-	"your sso session name":                                 "您的 SSO 会话名称",
-	"your account id (required for ramrolearn mode)":        "您的账号 ID（ramrolearn 模式必填）",
-	"your role name (required for ramrolearn/ecsrole mode)": "您的角色名称（ramrolearn/ecsrole 模式必填）",
-	"path to OIDC token file (required for oidc mode)":      "OIDC 令牌文件路径（oidc 模式必填）",
-	"role TRN (required for oidc mode)":                     "角色 TRN（oidc 模式必填）",
-	"disable ssl":                                           "禁用 SSL",
-	"use dual-stack endpoints":                              "使用双栈接入地址",
-	"list all profiles":                                     "列出所有配置档案",
-	"delete target profile":                                 "删除指定配置档案",
-	"change target profile":                                 "切换到指定配置档案",
+	"credential mode (ak, sso, console-login, iamrole, oidc, ecsrole)": "凭证模式（ak、sso、console-login、iamrole、oidc、ecsrole）",
+	"your access key(AK)":                                 "您的访问密钥（AK）",
+	"your secret key(SK)":                                 "您的私密密钥（SK）",
+	"your region":                                         "您的地域",
+	"endpoint bind with region":                           "与地域绑定的接入地址",
+	"endpoint resolver (auto-addressing)":                 "接入地址解析器（自动寻址）",
+	"HTTP proxy URL used by the SDK when SSL is disabled": "SDK 禁用 SSL 时使用的 HTTP 代理地址",
+	"HTTPS proxy URL used by the SDK":                     "SDK 使用的 HTTPS 代理地址",
+	"your session token":                                  "您的会话令牌",
+	"your sso session name":                               "您的 SSO 会话名称",
+	"your account id (required for iamrole mode)":         "您的账号 ID（iamrole 模式必填）",
+	"your role name (required for iamrole/ecsrole mode)":  "您的角色名称（iamrole/ecsrole 模式必填）",
+	"path to OIDC token file (required for oidc mode)":    "OIDC 令牌文件路径（oidc 模式必填）",
+	"role TRN (required for oidc mode)":                   "角色 TRN（oidc 模式必填）",
+	"disable ssl":                                         "禁用 SSL",
+	"use dual-stack endpoints":                            "使用双栈接入地址",
+	"list all profiles":                                   "列出所有配置档案",
+	"delete target profile":                               "删除指定配置档案",
+	"change target profile":                               "切换到指定配置档案",
 	`Description:
   list all profiles`: `说明：
   列出所有配置档案`,
@@ -449,18 +449,18 @@ PowerShell：
   # 并在 PowerShell 配置文件中引入此文件。
 `,
 	"no profile created": "尚未创建配置档案",
-	"no profile name specified, show current profile: [%v]\n":                                 "未指定配置档案名称，显示当前配置档案：[%v]\n",
-	"*** current profile: %v ***\n":                                                           "*** 当前配置档案：%v ***\n",
-	"configuration profile %v not found":                                                      "未找到配置档案 %v",
-	"delete current profile, set new current profile to [%v]\n":                               "已删除当前配置档案，新的当前配置档案为 [%v]\n",
-	"mode %q requires --access-key":                                                           "模式 %q 需要 --access-key",
-	"mode %q requires --secret-key":                                                           "模式 %q 需要 --secret-key",
-	"mode %q requires login-session; run 've login' first":                                    "模式 %q 需要 login-session；请先运行 've login'",
-	"mode %q requires --role-name":                                                            "模式 %q 需要 --role-name",
-	"mode %q requires --account-id":                                                           "模式 %q 需要 --account-id",
-	"mode %q requires --oidc-token-file":                                                      "模式 %q 需要 --oidc-token-file",
-	"mode %q requires --role-trn":                                                             "模式 %q 需要 --role-trn",
-	"unsupported mode %q, supported modes: ak, sso, console-login, ramrolearn, oidc, ecsrole": "不支持模式 %q，支持的模式：ak、sso、console-login、ramrolearn、oidc、ecsrole",
+	"no profile name specified, show current profile: [%v]\n":                              "未指定配置档案名称，显示当前配置档案：[%v]\n",
+	"*** current profile: %v ***\n":                                                        "*** 当前配置档案：%v ***\n",
+	"configuration profile %v not found":                                                   "未找到配置档案 %v",
+	"delete current profile, set new current profile to [%v]\n":                            "已删除当前配置档案，新的当前配置档案为 [%v]\n",
+	"mode %q requires --access-key":                                                        "模式 %q 需要 --access-key",
+	"mode %q requires --secret-key":                                                        "模式 %q 需要 --secret-key",
+	"mode %q requires login-session; run 've login' first":                                 "模式 %q 需要 login-session；请先运行 've login'",
+	"mode %q requires --role-name":                                                         "模式 %q 需要 --role-name",
+	"mode %q requires --account-id":                                                        "模式 %q 需要 --account-id",
+	"mode %q requires --oidc-token-file":                                                   "模式 %q 需要 --oidc-token-file",
+	"mode %q requires --role-trn":                                                          "模式 %q 需要 --role-trn",
+	"unsupported mode %q, supported modes: ak, sso, console-login, iamrole, oidc, ecsrole": "不支持模式 %q，支持的模式：ak、sso、console-login、iamrole、oidc、ecsrole",
 	`
 --------- Account ----------
 Name:   {{ .AccountName }}
@@ -481,6 +481,7 @@ Account: {{ .AccountID }}`: `
 	"marshalling login cache: %w":                                    "序列化登录缓存失败：%w",
 	"creating temp file: %w":                                         "创建临时文件失败：%w",
 	"writing temp cache file: %w":                                    "写入临时缓存文件失败：%w",
+	"writing login cache %s: %w":                                     "写入登录缓存 %s 失败：%w",
 	"closing temp cache file: %w":                                    "关闭临时缓存文件失败：%w",
 	"setting cache file permissions: %w":                             "设置缓存文件权限失败：%w",
 	"renaming temp cache file: %w":                                   "重命名临时缓存文件失败：%w",
@@ -501,6 +502,7 @@ Account: {{ .AccountID }}`: `
 	"failed to refresh session token. Please run 've login' to re-authenticate. %w":         "刷新会话令牌失败；请运行 've login' 重新认证。%w",
 	"parsing refreshed STS credentials: %w":                                                 "解析刷新后的 STS 凭证失败：%w",
 	"Warning: failed to update login cache: %v\n":                                           "警告：更新登录缓存失败：%v\n",
+	"Warning: failed to update SSO token cache: %v\n":                                       "警告：更新 SSO token 缓存失败：%v\n",
 	"console oauth request failed: %s %s":                                                   "控制台 OAuth 请求失败：%s %s",
 	"request cannot be nil":                                                                 "请求不能为空",
 	"grant_type is required":                                                                "必须提供 grant_type",
@@ -534,6 +536,7 @@ Account: {{ .AccountID }}`: `
 	"failed to read the client cache: %v":                                                   "读取客户端缓存失败：%v",
 	"client registration is empty":                                                          "客户端注册信息为空",
 	"failed to create the cache directory: %v":                                              "创建缓存目录失败：%v",
+	"failed to encode the token cache: %v":                                                  "编码 token 缓存失败：%v",
 	"failed to register client: %w":                                                         "注册客户端失败：%w",
 	"failed to persist client registration: %w":                                             "持久化客户端注册信息失败：%w",
 	"failed to cache client credentials: %w":                                                "缓存客户端凭证失败：%w",

@@ -173,6 +173,7 @@ func TestRunProxyCLIRefreshesConsoleLoginAndForwardsEveryArgument(t *testing.T) 
 			"default": {Name: "default", Mode: ModeConsoleLogin, LoginSession: "session"},
 		},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 	var refreshed string
 	ensureProxyLoginToken = func(cfg *Configure, profile string) (*STSCredentials, error) {
 		refreshed = profile
@@ -223,6 +224,7 @@ func TestRunProxyCLIDoesNotRefreshNonConsoleProfile(t *testing.T) {
 		Current:  "default",
 		Profiles: map[string]*Profile{"default": {Name: "default", Mode: ModeAK}},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 	ensureProxyLoginToken = func(*Configure, string) (*STSCredentials, error) {
 		t.Fatal("AK profile must not refresh console-login token")
 		return nil, nil
@@ -250,6 +252,7 @@ func TestRunProxyCLIRefreshFailureWarnsAndContinues(t *testing.T) {
 			"default": {Name: "default", Mode: ModeConsoleLogin, LoginSession: "session"},
 		},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 	want := errors.New("refresh failed")
 	ensureProxyLoginToken = func(*Configure, string) (*STSCredentials, error) { return nil, want }
 	executed := false
@@ -289,6 +292,7 @@ func TestRunProxyCLINoLoginSessionContinuesWithoutRefresh(t *testing.T) {
 			"default": {Name: "default", Mode: ModeConsoleLogin},
 		},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 	ensureProxyLoginToken = func(*Configure, string) (*STSCredentials, error) {
 		t.Fatal("logged-out profile must not attempt refresh")
 		return nil, nil
@@ -316,6 +320,7 @@ func TestRunProxyCLILocalHelpAndVersionSkipCredentialRead(t *testing.T) {
 			"default": {Name: "default", Mode: ModeConsoleLogin, LoginSession: "session"},
 		},
 	}
+	useConfigOnDiskForTest(t, ctx.config)
 	ensureProxyLoginToken = func(*Configure, string) (*STSCredentials, error) {
 		t.Fatal("local help/version must not read credentials")
 		return nil, nil
@@ -348,6 +353,7 @@ func TestRunProxyCLIRejectsVeSystemOverrides(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			ctx := NewContext()
 			ctx.config = &Configure{Profiles: map[string]*Profile{"prod": {Name: "prod"}}}
+			useConfigOnDiskForTest(t, ctx.config)
 			flag, err := ctx.fixedFlags.AddByName(name)
 			if err != nil {
 				t.Fatal(err)

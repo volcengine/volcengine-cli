@@ -15,6 +15,8 @@
 3. `VOLCENGINE_PROFILE` 或 `VOLCSTACK_PROFILE` 指定的 profile。
 4. 默认凭证链：环境变量、OIDC、CLI 配置 Provider、ECS 实例角色等由 SDK 继续解析。
 
+第 2、3 步只使用第一个非空的名称（`current` 优先）；该 profile 不存在时使用默认凭证链。选中 profile 后，`VOLCENGINE_ACCESS_KEY` 等凭证环境变量不会覆盖它。该选择逻辑由火山引擎 Go SDK 的 `defaults.NewCliOrDefaultCredentials` 实现，基于 SDK 的工具可以按与 `ve` 相同的规则解析凭证。
+
 Region 的最终优先级是：
 
 1. `--region`
@@ -36,7 +38,7 @@ Endpoint 的最终优先级是：
 | `ak` | AK/SK 静态凭证，默认模式 | `access-key`, `secret-key` |
 | `sso` | SSO 单点登录 | 通过 `ve configure sso` 配置 |
 | `console-login` | 控制台 OAuth 登录换取临时 STS 凭证 | 通过 `ve login` 写入 |
-| `ramrolearn` | 使用 AK/SK 调 STS AssumeRole | `access-key`, `secret-key`, `role-name`, `account-id` |
+| `iamrole` | 使用 AK/SK 调 STS AssumeRole | `access-key`, `secret-key`, `role-name`, `account-id` |
 | `oidc` | 使用 OIDC Token 换取临时凭证 | `oidc-token-file`, `role-trn` |
 | `ecsrole` | ECS 实例角色，通过 IMDS 获取凭证 | `role-name` |
 
@@ -66,7 +68,7 @@ ve configure set --profile sts-dev --region cn-beijing \
 ### AssumeRole
 
 ```shell
-ve configure set --profile ram-dev --mode ramrolearn --region cn-beijing \
+ve configure set --profile role-dev --mode iamrole --region cn-beijing \
   --access-key AK --secret-key SK \
   --role-name YourRoleName --account-id 2100000000
 ```
@@ -90,7 +92,7 @@ ve configure set --profile ecs-role --mode ecsrole --region cn-beijing \
 
 ```shell
 profile: 配置名称。新建或修改 profile 时必填。
-mode: 凭证模式。可选 ak, sso, console-login, ramrolearn, oidc, ecsrole；未传时新 profile 默认为 ak。
+mode: 凭证模式。可选 ak, sso, console-login, iamrole, oidc, ecsrole；未传时新 profile 默认为 ak。
 access-key: AK。
 secret-key: SK。
 session-token: 临时凭证 Session Token。
@@ -101,8 +103,8 @@ http-proxy: SSL 关闭时 SDK 使用的 HTTP 代理。
 https-proxy: SDK 使用的 HTTPS 代理。
 disable-ssl: 是否禁用 SSL。只在显式传参时写入。
 use-dual-stack: 是否启用双栈 endpoint。只在显式传参时写入。
-role-name: ramrolearn 和 ecsrole 模式必填。
-account-id: ramrolearn 模式必填。
+role-name: iamrole 和 ecsrole 模式必填。
+account-id: iamrole 模式必填。
 oidc-token-file: oidc 模式必填。
 role-trn: oidc 模式必填。
 login-session: console-login 模式字段，由 ve login 写入，不建议手动配置。
@@ -219,11 +221,11 @@ ve configure sso --profile my-dev --sso-session my-sso --no-browser
 
 ### 日常自动刷新
 
-当前 profile 为 SSO 模式时，业务命令会自动检查并刷新 STS 临时凭证：
+当前 profile 为 SSO 模式时，业务命令会自动检查并刷新凭证：
 
-- `session-token` 未过期时直接复用。
-- STS 缺失或过期时，使用缓存的 SSO access token 和 profile 中的 `account-id` / `role-name` 换取新 STS，并写回 profile。
-- SSO access token 过期或接近过期时，只会尝试用 refresh token 静默刷新，不会在业务命令中自动打开浏览器。
+- profile 中已有未过期的 `session-token` 时直接复用。
+- 否则使用缓存的 SSO access token 和 profile 中的 `account-id` / `role-name` 换取 STS。新 STS 只在本次命令中使用，不再写回 profile。
+- SSO access token 过期或接近过期时，只会尝试用 refresh token 静默刷新，并把新的 access token 写回 `~/.volcengine/sso/cache`，供后续命令和其他使用火山引擎 SDK 的工具复用；不会在业务命令中自动打开浏览器。
 - 缓存缺失、refresh token 缺失、客户端注册过期或刷新失败时，会提示执行 `ve sso login`。
 
 ### SSO Login
@@ -265,7 +267,7 @@ ve sso logout
 
 ## Console Login
 
-Console Login 使用 OAuth 2.0 设备码授权，并把临时 STS 凭证缓存到本地。
+Console Login 使用 OAuth 2.0 设备码授权，并把临时 STS 凭证缓存到本地。STS 过期后，业务命令会用缓存的 refresh token 静默续期并写回缓存，供后续命令和其他使用火山引擎 SDK 的工具复用。
 
 ```shell
 # 使用 default profile 登录，未指定 region 时会提示输入
