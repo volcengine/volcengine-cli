@@ -1,8 +1,6 @@
 package cmd
 
 import (
-	"strings"
-
 	"github.com/spf13/cobra"
 )
 
@@ -15,18 +13,13 @@ func generateServiceCommands() {
 	for svc, actionMeta := range rootSupport.SupportAction {
 		apiMetas := rootSupport.SupportTypes[svc]
 		svc := svc
+		// 已下线且有替代版本的服务不再有自己的命令：它的名字是替代服务的一种写法。
+		if cliServiceName(svc) != svc {
+			continue
+		}
 		validActions := rootSupport.GetAllAction(svc)
-		// 旧版服务默认入口已隐藏，但显式查看帮助时在顶部展示废弃与迁移提示。
 		cmdUsageTemplate := usageTemplate
-		if deprecated, ok := deprecatedServiceByCanonical(svc); ok {
-			cmdUsageTemplate = deprecated.helpNotice() + usageTemplate
-		}
-		spellings := []string{svc}
-		for _, name := range compatible_support_cmd {
-			if strings.ReplaceAll(name, "_", "") == svc {
-				spellings = append(spellings, name)
-			}
-		}
+		spellings := append([]string{svc}, cliServiceSpellings(svc)...)
 		// Each spelling needs its own command tree: a shallow copy leaves the
 		// action's Parent pointing at the canonical service command.
 		for _, spelling := range spellings {

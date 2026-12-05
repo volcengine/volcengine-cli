@@ -81,14 +81,33 @@ func (s *scriptAPIInvoker) Invoke(ctx context.Context, call scriptrun.Call) (map
 		}
 		region = normalized
 	}
-	if !rootSupport.IsValidAction(call.Service, call.API) {
+	// A call names its API by service code, version and action, as the MCP
+	// tools do. A call without a version is in the earlier form, where the
+	// service is named as on the command line: rdsmysql, rds_mysql and
+	// rds_mysql_v2 call rdsmysqlv2.
+	service := cliServiceName(call.Service)
+	if call.Version != "" {
+		resolved, err := resolveMCPAPI(rootSupport, call.Service, call.Version, call.API)
+		if err != nil {
+			return nil, rejected(scriptErrorUnsupportedAPI, err.Error())
+		}
+		if err := mcpRetiredServiceError(rootSupport, resolved); err != nil {
+			return nil, rejected(scriptErrorRetiredAPI, err.Error())
+		}
+		service = resolved
+	} else if !rootSupport.IsValidAction(service, call.API) {
+		// An action that exists only in a retired version keeps the
+		// retirement and migration message, as on the command line.
+		if d, ok := retiredServiceWithAction(service, call.API); ok {
+			return nil, rejected(scriptErrorRetiredAPI, d.retiredCallError().Error())
+		}
 		return nil, rejected(scriptErrorUnsupportedAPI, fmt.Sprintf(tr("unsupported API %s.%s; use search_api to find supported service codes and actions"), call.Service, call.API))
 	}
 	// Retired API versions are blocked before any request, as for the CLI and call_api.
-	if err := rejectDeprecatedServiceCall(call.Service, rootSupport.GetVersion(call.Service)); err != nil {
+	if err := rejectDeprecatedServiceCall(service, rootSupport.GetVersion(service)); err != nil {
 		return nil, rejected(scriptErrorRetiredAPI, err.Error())
 	}
-	if callErr := checkScriptSafetyPolicy(call.Service, call.API, s.approved); callErr != nil {
+	if callErr := checkScriptSafetyPolicy(service, call.API, s.approved); callErr != nil {
 		return nil, callErr
 	}
 	client, err := s.base.resolveClient(region, s.metadata)
@@ -105,7 +124,7 @@ func (s *scriptAPIInvoker) Invoke(ctx context.Context, call scriptrun.Call) (map
 	if scriptrun.DispatchStopped(ctx) {
 		return nil, rejected(scriptrun.ErrorCodeRunCancelled, "the run ended before this call was sent")
 	}
-	output, err := callAPIWithClientContext(ctx, client.sdk, call.Service, call.API, call.Parameters, false)
+	output, err := callAPIWithClientContext(ctx, client.sdk, service, call.API, call.Parameters, false)
 	if errors.Is(err, errScriptCallNotSent) {
 		return nil, rejected(scriptrun.ErrorCodeRunCancelled, err.Error())
 	}

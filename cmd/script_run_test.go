@@ -10,7 +10,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -44,12 +43,13 @@ func scriptTestPython(t *testing.T) string {
 }
 
 type scriptAPIRequest struct {
-	Action     string
-	Query      map[string]string
-	AccessKey  string
-	Region     string
-	Token      string
-	Authorized bool
+	SignedService string
+	Action        string
+	Query         map[string]string
+	AccessKey     string
+	Region        string
+	Token         string
+	Authorized    bool
 }
 
 // scriptMockAPI is a Volcengine OpenAPI mock that records signed requests.
@@ -85,6 +85,9 @@ func (m *scriptMockAPI) serve(w http.ResponseWriter, r *http.Request) {
 		scope := strings.Split(strings.SplitN(authorization[start+len("Credential="):], ",", 2)[0], "/")
 		if len(scope) >= 3 {
 			request.AccessKey, request.Region, request.Authorized = scope[0], scope[2], true
+		}
+		if len(scope) >= 4 {
+			request.SignedService = scope[3]
 		}
 	}
 	m.mu.Lock()
@@ -995,31 +998,170 @@ func TestScriptRunUsesGlobalProfileAndRegion(t *testing.T) {
 	}
 }
 
-// TestScriptRunRejectsRetiredAPIVersions checks that a script cannot reach a
-// retired API version (rds_mysql 2018-01-01): the call is rejected with
-// RetiredAPI before any request, whatever the safety policy allows.
-func TestScriptRunRejectsRetiredAPIVersions(t *testing.T) {
+// TestScriptRunRDSMySQLSpellingsCallCurrentVersion checks that every RDS
+// MySQL spelling a script uses calls rdsmysqlv2: the request is signed for
+// rds_mysql and sent with Version 2022-01-01, never the retired 2018-01-01.
+func TestScriptRunRDSMySQLSpellingsCallCurrentVersion(t *testing.T) {
 	mock := newScriptMockAPI(t)
 	dir, _ := setupScriptProfile(t, mock.server.URL)
 	if err := safety.SavePolicy(dir, &safety.Policy{Enabled: true, Rules: []safety.Rule{{Pattern: "*:*", Action: safety.ActionAllow}}}); err != nil {
 		t.Fatal(err)
 	}
-	actions := rootSupport.GetAllAction("rdsmysql")
-	sort.Strings(actions)
-	if len(actions) == 0 {
-		t.Fatal("rdsmysql has no bundled actions")
+	report := runScriptForTest(t, `
+for service in ("rdsmysql", "rds_mysql", "rds_mysql_v2", "rdsmysqlv2"):
+    await call_api(service, "DescribeDBInstances", {"PageSize": 10})
+result = "done"
+`, scriptrun.DefaultLimits())
+	if report.Status != scriptrun.RunStatusSucceeded {
+		t.Fatalf("run = %s / %+v", report.Status, report.Error)
 	}
-	code := fmt.Sprintf(`
+	requests := mock.snapshot()
+	if len(requests) != 4 {
+		t.Fatalf("requests = %+v, want 4", requests)
+	}
+	for _, request := range requests {
+		if request.Action != "DescribeDBInstances" || request.Query["Version"] != "2022-01-01" || request.SignedService != "rds_mysql" {
+			t.Errorf("request = action %s, version %s, signed service %s; want DescribeDBInstances, 2022-01-01, rds_mysql", request.Action, request.Query["Version"], request.SignedService)
+		}
+	}
+}
+
+// A script names an API as the MCP tools do, by service code, API version and
+// action. The request is signed for that service and sent with that version.
+// The earlier call_api(service, api, ...) form with a CLI service name still
+// runs, so scripts written before the version was added keep working.
+func TestScriptRunCallAPIForms(t *testing.T) {
+	mock := newScriptMockAPI(t)
+	dir, _ := setupScriptProfile(t, mock.server.URL)
+	if err := safety.SavePolicy(dir, &safety.Policy{Enabled: true, Rules: []safety.Rule{{Pattern: "*:*", Action: safety.ActionAllow}}}); err != nil {
+		t.Fatal(err)
+	}
+	report := runScriptForTest(t, `
+await call_api("rds_mysql", "2022-01-01", "DescribeDBInstances", {"PageSize": 10})
+await call_api("iam", "2021-08-01", "CreateProject", {"ProjectName": "p"})
+await call_api("IAM", "2018-01-01", "ListUsers")
+await call_api("ecs", version="2020-04-01", api="DescribeInstances", parameters={"MaxResults": 1})
+await call_api("ecs", "2020-04-01", api="DescribeInstances")
+# earlier form: CLI service name, no version
+await call_api("ecs", "DescribeInstances", {"MaxResults": 1})
+await call_api("rdsmysqlv2", "DescribeDBInstances")
+await call_api("iam20210801", "CreateProject", None, "cn-shanghai")
 codes = []
-for service in ("rdsmysql", "rds_mysql"):
+for arguments in (("iam", "2099-01-01", "CreateProject"), ("iam", "2018-01-01", "CreateProject"), ("no_such", "2020-04-01", "X"), ("rds_mysql", "2018-01-01", "CreateDBInstance")):
     try:
-        await call_api(service, %q)
+        await call_api(*arguments)
         codes.append("sent")
     except APIError as error:
-        codes.append(error.code)
+        codes.append(error.code + ": " + str(error))
 result = codes
-`, actions[0])
-	report := runScriptForTest(t, code, scriptrun.DefaultLimits())
+`, scriptrun.DefaultLimits())
+	if report.Status != scriptrun.RunStatusSucceeded {
+		t.Fatalf("run = %s / %+v", report.Status, report.Error)
+	}
+	want := []struct{ service, version, action, region string }{
+		{"rds_mysql", "2022-01-01", "DescribeDBInstances", "cn-beijing"},
+		{"iam", "2021-08-01", "CreateProject", "cn-beijing"},
+		{"iam", "2018-01-01", "ListUsers", "cn-beijing"},
+		{"ecs", "2020-04-01", "DescribeInstances", "cn-beijing"},
+		{"ecs", "2020-04-01", "DescribeInstances", "cn-beijing"},
+		{"ecs", "2020-04-01", "DescribeInstances", "cn-beijing"},
+		{"rds_mysql", "2022-01-01", "DescribeDBInstances", "cn-beijing"},
+		{"iam", "2021-08-01", "CreateProject", "cn-shanghai"},
+	}
+	requests := mock.snapshot()
+	if len(requests) != len(want) {
+		t.Fatalf("requests = %d, want %d: %+v", len(requests), len(want), requests)
+	}
+	for i, request := range requests {
+		got := struct{ service, version, action, region string }{request.SignedService, request.Query["Version"], request.Action, request.Region}
+		if got != want[i] {
+			t.Errorf("request %d = %+v, want %+v", i+1, got, want[i])
+		}
+	}
+	var codes []string
+	if err := json.Unmarshal(report.Result.Result, &codes); err != nil {
+		t.Fatalf("result %s: %v", report.Result.Result, err)
+	}
+	wantCodes := []string{
+		scriptErrorUnsupportedAPI + `: unsupported version "2099-01-01" of service "iam"; supported versions: 2018-01-01, 2021-08-01`,
+		scriptErrorUnsupportedAPI + `: unsupported API iam 2018-01-01 CreateProject; CreateProject is in version 2021-08-01 of iam`,
+		scriptErrorUnsupportedAPI + `: unsupported service "no_such"; use search_api or list_services to find supported services`,
+		scriptErrorRetiredAPI + ": RDS MySQL API 2018-01-01 has been retired and is no longer available; use version 2022-01-01 of rds_mysql",
+	}
+	for i, code := range codes {
+		if i >= len(wantCodes) || !strings.HasPrefix(code, wantCodes[i]) {
+			t.Errorf("rejected call %d = %q, want prefix %q", i+1, code, wantCodes[i])
+		}
+	}
+	if len(codes) != len(wantCodes) {
+		t.Fatalf("rejected calls = %v", codes)
+	}
+	// The journal records the version the script asked for.
+	if call := report.Result.Calls[0]; call.Service != "rds_mysql" || call.Version != "2022-01-01" || call.API != "DescribeDBInstances" {
+		t.Errorf("journal entry = %+v", call)
+	}
+	if call := report.Result.Calls[5]; call.Service != "ecs" || call.Version != "" {
+		t.Errorf("journal entry of the earlier form = %+v", call)
+	}
+}
+
+// Extra positional arguments are rejected with TypeError in both call_api
+// forms, before any request is sent, as call_api(service, api, parameters,
+// region) always did.
+func TestScriptRunCallAPIRejectsExtraArguments(t *testing.T) {
+	mock := newScriptMockAPI(t)
+	dir, _ := setupScriptProfile(t, mock.server.URL)
+	if err := safety.SavePolicy(dir, &safety.Policy{Enabled: true, Rules: []safety.Rule{{Pattern: "*:*", Action: safety.ActionAllow}}}); err != nil {
+		t.Fatal(err)
+	}
+	report := runScriptForTest(t, `
+errors = []
+for arguments in (("vpc", "DescribeVpcs", {}, "cn-shanghai", "EXTRA"), ("vpc", "2020-04-01", "DescribeVpcs", {}, "cn-shanghai", "EXTRA")):
+    try:
+        await call_api(*arguments)
+        errors.append("accepted")
+    except TypeError as error:
+        errors.append(str(error))
+result = errors
+`, scriptrun.DefaultLimits())
+	if report.Status != scriptrun.RunStatusSucceeded {
+		t.Fatalf("run = %s / %+v", report.Status, report.Error)
+	}
+	var errors []string
+	if err := json.Unmarshal(report.Result.Result, &errors); err != nil {
+		t.Fatalf("result %s: %v", report.Result.Result, err)
+	}
+	want := []string{
+		"call_api(service, api, parameters=None, region=None) takes at most 4 positional arguments",
+		"call_api(service, version, api, parameters=None, region=None) takes at most 5 positional arguments",
+	}
+	if strings.Join(errors, "|") != strings.Join(want, "|") {
+		t.Fatalf("errors = %q, want %q", errors, want)
+	}
+	if requests := mock.snapshot(); len(requests) != 0 {
+		t.Fatalf("requests = %+v, want none", requests)
+	}
+}
+
+// A script in the earlier call_api(service, api) form that names an action
+// existing only in the retired RDS MySQL 2018-01-01 gets RetiredAPI with the
+// migration message, as the command line does; nothing is sent.
+func TestScriptRunRetiredOnlyActionKeepsMigrationMessage(t *testing.T) {
+	mock := newScriptMockAPI(t)
+	dir, _ := setupScriptProfile(t, mock.server.URL)
+	if err := safety.SavePolicy(dir, &safety.Policy{Enabled: true, Rules: []safety.Rule{{Pattern: "*:*", Action: safety.ActionAllow}}}); err != nil {
+		t.Fatal(err)
+	}
+	report := runScriptForTest(t, `
+codes = []
+for service in ("rdsmysql", "rds_mysql", "rdsmysqlv2"):
+    try:
+        await call_api(service, "ListDBInstances")
+        codes.append("sent")
+    except APIError as error:
+        codes.append(error.code + ": " + str(error))
+result = codes
+`, scriptrun.DefaultLimits())
 	if report.Status != scriptrun.RunStatusSucceeded {
 		t.Fatalf("run = %s / %+v", report.Status, report.Error)
 	}
@@ -1027,12 +1169,15 @@ result = codes
 	if err := json.Unmarshal(report.Result.Result, &codes); err != nil {
 		t.Fatalf("result %s: %v", report.Result.Result, err)
 	}
-	// rdsmysql is the retired 2018-01-01 service; rds_mysql is not a service code
-	// call_api accepts, so it is already rejected as UnsupportedAPI. Neither is sent.
-	if len(codes) != 2 || codes[0] != scriptErrorRetiredAPI || codes[1] == "sent" {
-		t.Fatalf("result = %v, want [%s, <not sent>]", codes, scriptErrorRetiredAPI)
+	if len(codes) != 3 {
+		t.Fatalf("codes = %q", codes)
+	}
+	for _, code := range codes {
+		if !strings.HasPrefix(code, scriptErrorRetiredAPI+": ") || !strings.Contains(code, "has been retired") || !strings.Contains(code, "rdsmysqlv2") {
+			t.Errorf("code = %q, want RetiredAPI with the migration message", code)
+		}
 	}
 	if requests := mock.snapshot(); len(requests) != 0 {
-		t.Fatalf("retired API calls reached the API: %+v", requests)
+		t.Fatalf("requests = %+v, want none", requests)
 	}
 }

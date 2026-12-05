@@ -56,7 +56,7 @@ func newScriptRunCommand() *cobra.Command {
 	command := &cobra.Command{
 		Use:   "run",
 		Short: tr("Run a trusted local Python script that orchestrates API calls"),
-		Long: tr(`Run a Python script with the same contract as the MCP run_script tool: await call_api(service, api, parameters=None, region=None), the args global and the result global.
+		Long: tr(`Run a Python script with the same contract as the MCP run_script tool: await call_api(service, version, api, parameters=None, region=None), the args global and the result global.
 The script runs as trusted local code with your OS privileges; it is not a sandbox. Set VOLCENGINE_SCRIPT_RUN_ENABLED=true to enable this command.
 The JSON report, including the call journal, is written to stdout.`),
 		Args: cobra.NoArgs,

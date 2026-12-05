@@ -235,5 +235,8 @@ func dispatchServiceAction(ctx *Context, svc, action string, known bool) error {
 	if known {
 		return doAction(ctx, svc, action)
 	}
+	if d, ok := retiredServiceWithAction(svc, action); ok {
+		return d.retiredCallError()
+	}
 	return fmt.Errorf("%q is not a supported action of %q", action, svc)
 }

@@ -354,7 +354,7 @@ loop:
 
 func (r *localRun) startCall(runCtx context.Context, seq int, id int64, message *workerMessage, semaphore chan struct{}, completions chan<- completion, calls *sync.WaitGroup, send func([]byte)) {
 	entry := JournalEntry{
-		Seq: seq, Service: message.Service, API: message.API, Region: message.Region,
+		Seq: seq, Service: message.Service, Version: message.Version, API: message.API, Region: message.Region,
 		StartedMS: time.Since(r.started).Milliseconds(),
 	}
 	if seq > r.limits.MaxCalls {
@@ -368,7 +368,7 @@ func (r *localRun) startCall(runCtx context.Context, seq int, id int64, message 
 	entry.Status = callStatusActive
 	index := len(r.journal)
 	r.journal = append(r.journal, entry)
-	call := Call{Seq: seq, Service: message.Service, API: message.API, Region: message.Region, Parameters: message.Parameters}
+	call := Call{Seq: seq, Service: message.Service, Version: message.Version, API: message.API, Region: message.Region, Parameters: message.Parameters}
 	if call.Parameters == nil {
 		call.Parameters = map[string]interface{}{}
 	}

@@ -100,7 +100,7 @@ func resolveSystemFlagsWithRegistry(args []string, registry *systemFlagRegistry)
 
 		switch state {
 		case beforeCommand:
-			serviceName = strings.ReplaceAll(arg, "_", "")
+			serviceName = cliServiceName(arg)
 			proxyManagement = arg == "proxycli"
 			if isProxyCLIInvocation(arg, args[i+1:]) || arg == "__complete" || arg == "__completeNoDesc" {
 				// A proxy command owns every token after its catalog-provided second-level

@@ -22,6 +22,7 @@ type workerMessage struct {
 	Type       string                 `json:"type"`
 	ID         *int64                 `json:"id,omitempty"`
 	Service    string                 `json:"service,omitempty"`
+	Version    string                 `json:"version,omitempty"`
 	API        string                 `json:"api,omitempty"`
 	Region     string                 `json:"region,omitempty"`
 	Parameters map[string]interface{} `json:"parameters,omitempty"`

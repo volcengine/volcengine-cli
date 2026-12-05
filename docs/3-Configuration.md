@@ -222,7 +222,7 @@ For rule management, `add` and `remove` compare the complete pattern text case-i
 In an interactive terminal, a `confirm` match prompts for `yes`. Agents must start each operation without `--yes`. Only after a confirmation error (no API request sent), briefly explain the target and impact, ask to continue, then end the turn and wait for a new user reply. After approval, internally add `--yes` or `-y` for one unchanged retry; do not ask the user to handle the flag. Discard approval after that attempt, even on failure. The next operation starts without approval again. This is agent guidance, not a single-use token enforced by the CLI. Example of the approved retry:
 
 ```shell
-ve ecs UpdateInstance --InstanceId i-xxxxx --yes
+ve ecs StopInstance --InstanceId i-xxxxx --yes
 ```
 
 `--yes` skips only `confirm`; it never bypasses `deny`. MCP clients use `yes: true` on the repeated `call_api` request. Scripts are approved as a whole with `yes: true` on `run_script` (`--yes` on `ve script run`) and ignore `VOLCENGINE_SAFETY_SKIP_CONFIRM`; see [MCP Server](6-MCP.md#safety-policy) and [run_script](6-MCP.md#run_script).

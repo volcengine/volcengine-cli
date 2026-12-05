@@ -170,7 +170,7 @@ func (m *fakeAPISearchModule) Search(_ context.Context, options apisearch.Search
 	return m.result, m.err
 }
 
-func TestMCPSearchAPIReturnsFiveFieldRecords(t *testing.T) {
+func TestMCPSearchAPIReturnsOfficialRecordsWithSupport(t *testing.T) {
 	next := 3
 	module := &fakeAPISearchModule{result: apisearch.SearchResult{RequestID: "req-s", Total: 200, Limit: 3, Offset: 0, NextOffset: &next, SkippedRecords: 1, APIs: []apisearch.APIRecord{
 		{ServiceCode: "vpc", ServiceName: "私有网络", Action: "DescribeSubnets", Version: "2025-09-01", Title: "DescribeSubnets", Summary: "查询子网列表", FullContent: "调用 DescribeSubnets 接口，查询满足指定条件的子网。", DocumentationURL: "https://example", Score: 0.9},
@@ -189,12 +189,13 @@ func TestMCPSearchAPIReturnsFiveFieldRecords(t *testing.T) {
 		t.Fatalf("forwarded options = %+v", module.options)
 	}
 	// Official identities are kept as returned, every version and every
-	// record, with exactly five fields each.
+	// record. supported tells whether this CLI can call that version, and
+	// supported_versions where else it can call the action.
 	text := result.Content[0].(*protocol.TextContent).Text
 	want := `{"Total":200,"NextOffset":3,"APIs":[` +
-		`{"action":"DescribeSubnets","service":"vpc","version":"2025-09-01","FullContent":"调用 DescribeSubnets 接口，查询满足指定条件的子网。","score":0.9},` +
-		`{"action":"DescribeSubnets","service":"vpc","version":"2020-04-01","FullContent":"旧版本","score":0},` +
-		`{"action":"NotInThisCLI","service":"vpc","version":"2025-09-01","FullContent":"","score":0}]}`
+		`{"action":"DescribeSubnets","service":"vpc","version":"2025-09-01","FullContent":"调用 DescribeSubnets 接口，查询满足指定条件的子网。","score":0.9,"supported":false,"supported_versions":["2020-04-01"]},` +
+		`{"action":"DescribeSubnets","service":"vpc","version":"2020-04-01","FullContent":"旧版本","score":0,"supported":true},` +
+		`{"action":"NotInThisCLI","service":"vpc","version":"2025-09-01","FullContent":"","score":0,"supported":false}]}`
 	if text != want {
 		t.Fatalf("search_api output =\n%s\nwant\n%s", text, want)
 	}
@@ -205,7 +206,7 @@ func TestMCPSearchAPIReturnsFiveFieldRecords(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, record := range decoded.APIs {
-		if len(record) != 5 {
+		if _, ok := record["supported"]; !ok || len(record) < 6 || len(record) > 7 {
 			t.Fatalf("record has %d fields: %v", len(record), record)
 		}
 	}

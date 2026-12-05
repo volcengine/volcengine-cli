@@ -105,8 +105,7 @@ func TestSafetyDevNullMustUseNonInteractiveMessage(t *testing.T) {
 }
 
 func TestSafetyMatchesEnteredServiceSpelling(t *testing.T) {
-	// rdsmysql/rds_mysql (API 2018-01-01) is now retired before the safety
-	// policy runs; use the supported v2 spellings to exercise rule matching.
+	// Every RDS MySQL spelling calls rdsmysqlv2 (API 2022-01-01).
 	actions := rootSupport.GetAllAction("rdsmysqlv2")
 	sort.Strings(actions)
 	if len(actions) == 0 {
@@ -114,7 +113,7 @@ func TestSafetyMatchesEnteredServiceSpelling(t *testing.T) {
 	}
 	action := actions[0]
 	t.Logf("bundled action used for routing: %s", action)
-	for _, service := range []string{"rdsmysqlv2", "rds_mysql_v2"} {
+	for _, service := range []string{"rdsmysqlv2", "rds_mysql_v2", "rds_mysql", "rdsmysql"} {
 		t.Run(service, func(t *testing.T) {
 			dir := reviewSafetyEnvironment(t)
 			if err := safety.SavePolicy(dir, &safety.Policy{Enabled: true, Rules: []safety.Rule{{Pattern: service + ":*", Action: safety.ActionDeny}}}); err != nil {
@@ -142,14 +141,16 @@ func TestSafetyMatchesEnteredServiceSpelling(t *testing.T) {
 // --yes 都不能掩盖迁移提示，且执行钩子不被调用（不发请求）。
 func TestSafetyRetiredServiceRejectionPrecedesPolicy(t *testing.T) {
 	dir := reviewSafetyEnvironment(t)
-	actions := rootSupport.GetAllAction("rdsmysql")
+	actions := rootSupport.GetAllAction("rdsmysqlv2")
 	sort.Strings(actions)
 	if len(actions) == 0 {
-		t.Fatal("rdsmysql has no bundled actions")
+		t.Fatal("rdsmysqlv2 has no bundled actions")
 	}
 	action := actions[0]
+	// The RDS MySQL spellings call API 2022-01-01; only an explicit
+	// --version 2018-01-01 reaches the retired version.
 	for _, ruleAction := range []safety.Action{safety.ActionDeny, safety.ActionConfirm} {
-		for _, service := range []string{"rdsmysql", "rds_mysql"} {
+		for _, service := range []string{"rdsmysql", "rds_mysql", "rdsmysqlv2"} {
 			t.Run(string(ruleAction)+"/"+service, func(t *testing.T) {
 				if err := safety.SavePolicy(dir, &safety.Policy{Enabled: true, Rules: []safety.Rule{{Pattern: service + ":*", Action: ruleAction}}}); err != nil {
 					t.Fatal(err)
@@ -162,7 +163,7 @@ func TestSafetyRetiredServiceRejectionPrecedesPolicy(t *testing.T) {
 					return nil
 				}
 				t.Cleanup(func() { executeInvocationHook = previousHook })
-				err := reviewRunAPICommand(t, service, action, "--yes")
+				err := reviewRunAPICommand(t, service, action, "--version", "2018-01-01", "--yes")
 				if err == nil || !strings.Contains(err.Error(), "has been retired") || strings.Contains(err.Error(), "blocked by safety policy") || calls != 0 {
 					t.Fatalf("rule action=%s service=%s: err=%v, execution calls=%d; want retirement error ahead of safety policy", ruleAction, service, err, calls)
 				}
