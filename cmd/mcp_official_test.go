@@ -76,7 +76,7 @@ func TestMCPListToolsReturnServiceVersionAPI(t *testing.T) {
 		}
 		versions[result.Service] = append(versions[result.Service], result.Version)
 	}
-	for service, want := range map[string]string{"iam": "2018-01-01,2021-08-01", "vod": "2025-01-01,2026-01-01", "rds_mysql": "2022-01-01", "storage_ebs": "2020-04-01"} {
+	for service, want := range map[string]string{"iam": "2018-01-01,2021-08-01", "vod": "2018-01-01,2020-08-01,2021-01-01,2021-12-01,2022-01-01,2022-12-01,2023-01-01,2023-02-01,2023-07-01,2025-01-01,2025-03-03,2026-01-01", "rds_mysql": "2022-01-01", "storage_ebs": "2020-04-01"} {
 		if got := strings.Join(versions[service], ","); got != want {
 			t.Errorf("list_services versions of %s = %q, want %q", service, got, want)
 		}
