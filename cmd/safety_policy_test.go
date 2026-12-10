@@ -33,7 +33,7 @@ func TestSafetyServiceAliases(t *testing.T) {
 		"ml_platform":        "mlplatform,mlplatform20240701",
 		"cloudtrail20180101": "cloud_trail,cloudtrail",
 		"cloud_trail":        "cloudtrail,cloudtrail20180101",
-		"vod":                "vod20250101,vod20260101",
+		"vod":                "vod20180101,vod20200801,vod20210101,vod20211201,vod20221201,vod20230101,vod20230201,vod20230701,vod20250101,vod20250303,vod20260101",
 		"ecs":                "",
 		"foo_bar":            "",
 		"foo20250101":        "",
