@@ -15285,15 +15285,15 @@
           "DnsConfig.Nameservers": {
             "description_cn": "DNS resolver IP 列表。\n- 不传表示使用底层默认 DNS。\n- 传入后创建底层函数时配置`DnsConfig.Nameservers`。当前最多 1 个，值必须是合法 IPv4 或 IPv6。",
             "description_en": "DNS resolver IP list. If not specified, uses underlying default DNS; if provided, configures DnsConfig.Nameservers when creating underlying functions. Currently supports up to 1 entry, which must be a valid IPv4 or IPv6 address",
-            "example_cn": "[\"10.0.0.2\"]",
-            "example_en": "[\"10.0.0.2\"]",
+            "example_cn": "[\"192.0.2.2\"]",
+            "example_en": "[\"192.0.2.2\"]",
             "requirement": "optional"
           },
           "DnsConfig.Nameservers.N": {
             "description_cn": "DNS resolver IP 列表。\n- 不传表示使用底层默认 DNS。\n- 传入后创建底层函数时配置`DnsConfig.Nameservers`。当前最多 1 个，值必须是合法 IPv4 或 IPv6。",
             "description_en": "DNS resolver IP list. If not specified, uses underlying default DNS; if provided, configures DnsConfig.Nameservers when creating underlying functions. Currently supports up to 1 entry, which must be a valid IPv4 or IPv6 address",
-            "example_cn": "[\"10.0.0.2\"]",
-            "example_en": "[\"10.0.0.2\"]",
+            "example_cn": "[\"192.0.2.2\"]",
+            "example_en": "[\"192.0.2.2\"]",
             "requirement": "optional"
           },
           "EnableE2B": {
@@ -27391,12 +27391,12 @@
           },
           "DnsConfig.Nameservers": {
             "description_cn": "DNS resolver IP 列表。\n- 传入时更新工具函数级 DNS 配置，更新后仅对新建会话 / 新实例生效。\n- 当前最多 1 个，值必须是合法 IPv4 或 IPv6。\n- 不传时保持原 DNS 配置。",
-            "example_cn": "[\"10.0.0.2\"]",
+            "example_cn": "[\"192.0.2.2\"]",
             "requirement": "optional"
           },
           "DnsConfig.Nameservers.N": {
             "description_cn": "DNS resolver IP 列表。\n- 传入时更新工具函数级 DNS 配置，更新后仅对新建会话 / 新实例生效。\n- 当前最多 1 个，值必须是合法 IPv4 或 IPv6。\n- 不传时保持原 DNS 配置。",
-            "example_cn": "[\"10.0.0.2\"]",
+            "example_cn": "[\"192.0.2.2\"]",
             "requirement": "optional"
           },
           "EnableE2B": {
@@ -39121,7 +39121,7 @@
           },
           "UpstreamSpec.AIProvider.DNSResolveConfig.NameServers.IP": {
             "description_cn": "DNS Server IP 地址。",
-            "example_cn": "10.0.0.2",
+            "example_cn": "192.0.2.2",
             "requirement": "conditional"
           },
           "UpstreamSpec.AIProvider.DNSResolveConfig.NameServers.Port": {
@@ -39177,7 +39177,7 @@
           },
           "UpstreamSpec.Domain.DNSResolveConfig.NameServers.IP": {
             "description_cn": "DNS Server IP 地址。",
-            "example_cn": "10.0.0.2",
+            "example_cn": "192.0.2.2",
             "requirement": "conditional"
           },
           "UpstreamSpec.Domain.DNSResolveConfig.NameServers.Port": {
@@ -40289,7 +40289,7 @@
           },
           "UpstreamSpec.AIProvider.DNSResolveConfig.NameServers.IP": {
             "description_cn": "DNS Server IP 地址。",
-            "example_cn": "10.0.0.2",
+            "example_cn": "192.0.2.2",
             "requirement": "conditional"
           },
           "UpstreamSpec.AIProvider.DNSResolveConfig.NameServers.Port": {
@@ -40345,7 +40345,7 @@
           },
           "UpstreamSpec.Domain.DNSResolveConfig.NameServers.IP": {
             "description_cn": "DNS Server IP 地址。",
-            "example_cn": "10.0.0.2",
+            "example_cn": "192.0.2.2",
             "requirement": "conditional"
           },
           "UpstreamSpec.Domain.DNSResolveConfig.NameServers.Port": {
@@ -42319,7 +42319,7 @@
           },
           "UpstreamSpec.AIProvider.DNSResolveConfig.NameServers.IP": {
             "description_cn": "DNS Server IP 地址。",
-            "example_cn": "10.0.0.2",
+            "example_cn": "192.0.2.2",
             "requirement": "conditional"
           },
           "UpstreamSpec.AIProvider.DNSResolveConfig.NameServers.Port": {
@@ -42375,7 +42375,7 @@
           },
           "UpstreamSpec.Domain.DNSResolveConfig.NameServers.IP": {
             "description_cn": "DNS Server IP 地址。",
-            "example_cn": "10.0.0.2",
+            "example_cn": "192.0.2.2",
             "requirement": "conditional"
           },
           "UpstreamSpec.Domain.DNSResolveConfig.NameServers.Port": {
