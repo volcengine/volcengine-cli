@@ -30,6 +30,19 @@ type mcpCredentials struct {
 
 type mcpRequestMetadata struct {
 	Credentials *mcpCredentials
+	// Hosted is set for requests on an HTTP transport, which the hosted
+	// VEMCP service serves; it is false for stdio.
+	Hosted bool
+}
+
+// withMCPToolUserAgent marks the API requests of one MCP tool call for the
+// User-Agent: mcp/vemcp on HTTP transports, mcp/local on stdio.
+func withMCPToolUserAgent(ctx context.Context, tool string) context.Context {
+	server := mcpUserAgentServerLocal
+	if mcpRequestMetadataFromContext(ctx).Hosted {
+		server = mcpUserAgentServerVEMCP
+	}
+	return withMCPUserAgent(ctx, mcpUserAgent{Server: server, Tool: tool})
 }
 
 type mcpRequestMetadataContextKey struct{}
@@ -93,6 +106,7 @@ func mcpRequestMetadataMiddleware(next http.Handler) http.Handler {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
+		metadata.Hosted = true
 		ctx := context.WithValue(r.Context(), mcpRequestMetadataContextKey{}, metadata)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})

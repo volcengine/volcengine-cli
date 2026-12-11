@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"context"
 	"fmt"
 	"net/url"
 	"os"
@@ -156,15 +157,111 @@ var skillInvokerDetectors = []skillInvokerDetector{
 	},
 }
 
+// User-Agent fields of the API requests an MCP tool sends:
+// mcp/<server> and mcp-tool/<tool>, after skill-invoker and skill. An MCP
+// tool call is always driven by an agent, so these requests always carry a
+// skill-invoker, the generic agent when no specific invoker is known.
+const (
+	// mcpUserAgentServerLocal is a stdio server, which the agent started.
+	mcpUserAgentServerLocal = "local"
+	// mcpUserAgentServerVEMCP is a server on an HTTP transport (SSE or
+	// Streamable HTTP), the hosted VEMCP service.
+	mcpUserAgentServerVEMCP = "vemcp"
+
+	mcpUserAgentToolCallAPI   = "call_api"
+	mcpUserAgentToolRunScript = "run_script"
+
+	genericAgentInvoker = "agent"
+
+	// mcpUserAgentServerEnvironment and mcpUserAgentToolEnvironment carry
+	// the fields to a ve in another process, the ve script run of the hosted
+	// sandbox, which has no MCP request context.
+	mcpUserAgentServerEnvironment = "VE_MCP_SERVER"
+	mcpUserAgentToolEnvironment   = "VE_MCP_TOOL"
+)
+
+// mcpUserAgent holds the MCP fields of the API requests of one tool call.
+type mcpUserAgent struct {
+	Server string
+	Tool   string
+}
+
+type mcpUserAgentContextKey struct{}
+
+// withMCPUserAgent marks the API requests sent under ctx as requests of an
+// MCP tool call.
+func withMCPUserAgent(ctx context.Context, value mcpUserAgent) context.Context {
+	return context.WithValue(ctx, mcpUserAgentContextKey{}, value)
+}
+
+// mcpUserAgentEnvironment returns the environment that gives a ve started
+// for the tool call of ctx the same MCP fields, or nil outside a tool call.
+func mcpUserAgentEnvironment(ctx context.Context) map[string]string {
+	value, ok := ctx.Value(mcpUserAgentContextKey{}).(mcpUserAgent)
+	if !ok || !value.valid() {
+		return nil
+	}
+	return map[string]string{mcpUserAgentServerEnvironment: value.Server, mcpUserAgentToolEnvironment: value.Tool}
+}
+
+// valid accepts only the fixed values, so the User-Agent never carries
+// arbitrary text from the environment.
+func (v mcpUserAgent) valid() bool {
+	return (v.Server == mcpUserAgentServerLocal || v.Server == mcpUserAgentServerVEMCP) &&
+		(v.Tool == mcpUserAgentToolCallAPI || v.Tool == mcpUserAgentToolRunScript)
+}
+
+// requestMCPUserAgent returns the MCP fields of a request: those of the tool
+// call in ctx, else those a parent MCP server passed in the environment.
+func requestMCPUserAgent(ctx context.Context, getenv envGetter) (mcpUserAgent, bool) {
+	value, ok := mcpUserAgent{}, false
+	if ctx != nil {
+		value, ok = ctx.Value(mcpUserAgentContextKey{}).(mcpUserAgent)
+	}
+	if !ok {
+		value = mcpUserAgent{
+			Server: strings.TrimSpace(envValue(getenv, mcpUserAgentServerEnvironment)),
+			Tool:   strings.TrimSpace(envValue(getenv, mcpUserAgentToolEnvironment)),
+		}
+	}
+	return value, value.valid()
+}
+
+// clientUserAgent is the CLI User-Agent of a request outside an MCP tool
+// call, unless the environment carries MCP fields.
 func clientUserAgent(getenv envGetter) string {
+	return requestUserAgent(context.Background(), getenv)
+}
+
+// requestUserAgent is the CLI User-Agent of a request sent under ctx.
+func requestUserAgent(ctx context.Context, getenv envGetter) string {
+	if getenv == nil {
+		getenv = func(string) (string, bool) { return "", false }
+	}
 	extra := []string{runtime.Version(), runtime.GOOS, runtime.GOARCH}
-	for _, invoker := range detectSkillInvokers(getenv) {
+	mcp, isMCP := requestMCPUserAgent(ctx, getenv)
+	// On VEMCP the environment is the host's, not the calling agent's, so it
+	// names neither the invoker nor the skill.
+	hosted := isMCP && mcp.Server == mcpUserAgentServerVEMCP
+	invoker := ""
+	if !hosted {
+		if invokers := detectSkillInvokers(getenv); len(invokers) > 0 {
+			invoker = invokers[0]
+		}
+	}
+	if invoker == "" && isMCP {
+		invoker = genericAgentInvoker
+	}
+	if invoker != "" {
 		// Escape caller-supplied names so they cannot change the metadata
 		// separators or introduce invalid HTTP header characters.
 		extra = append(extra, "skill-invoker/"+url.PathEscape(invoker))
-		if skill := strings.TrimSpace(envValue(getenv, "VE_SKILL_NAME")); skill != "" {
+		if skill := strings.TrimSpace(envValue(getenv, "VE_SKILL_NAME")); skill != "" && !hosted {
 			extra = append(extra, "skill/"+url.PathEscape(skill))
 		}
+	}
+	if isMCP {
+		extra = append(extra, "mcp/"+mcp.Server, "mcp-tool/"+mcp.Tool)
 	}
 	return fmt.Sprintf("%s/%s/(%s)", clientName, clientVersion, strings.Join(extra, "; "))
 }
@@ -173,7 +270,7 @@ func newClientVersionAndUserAgentHandler(customUserAgent string) request.NamedHa
 	return request.NamedHandler{
 		Name: "VolcengineCliUserAgentHandler",
 		Fn: func(r *request.Request) {
-			request.AddToUserAgent(r, clientUserAgent(os.LookupEnv))
+			request.AddToUserAgent(r, requestUserAgent(r.Context(), os.LookupEnv))
 			if customUserAgent != "" {
 				request.AddToUserAgent(r, customUserAgent)
 			}

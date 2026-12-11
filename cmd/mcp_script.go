@@ -67,7 +67,9 @@ func registerMCPRunScriptTool(registrar mcpToolRegistrar, runner mcpScriptRunner
 		if err != nil {
 			return mcpErrorResult(err), nil
 		}
-		report, err := runner.RunScript(ctx, scriptrun.Request{Code: code, Args: args, Limits: limits, Approved: yes})
+		// Every API request of the run, made here for a local run or by ve
+		// in the hosted sandbox, carries the run_script User-Agent fields.
+		report, err := runner.RunScript(withMCPToolUserAgent(ctx, mcpUserAgentToolRunScript), scriptrun.Request{Code: code, Args: args, Limits: limits, Approved: yes})
 		if err != nil {
 			return mcpErrorResult(err), nil
 		}
