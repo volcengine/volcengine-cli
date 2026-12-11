@@ -14,7 +14,7 @@ import (
 
 const clientName = "volcengine-cli"
 
-var clientVersion = "2.0.6"
+var clientVersion = "2.0.7"
 
 type envGetter func(string) (string, bool)
 
