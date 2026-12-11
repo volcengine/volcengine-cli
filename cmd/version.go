@@ -95,6 +95,15 @@ var skillInvokerDetectors = []skillInvokerDetector{
 		},
 	},
 	{
+		// Antigravity (the agy CLI) sets ANTIGRAVITY_AGENT=1 for the commands
+		// its agent runs. Its other ANTIGRAVITY_* variables are session IDs,
+		// tokens and paths, which are not used.
+		name: "antigravity",
+		match: func(getenv envGetter) bool {
+			return hasEnv(getenv, "ANTIGRAVITY_AGENT")
+		},
+	},
+	{
 		name: "codex",
 		match: func(getenv envGetter) bool {
 			return hasEnv(getenv, "CODEX_THREAD_ID") ||
