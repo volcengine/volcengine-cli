@@ -50,6 +50,7 @@ type scriptAPIRequest struct {
 	Region        string
 	Token         string
 	Authorized    bool
+	UserAgent     string
 }
 
 // scriptMockAPI is a Volcengine OpenAPI mock that records signed requests.
@@ -76,7 +77,7 @@ func (m *scriptMockAPI) serve(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
-	request := scriptAPIRequest{Action: r.Form.Get("Action"), Query: map[string]string{}, Token: r.Header.Get("X-Security-Token")}
+	request := scriptAPIRequest{Action: r.Form.Get("Action"), Query: map[string]string{}, Token: r.Header.Get("X-Security-Token"), UserAgent: r.Header.Get("User-Agent")}
 	for key := range r.Form {
 		request.Query[key] = r.Form.Get(key)
 	}

@@ -300,6 +300,21 @@ func TestDetectSkillInvokers(t *testing.T) {
 			want: []string{"cursor"},
 		},
 		{
+			name: "antigravity",
+			env:  map[string]string{"ANTIGRAVITY_AGENT": "1"},
+			want: []string{"antigravity"},
+		},
+		{
+			name: "antigravity ranks after cursor and before codex",
+			env:  map[string]string{"ANTIGRAVITY_AGENT": "1", "CODEX_THREAD_ID": "thread-id", "GEMINI_CLI": "1"},
+			want: []string{"antigravity"},
+		},
+		{
+			name: "cursor ranks before antigravity",
+			env:  map[string]string{"CURSOR_AGENT": "1", "ANTIGRAVITY_AGENT": "1"},
+			want: []string{"cursor"},
+		},
+		{
 			name: "codex",
 			env:  map[string]string{"CODEX_THREAD_ID": "thread-id"},
 			want: []string{"codex"},
@@ -490,6 +505,7 @@ func TestDetectSkillInvokers(t *testing.T) {
 				"CURSOR_AGENT":               " ",
 				"CURSOR_TRACE_ID":            " ",
 				"CURSOR_EXTENSION_HOST_ROLE": " ",
+				"ANTIGRAVITY_AGENT":          " ",
 				"OPENCODE_CLIENT":            "\t",
 				"OPENCLAW_CLI":               "\n",
 				"OPENCLAW_SHELL":             " ",
@@ -520,6 +536,9 @@ func TestDetectSkillInvokers(t *testing.T) {
 				"PROCESS_LAUNCHED_BY_Q":  "1",
 				"TRAE_CONFIG_FILE":       "/tmp/trae/config.json",
 				"TRAECLI_SESSION_ID":     "session-id",
+				// Antigravity paths and IDs do not mark an agent command.
+				"ANTIGRAVITY_APP_DATA_DIR":    "/tmp/antigravity",
+				"ANTIGRAVITY_CONVERSATION_ID": "conversation-id",
 			},
 			want: nil,
 		},
@@ -672,6 +691,11 @@ func TestClientVersionAndUserAgentHandlerAddsSkillInvokerToHeader(t *testing.T) 
 			want: "skill-invoker/cursor",
 		},
 		{
+			name: "antigravity",
+			env:  map[string]string{"ANTIGRAVITY_AGENT": "1"},
+			want: "skill-invoker/antigravity",
+		},
+		{
 			name: "codex",
 			env:  map[string]string{"CODEX_THREAD_ID": "thread-id"},
 			want: "skill-invoker/codex",
@@ -772,6 +796,7 @@ func TestClientVersionAndUserAgentHandlerAddsSkillInvokerToHeader(t *testing.T) 
 				"skill-invoker/trae",
 				"skill-invoker/vecopilot",
 				"skill-invoker/cursor",
+				"skill-invoker/antigravity",
 				"skill-invoker/codex",
 				"skill-invoker/gemini-cli",
 				"skill-invoker/openclaw",
@@ -922,6 +947,7 @@ func clearSkillInvokerEnv(t *testing.T) {
 		"CURSOR_AGENT",
 		"CURSOR_TRACE_ID",
 		"CURSOR_EXTENSION_HOST_ROLE",
+		"ANTIGRAVITY_AGENT",
 		"CODEX_THREAD_ID",
 		"CODEX_CI",
 		"CODEX_SANDBOX",

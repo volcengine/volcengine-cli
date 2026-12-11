@@ -219,7 +219,7 @@ func registerMCPTools(registrar mcpToolRegistrar, support *RootSupport, invoker 
 		if err := mcpRetiredServiceError(support, cliService); err != nil {
 			return mcpErrorResult(err), nil
 		}
-		result, err := invoker.CallAPI(ctx, cliService, api, region, parameters, yes)
+		result, err := invoker.CallAPI(withMCPToolUserAgent(ctx, mcpUserAgentToolCallAPI), cliService, api, region, parameters, yes)
 		if err != nil {
 			return mcpErrorResult(err), nil
 		}

@@ -110,6 +110,22 @@ Every `call_api` request reloads and evaluates `~/.volcengine/safety-policy.json
 
 `yes` is optional and defaults to `false`. It skips only `confirm` and cannot bypass `deny`. Omit it on each new operation. Only after a confirmation error, briefly explain the target and impact, ask to continue, then end the turn and wait for a new user reply. After approval, internally set `yes: true` for one unchanged retry without asking the user to handle this parameter. Discard approval after the attempt, even on failure. Single-use approval is agent guidance, not enforced by this boolean. See [Configuration: Safety Policy](3-Configuration.md#safety-policy).
 
+<a id="user-agent"></a>
+
+## User-Agent
+
+Every API request that `call_api` and `run_script` send appends `mcp/<server>` and `mcp-tool/<tool>` to the parenthesized part of the CLI User-Agent, marking it as a request an agent made through MCP:
+
+```text
+volcengine-cli/<version>/(<go-version>; <os>; <arch>; skill-invoker/<invoker>[; skill/<skill>]; mcp/<server>; mcp-tool/<tool>)
+```
+
+- `mcp`: `local` on stdio; `vemcp`, the hosted VEMCP service, on SSE and Streamable HTTP.
+- `mcp-tool`: `call_api` or `run_script`. Every `call_api` of a script is marked `run_script`.
+- `skill-invoker`: always present on MCP requests. On stdio the caller is detected from the environment by the CLI's rules (`VE_CALLER_NAME` and others), and is `agent` when none is detected; a non-empty `VE_SKILL_NAME` adds `skill/<skill>`. On `vemcp` the server's environment describes its host, not the caller, so the invoker is always `agent` and no `skill` is added.
+
+A ve process without the MCP request context, such as a `ve script run` that an MCP server starts separately, gets the two fields from the environment variables `VE_MCP_SERVER` and `VE_MCP_TOOL`. ve accepts only the values listed above and ignores anything else.
+
 <a id="api-search"></a>
 
 ## API Search

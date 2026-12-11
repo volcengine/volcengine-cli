@@ -110,6 +110,22 @@ MCP API 调用按以下顺序解析 Region：
 
 `yes` 为非必填参数，默认 `false`，只能跳过 `confirm`，不能绕过 `deny`。每次新操作先不传此参数，仅遇确认拦截才简要说明目标和影响，询问是否继续，然后结束当前轮次并等待用户的新回复。确认后由 Agent 内部传入 `yes: true`，按原参数重试一次，无需用户理解或操作此参数。重试后即丢弃批准，即使失败。仅限一次是 Agent 行为约束，不是布尔参数强制保证。详见[配置管理：安全策略](3-Configuration-zh.md#安全策略safety-policy)。
 
+<a id="user-agent"></a>
+
+## User-Agent
+
+`call_api` 和 `run_script` 发出的每个 API 请求，都会在 CLI User-Agent 括号段的末尾追加 `mcp/<server>` 和 `mcp-tool/<tool>`，标记这次请求由 Agent 经 MCP 发起：
+
+```text
+volcengine-cli/<version>/(<go-version>; <os>; <arch>; skill-invoker/<invoker>[; skill/<skill>]; mcp/<server>; mcp-tool/<tool>)
+```
+
+- `mcp`：stdio 为 `local`；SSE 和 Streamable HTTP 为 `vemcp`，即托管的 VEMCP 服务。
+- `mcp-tool`：`call_api` 或 `run_script`。脚本里的每个 `call_api` 都标记为 `run_script`。
+- `skill-invoker`：MCP 请求一定带上这个字段。stdio 下按 CLI 的规则从环境变量识别调用方（`VE_CALLER_NAME` 等），识别不到时为 `agent`；`VE_SKILL_NAME` 非空时还会追加 `skill/<skill>`。`vemcp` 下服务端的环境变量描述的是宿主机而不是调用方，因此固定为 `agent`，也不追加 `skill`。
+
+拿不到 MCP 请求上下文的 ve 进程，例如由 MCP 服务另行启动的 `ve script run`，可以通过环境变量 `VE_MCP_SERVER` 和 `VE_MCP_TOOL` 获得这两个字段。ve 只接受上面列出的取值，其他值会被忽略。
+
 <a id="api-检索"></a>
 
 ## API 检索
