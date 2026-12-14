@@ -114,6 +114,7 @@ Agent可使用 `ve proxycli list --output json` 读取产品ID、原生命令和
 | 视频直播（内测） | livecli | `ve livecli --version` | [官方文档](https://docs.volcengine.com/docs/VideoLIVE/APIList-11?lang=zh) |
 | 企业直播 LiveSaaS（内测） | livesaascli | `ve livesaascli -V` | [官方文档](https://docs.volcengine.com/docs/EnterpriseLIVE/APIOverview-9?lang=zh) |
 | 视频点播 VOD（内测） | vodcli | `ve vodcli --version` | [官方文档](https://docs.volcengine.com/docs/video_on_demand/APIList-6?lang=zh) |
+| 大数据研发治理套件 DataLeap（内测） | dataleap-bundle | `ve dataleap-bundle --help` | [官方文档](https://docs.volcengine.com/docs/6260/65391) |
 
 TOS查看帮助使用 `help`；Milvus、Viking和VeOps查看版本使用 `version`。OpenViking首次使用先执行 `ve ov language zh-CN`，再查看帮助。Starling当前提供amd64程序，平台支持以产品文档及当前VE构建为准。
 

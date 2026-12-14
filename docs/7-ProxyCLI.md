@@ -114,6 +114,7 @@ Each product CLI covers its own specialized scenarios. Consult its official docu
 | Live Streaming (beta) | livecli | `ve livecli --version` | [Official documentation](https://docs.volcengine.com/docs/VideoLIVE/APIList-11?lang=zh) |
 | Enterprise Live Streaming LiveSaaS (beta) | livesaascli | `ve livesaascli -V` | [Official documentation](https://docs.volcengine.com/docs/EnterpriseLIVE/APIOverview-9?lang=zh) |
 | Video on Demand VOD (beta) | vodcli | `ve vodcli --version` | [Official documentation](https://docs.volcengine.com/docs/video_on_demand/APIList-6?lang=zh) |
+| Big Data Development and Governance DataLeap (beta) | dataleap-bundle | `ve dataleap-bundle --help` | [Official documentation](https://docs.volcengine.com/docs/6260/65391) |
 
 TOS uses `help` for help; Milvus, Viking, and VeOps use `version` for version information. On first use of OpenViking, run `ve ov language en` before requesting help. Starling currently provides amd64 binaries; platform support depends on the product and your VE build.
 

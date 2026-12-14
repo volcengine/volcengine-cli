@@ -649,6 +649,36 @@
           "size": 41033202
         }
       }
+    },
+    "dataleap-bundle": {
+      "version": "0.1.0",
+      "platforms": {
+        "darwin-amd64": {
+          "url": "https://cloudcache.volccdn.com/ve/proxycli/dataleap-bundle/v0.1.0/dataleap-bundle-0.1.0-darwin-amd64.zip",
+          "sha256": "981de5e0b06024c18193c82990f79dd2526a1a9dfdef6ead3367ee6bf2194475",
+          "size": 43557622
+        },
+        "darwin-arm64": {
+          "url": "https://cloudcache.volccdn.com/ve/proxycli/dataleap-bundle/v0.1.0/dataleap-bundle-0.1.0-darwin-arm64.zip",
+          "sha256": "44c660b895c2174edf3cb5e770afeed720a6ef55192da9e1871bb620e9849fd1",
+          "size": 40531435
+        },
+        "linux-amd64": {
+          "url": "https://cloudcache.volccdn.com/ve/proxycli/dataleap-bundle/v0.1.0/dataleap-bundle-0.1.0-linux-amd64.zip",
+          "sha256": "5abbe6041443c58244121c1f152d8f1555b7806ad6ac734681826c2914193cb4",
+          "size": 51414849
+        },
+        "linux-arm64": {
+          "url": "https://cloudcache.volccdn.com/ve/proxycli/dataleap-bundle/v0.1.0/dataleap-bundle-0.1.0-linux-arm64.zip",
+          "sha256": "cf44f3113821fa2924525f597e0f226fc18beeedf2e37e1124f83d9770dac6d0",
+          "size": 51284636
+        },
+        "windows-amd64": {
+          "url": "https://cloudcache.volccdn.com/ve/proxycli/dataleap-bundle/v0.1.0/dataleap-bundle-0.1.0-windows-amd64.zip",
+          "sha256": "be7cbbea1515521ec9266f33bfad69a54b1e2aae54796bf6770cabcfed12b0ca",
+          "size": 54458037
+        }
+      }
     }
   }
 }
