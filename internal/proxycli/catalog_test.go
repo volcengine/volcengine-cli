@@ -48,8 +48,8 @@ func catalogBytes(t *testing.T, s *Snapshot) []byte {
 
 func TestCatalogMigrationAndInventory(t *testing.T) {
 	s := EmbeddedSnapshot()
-	if len(s.Catalog().Tools) != 29 {
-		t.Fatal("expected 24 inventory entries")
+	if len(s.Catalog().Tools) != 30 {
+		t.Fatal("expected 30 inventory entries")
 	}
 	old, err := parseManifest(embeddedFallbackManifest)
 	if err != nil {
