@@ -354,33 +354,33 @@ func TestEmbeddedFallbackManifestIsValid(t *testing.T) {
 	}
 	wantArkAssets := map[string]ManifestAsset{
 		"darwin-amd64": {
-			URL:    "https://cloudcache.volccdn.com/ve/proxycli/arkcli/v1.0.49/arkcli-1.0.49-darwin-amd64",
-			SHA256: "99ee991b96dae9cdf48062a15c5de6ab562d0433fabc201048bc2ade02b3261e", Size: 41618608,
+			URL:    "https://cloudcache.volccdn.com/ve/proxycli/arkcli/v1.0.88/arkcli-1.0.88-darwin-amd64",
+			SHA256: "16142ff5ef42d85d50a510cd476285851892a1b8918c55baa8e64417c9485ee1", Size: 51149584,
 		},
 		"darwin-arm64": {
-			URL:    "https://cloudcache.volccdn.com/ve/proxycli/arkcli/v1.0.49/arkcli-1.0.49-darwin-arm64",
-			SHA256: "0e27e58df9fecc7f479391d40f9a964e182b8a4472e43c78f3c7dbb22fd147b7", Size: 38834978,
+			URL:    "https://cloudcache.volccdn.com/ve/proxycli/arkcli/v1.0.88/arkcli-1.0.88-darwin-arm64",
+			SHA256: "1befd1de7e65a8dc9a9a75653ce0ac31d8060eafe254c41e96f234e4700e792c", Size: 47738802,
 		},
 		"linux-amd64": {
-			URL:    "https://cloudcache.volccdn.com/ve/proxycli/arkcli/v1.0.49/arkcli-1.0.49-linux-amd64",
-			SHA256: "7b8c4ad9c8a2371e63ec4e0aaf0d6972c6fb4d3fc793b20c685261eca657fb36", Size: 40800418,
+			URL:    "https://cloudcache.volccdn.com/ve/proxycli/arkcli/v1.0.88/arkcli-1.0.88-linux-amd64",
+			SHA256: "667a115471fefaa86ae9927159ad541621dff71e03a8f3be44cd280ee383b885", Size: 50360482,
 		},
 		"linux-arm64": {
-			URL:    "https://cloudcache.volccdn.com/ve/proxycli/arkcli/v1.0.49/arkcli-1.0.49-linux-arm64",
-			SHA256: "2269d377a3b510258ecbe6aeadc61fdd9830d71228bf51c742431340eb5f8a52", Size: 37814434,
+			URL:    "https://cloudcache.volccdn.com/ve/proxycli/arkcli/v1.0.88/arkcli-1.0.88-linux-arm64",
+			SHA256: "f30ae464d3782a8c1bb641f89668d2bc1481133d7044c77bc3c4acb295da2152", Size: 46661794,
 		},
 		"windows-amd64": {
-			URL:    "https://cloudcache.volccdn.com/ve/proxycli/arkcli/v1.0.49/arkcli-1.0.49-windows-amd64.exe",
-			SHA256: "5ba49e8e35270a5d1358be4485a5fbf3cf26baf4f40678c8b5f49d6582d63e31", Size: 43165576,
+			URL:    "https://cloudcache.volccdn.com/ve/proxycli/arkcli/v1.0.88/arkcli-1.0.88-windows-amd64.exe",
+			SHA256: "b342abd5e338fbcbb3f7fa0f25a00ff6cd9e7382fb5075fe64efec71943c02c4", Size: 52632456,
 		},
 		"windows-arm64": {
-			URL:    "https://cloudcache.volccdn.com/ve/proxycli/arkcli/v1.0.49/arkcli-1.0.49-windows-arm64.exe",
-			SHA256: "1a4c0d103405535485dc62a12f620d5bbacf011b09e048baa9ba231384320c29", Size: 39418248,
+			URL:    "https://cloudcache.volccdn.com/ve/proxycli/arkcli/v1.0.88/arkcli-1.0.88-windows-arm64.exe",
+			SHA256: "3ff2c307b292aa7edbad42b50f8ace986a7a260b4a66fe5768b89b3cccab64db", Size: 48109960,
 		},
 	}
 	ark := manifest.Tools[ToolArkCLI]
-	if ark.Version != "1.0.49" {
-		t.Fatalf("embedded arkcli fallback version = %q, want 1.0.49", ark.Version)
+	if ark.Version != "1.0.88" {
+		t.Fatalf("embedded arkcli fallback version = %q, want 1.0.88", ark.Version)
 	}
 	if len(ark.Platforms) != len(wantArkAssets) {
 		t.Fatalf("embedded arkcli fallback platforms = %d, want %d", len(ark.Platforms), len(wantArkAssets))
