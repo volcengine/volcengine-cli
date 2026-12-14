@@ -79,6 +79,7 @@
 // volcengine-sdk-metadata/metatype/kafka/2022-05-01/meta_type.json
 // volcengine-sdk-metadata/metatype/kms/2021-02-18/meta_type.json
 // volcengine-sdk-metadata/metatype/las/2024-04-30/meta_type.json
+// volcengine-sdk-metadata/metatype/live/2026-11-06/meta_type.json
 // volcengine-sdk-metadata/metatype/livesaas/2020-06-01/meta_type.json
 // volcengine-sdk-metadata/metatype/livesaas/2023-08-01/meta_type.json
 // volcengine-sdk-metadata/metatype/llmscan/2025-09-01/meta_type.json
@@ -249,7 +250,7 @@ func volcengineSdkMetadataMetatypeAcep20250501Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/acep/2025-05-01/meta_type.json", size: 123561, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/acep/2025-05-01/meta_type.json", size: 123561, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -269,7 +270,7 @@ func volcengineSdkMetadataMetatypeAdvdefence20210615Meta_typeJson() (*asset, err
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/advdefence/2021-06-15/meta_type.json", size: 19892, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/advdefence/2021-06-15/meta_type.json", size: 19892, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -289,7 +290,7 @@ func volcengineSdkMetadataMetatypeAdvdefence20230308Meta_typeJson() (*asset, err
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/advdefence/2023-03-08/meta_type.json", size: 14874, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/advdefence/2023-03-08/meta_type.json", size: 14874, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -309,7 +310,7 @@ func volcengineSdkMetadataMetatypeAgentkit20251030Meta_typeJson() (*asset, error
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/agentkit/2025-10-30/meta_type.json", size: 661583, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/agentkit/2025-10-30/meta_type.json", size: 661583, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -329,7 +330,7 @@ func volcengineSdkMetadataMetatypeAgentsphere20260601Meta_typeJson() (*asset, er
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/agentsphere/2026-06-01/meta_type.json", size: 11175, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/agentsphere/2026-06-01/meta_type.json", size: 11175, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -349,7 +350,7 @@ func volcengineSdkMetadataMetatypeAidap20251001Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/aidap/2025-10-01/meta_type.json", size: 137059, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/aidap/2025-10-01/meta_type.json", size: 137059, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -369,7 +370,7 @@ func volcengineSdkMetadataMetatypeAiotvideo20210101Meta_typeJson() (*asset, erro
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/aiotvideo/2021-01-01/meta_type.json", size: 45966, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/aiotvideo/2021-01-01/meta_type.json", size: 45966, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -389,7 +390,7 @@ func volcengineSdkMetadataMetatypeAiotvideo20231001Meta_typeJson() (*asset, erro
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/aiotvideo/2023-10-01/meta_type.json", size: 8492, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/aiotvideo/2023-10-01/meta_type.json", size: 8492, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -409,7 +410,7 @@ func volcengineSdkMetadataMetatypeAlb20200401Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/alb/2020-04-01/meta_type.json", size: 99164, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/alb/2020-04-01/meta_type.json", size: 99164, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -429,7 +430,7 @@ func volcengineSdkMetadataMetatypeApig20210303Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/apig/2021-03-03/meta_type.json", size: 89903, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/apig/2021-03-03/meta_type.json", size: 89903, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -449,7 +450,7 @@ func volcengineSdkMetadataMetatypeApig20221112Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/apig/2022-11-12/meta_type.json", size: 37172, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/apig/2022-11-12/meta_type.json", size: 37172, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -469,7 +470,7 @@ func volcengineSdkMetadataMetatypeApmplus_server20260101Meta_typeJson() (*asset,
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/apmplus_server/2026-01-01/meta_type.json", size: 11977, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/apmplus_server/2026-01-01/meta_type.json", size: 11977, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -489,7 +490,7 @@ func volcengineSdkMetadataMetatypeArk20240101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/ark/2024-01-01/meta_type.json", size: 34883, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/ark/2024-01-01/meta_type.json", size: 34883, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -509,7 +510,7 @@ func volcengineSdkMetadataMetatypeArkclaw20260301Meta_typeJson() (*asset, error)
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/arkclaw/2026-03-01/meta_type.json", size: 109377, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/arkclaw/2026-03-01/meta_type.json", size: 109377, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -529,7 +530,7 @@ func volcengineSdkMetadataMetatypeAuto_scaling20200101Meta_typeJson() (*asset, e
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/auto_scaling/2020-01-01/meta_type.json", size: 42891, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/auto_scaling/2020-01-01/meta_type.json", size: 42891, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -549,7 +550,7 @@ func volcengineSdkMetadataMetatypeBilling20220101Meta_typeJson() (*asset, error)
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/billing/2022-01-01/meta_type.json", size: 137375, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/billing/2022-01-01/meta_type.json", size: 137375, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -569,7 +570,7 @@ func volcengineSdkMetadataMetatypeBio20210304Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/bio/2021-03-04/meta_type.json", size: 38837, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/bio/2021-03-04/meta_type.json", size: 38837, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -589,7 +590,7 @@ func volcengineSdkMetadataMetatypeBmq20230601Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/bmq/2023-06-01/meta_type.json", size: 29560, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/bmq/2023-06-01/meta_type.json", size: 29560, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -609,7 +610,7 @@ func volcengineSdkMetadataMetatypeBmq20240901Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/bmq/2024-09-01/meta_type.json", size: 4396, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/bmq/2024-09-01/meta_type.json", size: 4396, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -629,7 +630,7 @@ func volcengineSdkMetadataMetatypeBytehouse20250101Meta_typeJson() (*asset, erro
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/bytehouse/2025-01-01/meta_type.json", size: 431, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/bytehouse/2025-01-01/meta_type.json", size: 431, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -649,7 +650,7 @@ func volcengineSdkMetadataMetatypeBytehouse20250730Meta_typeJson() (*asset, erro
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/bytehouse/2025-07-30/meta_type.json", size: 9094, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/bytehouse/2025-07-30/meta_type.json", size: 9094, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -669,7 +670,7 @@ func volcengineSdkMetadataMetatypeBytehouse_ce20240831Meta_typeJson() (*asset, e
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/bytehouse_ce/2024-08-31/meta_type.json", size: 26972, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/bytehouse_ce/2024-08-31/meta_type.json", size: 26972, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -689,7 +690,7 @@ func volcengineSdkMetadataMetatypeCbr20240301Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cbr/2024-03-01/meta_type.json", size: 19731, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cbr/2024-03-01/meta_type.json", size: 19731, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -709,7 +710,7 @@ func volcengineSdkMetadataMetatypeCdn20210301Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cdn/2021-03-01/meta_type.json", size: 513272, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cdn/2021-03-01/meta_type.json", size: 513272, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -729,7 +730,7 @@ func volcengineSdkMetadataMetatypeCen20200401Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cen/2020-04-01/meta_type.json", size: 30817, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cen/2020-04-01/meta_type.json", size: 30817, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -749,7 +750,7 @@ func volcengineSdkMetadataMetatypeCertificate_service20241001Meta_typeJson() (*a
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/certificate_service/2024-10-01/meta_type.json", size: 31864, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/certificate_service/2024-10-01/meta_type.json", size: 31864, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -769,7 +770,7 @@ func volcengineSdkMetadataMetatypeCfs20240801Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cfs/2024-08-01/meta_type.json", size: 3997, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cfs/2024-08-01/meta_type.json", size: 3997, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -789,7 +790,7 @@ func volcengineSdkMetadataMetatypeClawsentry20260327Meta_typeJson() (*asset, err
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/clawsentry/2026-03-27/meta_type.json", size: 1172, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/clawsentry/2026-03-27/meta_type.json", size: 1172, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -809,7 +810,7 @@ func volcengineSdkMetadataMetatypeClb20200401Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/clb/2020-04-01/meta_type.json", size: 99170, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/clb/2020-04-01/meta_type.json", size: 99170, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -829,7 +830,7 @@ func volcengineSdkMetadataMetatypeCloud_detect20230831Meta_typeJson() (*asset, e
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cloud_detect/2023-08-31/meta_type.json", size: 95126, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cloud_detect/2023-08-31/meta_type.json", size: 95126, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -849,7 +850,7 @@ func volcengineSdkMetadataMetatypeCloud_detect20251031Meta_typeJson() (*asset, e
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cloud_detect/2025-10-31/meta_type.json", size: 88041, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cloud_detect/2025-10-31/meta_type.json", size: 88041, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -869,7 +870,7 @@ func volcengineSdkMetadataMetatypeCloud_trail20180101Meta_typeJson() (*asset, er
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cloud_trail/2018-01-01/meta_type.json", size: 4718, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cloud_trail/2018-01-01/meta_type.json", size: 4718, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -889,7 +890,7 @@ func volcengineSdkMetadataMetatypeCloud_trail20210901Meta_typeJson() (*asset, er
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cloud_trail/2021-09-01/meta_type.json", size: 19980, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cloud_trail/2021-09-01/meta_type.json", size: 19980, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -909,7 +910,7 @@ func volcengineSdkMetadataMetatypeCloudcontrol20250601Meta_typeJson() (*asset, e
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cloudcontrol/2025-06-01/meta_type.json", size: 6915, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cloudcontrol/2025-06-01/meta_type.json", size: 6915, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -929,7 +930,7 @@ func volcengineSdkMetadataMetatypeCloudidentity20230101Meta_typeJson() (*asset, 
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cloudidentity/2023-01-01/meta_type.json", size: 29721, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cloudidentity/2023-01-01/meta_type.json", size: 29721, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -949,7 +950,7 @@ func volcengineSdkMetadataMetatypeCloudmonitor20180101Meta_typeJson() (*asset, e
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cloudmonitor/2018-01-01/meta_type.json", size: 116190, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cloudmonitor/2018-01-01/meta_type.json", size: 116190, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -969,7 +970,7 @@ func volcengineSdkMetadataMetatypeCloudmonitor20251201Meta_typeJson() (*asset, e
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cloudmonitor/2025-12-01/meta_type.json", size: 79214, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cloudmonitor/2025-12-01/meta_type.json", size: 79214, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -989,7 +990,7 @@ func volcengineSdkMetadataMetatypeConfig20250101Meta_typeJson() (*asset, error) 
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/config/2025-01-01/meta_type.json", size: 115346, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/config/2025-01-01/meta_type.json", size: 115346, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1009,7 +1010,7 @@ func volcengineSdkMetadataMetatypeCoze20250601Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/coze/2025-06-01/meta_type.json", size: 1698, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/coze/2025-06-01/meta_type.json", size: 1698, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1029,7 +1030,7 @@ func volcengineSdkMetadataMetatypeCp20230501Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cp/2023-05-01/meta_type.json", size: 109610, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cp/2023-05-01/meta_type.json", size: 109610, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1049,7 +1050,7 @@ func volcengineSdkMetadataMetatypeCpaas20260430Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cpaas/2026-04-30/meta_type.json", size: 24119, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cpaas/2026-04-30/meta_type.json", size: 24119, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1069,7 +1070,7 @@ func volcengineSdkMetadataMetatypeCr20220512Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cr/2022-05-12/meta_type.json", size: 21812, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cr/2022-05-12/meta_type.json", size: 21812, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1089,7 +1090,7 @@ func volcengineSdkMetadataMetatypeCv20240606Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cv/2024-06-06/meta_type.json", size: 59423, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/cv/2024-06-06/meta_type.json", size: 59423, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1109,7 +1110,7 @@ func volcengineSdkMetadataMetatypeDataleap20240201Meta_typeJson() (*asset, error
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dataleap/2024-02-01/meta_type.json", size: 3357, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dataleap/2024-02-01/meta_type.json", size: 3357, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1129,7 +1130,7 @@ func volcengineSdkMetadataMetatypeDataleap20260301Meta_typeJson() (*asset, error
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dataleap/2026-03-01/meta_type.json", size: 858515, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dataleap/2026-03-01/meta_type.json", size: 858515, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1149,7 +1150,7 @@ func volcengineSdkMetadataMetatypeDbw20180101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dbw/2018-01-01/meta_type.json", size: 40062, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dbw/2018-01-01/meta_type.json", size: 40062, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1169,7 +1170,7 @@ func volcengineSdkMetadataMetatypeDcdn20210401Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dcdn/2021-04-01/meta_type.json", size: 88272, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dcdn/2021-04-01/meta_type.json", size: 88272, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1189,7 +1190,7 @@ func volcengineSdkMetadataMetatypeDirectconnect20200401Meta_typeJson() (*asset, 
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/directconnect/2020-04-01/meta_type.json", size: 45883, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/directconnect/2020-04-01/meta_type.json", size: 45883, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1209,7 +1210,7 @@ func volcengineSdkMetadataMetatypeDms20180101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dms/2018-01-01/meta_type.json", size: 18046, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dms/2018-01-01/meta_type.json", size: 18046, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1229,7 +1230,7 @@ func volcengineSdkMetadataMetatypeDms20250101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dms/2025-01-01/meta_type.json", size: 19052, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dms/2025-01-01/meta_type.json", size: 19052, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1249,7 +1250,7 @@ func volcengineSdkMetadataMetatypeDns20180801Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dns/2018-08-01/meta_type.json", size: 24298, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dns/2018-08-01/meta_type.json", size: 24298, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1269,7 +1270,7 @@ func volcengineSdkMetadataMetatypeDramart20260112Meta_typeJson() (*asset, error)
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dramart/2026-01-12/meta_type.json", size: 20724, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dramart/2026-01-12/meta_type.json", size: 20724, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1289,7 +1290,7 @@ func volcengineSdkMetadataMetatypeDts20180101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dts/2018-01-01/meta_type.json", size: 1862, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dts/2018-01-01/meta_type.json", size: 1862, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1309,7 +1310,7 @@ func volcengineSdkMetadataMetatypeDts20221001Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dts/2022-10-01/meta_type.json", size: 1294081, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/dts/2022-10-01/meta_type.json", size: 1294081, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1329,7 +1330,7 @@ func volcengineSdkMetadataMetatypeEcs20200401Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/ecs/2020-04-01/meta_type.json", size: 130905, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/ecs/2020-04-01/meta_type.json", size: 130905, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1349,7 +1350,7 @@ func volcengineSdkMetadataMetatypeEdx20230420Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/edx/2023-04-20/meta_type.json", size: 39493, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/edx/2023-04-20/meta_type.json", size: 39493, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1369,7 +1370,7 @@ func volcengineSdkMetadataMetatypeEfs20250101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/efs/2025-01-01/meta_type.json", size: 53077, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/efs/2025-01-01/meta_type.json", size: 53077, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1389,7 +1390,7 @@ func volcengineSdkMetadataMetatypeEic20250101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/eic/2025-01-01/meta_type.json", size: 3007, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/eic/2025-01-01/meta_type.json", size: 3007, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1409,7 +1410,7 @@ func volcengineSdkMetadataMetatypeEmr20230815Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/emr/2023-08-15/meta_type.json", size: 48325, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/emr/2023-08-15/meta_type.json", size: 48325, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1429,7 +1430,7 @@ func volcengineSdkMetadataMetatypeEscloud20230101Meta_typeJson() (*asset, error)
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/escloud/2023-01-01/meta_type.json", size: 51649, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/escloud/2023-01-01/meta_type.json", size: 51649, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1449,7 +1450,7 @@ func volcengineSdkMetadataMetatypeFasttrack20240401Meta_typeJson() (*asset, erro
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/fasttrack/2024-04-01/meta_type.json", size: 2718, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/fasttrack/2024-04-01/meta_type.json", size: 2718, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1469,7 +1470,7 @@ func volcengineSdkMetadataMetatypeFilenas20220101Meta_typeJson() (*asset, error)
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/filenas/2022-01-01/meta_type.json", size: 56478, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/filenas/2022-01-01/meta_type.json", size: 56478, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1489,7 +1490,7 @@ func volcengineSdkMetadataMetatypeFlink20250101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/flink/2025-01-01/meta_type.json", size: 25326, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/flink/2025-01-01/meta_type.json", size: 25326, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1509,7 +1510,7 @@ func volcengineSdkMetadataMetatypeFw_center20210906Meta_typeJson() (*asset, erro
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/fw_center/2021-09-06/meta_type.json", size: 79416, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/fw_center/2021-09-06/meta_type.json", size: 79416, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1529,7 +1530,7 @@ func volcengineSdkMetadataMetatypeGa20220301Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/ga/2022-03-01/meta_type.json", size: 70276, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/ga/2022-03-01/meta_type.json", size: 70276, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1549,7 +1550,7 @@ func volcengineSdkMetadataMetatypeGraph20180101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/graph/2018-01-01/meta_type.json", size: 76744, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/graph/2018-01-01/meta_type.json", size: 76744, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1569,7 +1570,7 @@ func volcengineSdkMetadataMetatypeGraph20250815Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/graph/2025-08-15/meta_type.json", size: 11618, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/graph/2025-08-15/meta_type.json", size: 11618, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1589,7 +1590,7 @@ func volcengineSdkMetadataMetatypeGtm20230101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/gtm/2023-01-01/meta_type.json", size: 31820, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/gtm/2023-01-01/meta_type.json", size: 31820, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1609,7 +1610,7 @@ func volcengineSdkMetadataMetatypeHbase20180101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/hbase/2018-01-01/meta_type.json", size: 15975, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/hbase/2018-01-01/meta_type.json", size: 15975, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1629,7 +1630,7 @@ func volcengineSdkMetadataMetatypeHttpdns20230901Meta_typeJson() (*asset, error)
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/httpdns/2023-09-01/meta_type.json", size: 9013, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/httpdns/2023-09-01/meta_type.json", size: 9013, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1649,7 +1650,7 @@ func volcengineSdkMetadataMetatypeI18n_openapi20210521Meta_typeJson() (*asset, e
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/i18n_openapi/2021-05-21/meta_type.json", size: 381641, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/i18n_openapi/2021-05-21/meta_type.json", size: 381641, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1669,7 +1670,7 @@ func volcengineSdkMetadataMetatypeIam20180101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/iam/2018-01-01/meta_type.json", size: 60030, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/iam/2018-01-01/meta_type.json", size: 60030, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1689,7 +1690,7 @@ func volcengineSdkMetadataMetatypeIam20210801Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/iam/2021-08-01/meta_type.json", size: 9225, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/iam/2021-08-01/meta_type.json", size: 9225, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1709,7 +1710,7 @@ func volcengineSdkMetadataMetatypeId20251030Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/id/2025-10-30/meta_type.json", size: 454325, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/id/2025-10-30/meta_type.json", size: 454325, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1729,7 +1730,7 @@ func volcengineSdkMetadataMetatypeInframanager20260501Meta_typeJson() (*asset, e
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/inframanager/2026-05-01/meta_type.json", size: 42986, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/inframanager/2026-05-01/meta_type.json", size: 42986, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1749,7 +1750,7 @@ func volcengineSdkMetadataMetatypeInsight20250905Meta_typeJson() (*asset, error)
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/insight/2025-09-05/meta_type.json", size: 36631, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/insight/2025-09-05/meta_type.json", size: 36631, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1769,7 +1770,7 @@ func volcengineSdkMetadataMetatypeKafka20220501Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/kafka/2022-05-01/meta_type.json", size: 44191, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/kafka/2022-05-01/meta_type.json", size: 44191, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1789,7 +1790,7 @@ func volcengineSdkMetadataMetatypeKms20210218Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/kms/2021-02-18/meta_type.json", size: 49201, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/kms/2021-02-18/meta_type.json", size: 49201, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1809,7 +1810,27 @@ func volcengineSdkMetadataMetatypeLas20240430Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/las/2024-04-30/meta_type.json", size: 20888, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/las/2024-04-30/meta_type.json", size: 20888, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
+	a := &asset{bytes: bytes, info: info}
+	return a, nil
+}
+
+var _volcengineSdkMetadataMetatypeLive20261106Meta_typeJson = []byte("\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\xff\xec\x5c\x4d\x57\xdb\x3a\x13\x5e\xc7\xbf\xa2\x27\xeb\x77\xf5\x2e\xbb\xa3\xd0\x50\x4e\xa1\xe5\x24\x40\xd7\x4a\x3c\x09\xba\x55\x2c\x5f\x59\xa6\x4d\x7b\xfa\xdf\xef\x89\xed\x04\x4b\x96\x62\x8d\xac\x98\x40\xbd\x69\x81\x64\x64\x69\xf4\xcc\xd7\x33\xb2\x7e\x47\xa3\xf1\x59\x9a\xb2\xcd\x35\x7d\x82\x99\x14\x40\xd6\x67\x79\x4c\x21\x59\xc0\xf8\xfd\xbb\xdf\xd1\x68\x34\x9e\xc2\xbf\x39\x64\xb2\xfa\x75\x34\xbe\x01\x49\xee\x36\x29\x64\xbb\xbf\x8c\xc6\xa5\xe0\xfe\xf7\xd1\x78\xfb\xf9\x17\xb2\xde\x8e\x31\xce\xa4\xa0\xc9\x6a\xfc\xbf\xea\xa3\xed\x70\x54\x40\x3c\x7e\xff\x4e\x8a\x1c\x8a\xbf\xfe\x29\x3f\x1c\xdf\x67\x20\xae\x2e\x0e\x8f\x53\x0a\x44\xd5\x3f\x85\xe4\x78\x0a\x59\xca\x93\x0c\x0e\xcd\x51\x5b\x96\x3e\x3a\x9f\xff\x03\x0b\xb9\x9f\xe5\xf6\xa3\xaf\xcb\xda\x07\xb5\xc7\x16\xdf\x19\x9f\x3f\x52\x16\x6f\x9f\x73\xf8\x19\xcd\x99\x8c\x46\xe3\x0f\x1b\x09\xd3\xbb\xf3\xda\x9f\x0e\x4d\xc6\x3a\x9d\xbd\xe2\xaa\x6f\x58\xc7\xab\xab\xae\x5a\xc5\xb3\xac\x69\x25\x96\x39\x9a\x16\x33\x2a\x00\x54\xdf\xb5\x96\xc7\xd7\x66\xbd\xdd\x3a\xce\xd7\xde\xc2\xb3\x7c\x9e\x2d\x04\x9d\x83\xa7\xfc\x1d\xff\x0e\x89\xa7\xac\x8e\xd5\x76\xe1\x48\xfb\x61\xb7\x0f\x1a\xa2\xa3\xe2\x31\xa5\x55\xde\x10\x09\x82\x12\x76\x9f\x32\x4e\x62\x84\x45\x9e\x33\x0a\x89\xd4\xd6\xe7\x6b\x96\xe7\x3c\x91\xdb\xd1\x14\x88\xf9\x0e\x36\xa1\x6c\x27\x16\x60\xa4\x19\xfd\x65\x1b\x89\x26\x12\x56\x20\x9c\x86\xba\xe1\x31\xb0\x0e\x33\xc2\xbb\xa3\x8f\x3f\x53\x2a\x20\x3b\x93\x2d\xb3\x57\xa7\x59\xc1\xc1\xcd\x47\xee\x85\x7e\x3a\x6a\x4a\xf5\xc5\x05\xe4\xee\xa7\xd7\x28\x77\x5c\x81\xf7\x9c\xaf\x53\x06\x12\xbc\xf1\x7b\x95\x2c\x58\x1e\xc3\xd5\x9a\xac\x6c\xb3\x9e\x73\xce\x80\x24\x7e\x1a\x0a\xbc\x9b\x13\x42\x59\x2e\xe0\x9c\xc7\x2d\xb8\x56\x01\x5c\x4a\x4d\x81\x64\xbc\xc5\x4c\x15\xb9\x42\x2b\x5e\x00\x2a\x24\x1d\xf7\xb4\x13\xe6\xda\xed\x49\xf9\xfe\xad\xe0\x0b\xc8\xb2\x99\x24\x32\xcf\xbc\x00\x27\x80\x48\xb8\x84\xe4\x8e\x64\xdf\x11\x38\xfb\x40\x93\xd8\x25\x7b\x51\xfd\x21\x61\x6c\x4e\x16\xdf\x3b\xa5\x12\xd5\x58\x97\x90\x5c\x93\x39\x4a\x59\x37\x38\x94\x75\xf5\x6d\xd5\x30\xed\x3e\x5b\xf9\xfa\xd7\x5c\xa6\xb9\x0d\x9b\x28\x0d\xdd\x0a\xbe\x4e\x83\x8c\x34\xe3\xb9\xe8\x98\x00\xee\x46\xda\x64\x12\x6c\x90\x09\x92\x4a\x1a\x30\x66\x4c\x25\xef\x05\x43\xa6\x7d\x87\xb7\x69\xc8\x57\x8f\x98\xaf\x9e\x52\xbe\x69\xb3\x2e\x23\x00\x2e\x72\x41\x24\xe5\x89\x75\xc7\x94\x68\x53\xdf\x67\x2d\x82\x6b\x62\x44\x08\xb2\x31\xe2\x46\x83\xc0\x7e\xbc\x29\x2c\x69\x02\xb1\x75\x44\x25\x2b\x50\x00\x07\xeb\x94\x11\xe9\x0c\xba\x86\xe0\x6c\xc1\xdd\x21\x5b\x93\xfe\x29\xf1\x42\x08\xe3\xd8\x0b\x3d\xfc\xff\x01\xf3\x30\x13\x18\x1a\x0e\x72\xf0\x06\x43\xf5\xaa\xa8\xbd\xc5\x9b\x34\xe2\xa2\x11\x40\x93\x87\x09\x89\xe1\x63\x42\xe6\xcc\xbe\xeb\xba\x21\x2b\x8f\x8b\xd0\x19\x3a\x36\x23\x45\xa6\x3b\xa5\x1b\x45\xe5\xc8\xa5\xb1\x21\x93\xb9\x99\x24\x42\xde\x51\xeb\xdc\x8c\x59\xbf\x7b\x5a\xbd\x17\x40\x66\xc4\xdb\xac\x1b\xb5\xf8\x76\x2e\x41\xf9\xfa\x03\x88\x8c\x5a\x6b\x24\x75\xd1\x91\xb1\x34\x78\xe6\x37\x11\xd5\xc1\x59\x9a\x22\x26\x39\x05\x46\x36\x36\x35\x2b\x91\xae\x2d\xbb\xc4\xaa\xff\x1e\x41\x9a\xda\x53\xce\xc6\xfc\x4f\xd1\xfb\xef\x85\xf0\x89\xef\xeb\x8f\x18\xa7\xe4\xf1\xf1\x2e\x18\x67\x4d\xa5\xd9\xc6\x38\x7e\xa3\x10\xa2\x3c\x41\x7b\xbc\xdb\x9c\xd9\xa2\x03\xc6\x72\x6f\xf3\xec\x31\xc0\x30\xc1\x3c\x89\x8e\x36\x97\xf8\x72\xac\x50\xd1\xe2\x7d\xb4\x1d\x30\xfa\x9e\x86\xe1\x39\x79\x0a\x03\x53\xe6\x5a\xbd\x34\xad\xd5\xe9\x89\xc6\xcc\xce\x2d\xf3\xd7\x2d\xfc\x78\xf5\x02\xc2\x81\x3e\xcb\x34\x9c\x08\xb6\xc4\xd0\x2c\x24\xe0\x36\x7b\xee\x55\x9f\x1a\xef\xac\xbd\x21\x44\x0f\x21\xda\xbf\xa5\x58\x86\x54\x8d\x08\x71\xc9\x83\x9b\xf4\x4f\xb8\x5e\x55\x1f\xed\x39\xe7\x9a\xce\x65\x94\x5b\x01\x19\x48\x74\x7d\x08\x4f\x14\x7e\xa0\x62\xf1\x41\xe2\x1b\x31\xe1\x06\x65\xd6\xde\x46\x6b\x2f\xcf\x5c\x1e\xdc\x60\xa4\x1c\xfa\x39\xce\xd9\xe4\x31\x31\x89\x05\x1f\x12\x65\x21\xe0\x84\xec\x97\x21\x20\xa5\x08\x68\xa4\x67\xb0\xba\xde\xee\x9a\xb8\x20\x62\x73\x96\xd2\xcf\xb0\xc1\x54\xea\x8c\xf1\x1f\x67\x8b\x2d\x20\xb0\x79\xb3\x69\x19\xc5\x70\xc5\xc6\x07\x1b\xed\xab\xa0\x2b\x1a\x64\x72\x3b\xe4\xcf\x60\xc1\x93\xd8\x36\xa2\x85\x14\x41\x54\x6b\xb5\x2d\x70\xd9\x7a\x5c\x43\x5a\x07\xc0\x05\x30\xf0\x64\x69\x3a\x9f\x3e\xf3\x70\x3e\xc5\x6c\x51\x2e\x15\x59\x28\x35\x54\xe3\x11\xb6\x03\x85\x4d\x57\x0f\xe5\x32\x56\xc7\xc0\xd2\xcb\x4e\xe1\x0f\x2f\x78\x78\xf0\xbe\x1c\xeb\x05\xcd\xc8\x9c\xbd\x1a\xc3\x3a\x36\xff\x50\xd3\x4c\xd9\x7f\x18\x14\xd3\x50\xcc\x25\x24\x20\x6a\x85\x42\x95\xbb\x22\xf4\xf3\x81\x64\x70\xc4\xa3\x46\x3d\x96\x0c\xaf\x37\x07\xc7\x43\xcc\xc3\xef\x79\xd4\x34\xa5\x8c\xf7\x09\xb6\xfa\x00\x38\x74\x55\x92\x68\x43\xf2\xf5\xbc\x97\x20\xf1\xe7\xd1\x3c\xfa\x88\xee\xbd\x37\x3c\x24\xaa\x93\xbf\x98\x2c\x70\xb9\x84\x85\xa4\x4f\xb0\xcb\x52\x6f\xdc\x12\xd4\x4a\x7c\x42\x13\x9a\x3d\x62\x1b\x9c\x13\x2a\x32\x39\x11\x64\x0d\x38\x30\x5d\x13\x2f\xb1\xa1\x97\x7c\x14\x78\xf6\xdf\x1a\xbe\x04\xf9\x5a\xe2\xff\xd0\x3c\xfb\xab\x9b\x67\x75\x63\x4a\x96\xbc\xcb\xea\xa2\xd1\xd0\x87\x3b\xa9\xae\xd0\xd0\x87\xeb\x5b\xe3\x43\x1f\x6e\xe8\xc3\xf5\x7f\x38\xd2\xe0\xbc\x8d\xb0\xd1\xd2\x4b\x57\x5f\xa7\x05\x1f\x57\x03\xd2\xd2\x33\x84\x2d\x44\xcd\x6c\x6a\x57\xc1\x23\x72\xa9\xa2\x92\x7b\x20\x82\x12\x54\x9d\xf1\xa2\x2f\x88\x05\xe2\x18\x22\x74\x16\xf8\x09\xe8\xea\x11\xff\xc6\xd7\xdf\xfd\xae\xd8\xde\x67\x7b\x95\xff\xdf\x68\x2c\x6d\x69\x69\x6b\x75\xe1\x41\xda\x7b\x03\xfb\xf4\xc8\xfe\xf0\x1c\x77\xe8\xe6\x80\x47\x0f\xf9\xed\x19\x54\x3f\x0d\xeb\x17\xe4\xfd\xde\x58\xaf\xfc\x12\xe4\x36\x43\xb9\x80\x25\xc9\x99\x3c\xe7\xc9\x92\xae\x10\x0e\x66\x0a\x2b\x3b\xe4\x8f\x63\x67\x57\x09\x95\x94\x30\xfa\xcb\x9f\x5f\xb8\xe0\x6b\x42\x31\x2f\x49\x6f\x0b\x1c\xb4\xd0\xb7\x47\x2a\x81\xd1\xcc\xb5\x63\xa8\x6f\xcd\x35\xcd\x76\xa4\x6f\x86\xd8\x92\x92\x34\x45\x12\x5f\x1f\x93\x18\x4b\xde\x7d\x86\xcd\x0f\x2e\x6c\x4b\xf3\xf4\x25\x4e\x51\x85\xac\xe0\x4b\x6e\x63\x3a\xcc\x06\x4f\x56\xe8\x3b\x0b\x4e\x98\x06\x3d\xe2\x2b\x35\x78\x7b\xfc\x44\xb2\x1b\x2e\x50\xe9\xc5\x95\x84\x75\x08\x52\xad\x27\x24\xdc\x71\x49\x6c\xb8\x35\x5f\x77\x91\x90\x27\x42\x19\x99\x33\x70\x97\x8d\x0e\x53\x69\xba\xce\x02\x56\x7b\x6a\xf8\x75\x14\x6a\x36\x16\x5c\x6b\x4b\x83\x5d\xb9\x97\xa5\xba\x75\xb9\x92\x7e\xbd\x54\xb4\xdd\x98\x95\x46\xf3\xa1\x65\x6d\x51\xed\x3f\x63\xf0\x78\x6e\x47\xa0\xe2\x07\x3e\x14\xf4\xe5\x91\x7b\x74\xae\xae\x29\xa9\x47\xfe\xf2\x56\x9d\x5f\x08\x07\xa6\x74\xa6\x1c\xed\xc6\xd0\x9f\x72\xf5\x0a\xb6\x2e\x95\x2b\x3b\xad\x31\xb7\x87\x76\xd3\x89\x91\xf5\x6d\x4d\xf8\x4d\x5f\x4f\x23\x02\xb0\xb9\x06\x8d\x58\xc8\x5c\x03\xef\xdb\xc2\x68\x1f\xd0\xa0\x46\xd7\x6a\xde\x17\xc3\xd6\xaa\xec\xb6\x33\x55\xfb\xbc\xc9\x46\xbd\x58\xd7\x6b\x56\x8e\x99\xeb\x6e\x99\x8c\xb2\x10\x0b\xe3\x8d\x1c\xc2\xc4\x5d\xb7\x0f\x11\x19\x7e\x44\xbe\x5c\xb2\x8d\x5e\x3b\xba\x0b\x13\xbb\x7c\xf9\xae\x17\xab\x65\xb0\xcc\x47\xe9\xf3\xe7\x20\x8e\x1e\x6b\x4f\x9d\x6e\x0b\x1c\x46\x7b\x50\x69\xbf\x91\xb4\xe3\x2d\x3b\x1d\xfa\xeb\x4d\x5a\xcd\x31\x1e\x99\x08\x4a\x57\xd1\x3e\x0b\x9f\x26\x65\xe9\x5e\x33\x99\xd8\x43\x54\xc5\x85\x8f\xf2\x7e\x57\x0d\xe1\x2f\xd1\x31\xbb\xf2\x99\xe4\xe9\xc9\x1c\x5d\x0c\xec\x83\x66\xf9\x7c\x4d\x25\xf2\x8d\x00\x0f\x2e\xa6\xa6\xca\xd7\x72\xc4\xac\xc7\x23\xe6\xf7\x69\xec\x75\x5d\x63\xc0\xbb\x00\xbb\xdf\xe0\x17\x14\xc4\xf6\xd0\x31\xdc\xd0\xd6\xea\xf8\xfe\xa2\x1b\xda\x4e\xf6\x82\xad\x7e\x4e\xae\x2b\xfe\xe3\xd9\xb1\x2a\x35\xac\x5b\x13\xac\xc7\xbb\x9a\xba\x58\xff\x70\xd2\x6c\x38\x69\xe6\x7e\xd2\x0c\x6f\xb6\x2f\x70\x69\xd9\x80\xf8\xd1\x80\xf8\xe0\x88\x57\x22\xc3\x89\xdd\x71\xa2\x0a\xbd\x0c\x0d\x15\xf0\x5c\xd7\xb1\x2e\x33\x51\x04\x86\x5b\x4b\x8e\x8d\xb2\x3e\xe0\xa4\x63\xe0\xed\x9c\xc4\x8a\xfe\xfc\x17\x00\x00\xff\xff\xcb\x67\x9a\xb0\x3c\x69\x00\x00")
+
+func volcengineSdkMetadataMetatypeLive20261106Meta_typeJsonBytes() ([]byte, error) {
+	return bindataRead(
+		_volcengineSdkMetadataMetatypeLive20261106Meta_typeJson,
+		"volcengine-sdk-metadata/metatype/live/2026-11-06/meta_type.json",
+	)
+}
+
+func volcengineSdkMetadataMetatypeLive20261106Meta_typeJson() (*asset, error) {
+	bytes, err := volcengineSdkMetadataMetatypeLive20261106Meta_typeJsonBytes()
+	if err != nil {
+		return nil, err
+	}
+
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/live/2026-11-06/meta_type.json", size: 26940, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1829,7 +1850,7 @@ func volcengineSdkMetadataMetatypeLivesaas20200601Meta_typeJson() (*asset, error
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/livesaas/2020-06-01/meta_type.json", size: 120097, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/livesaas/2020-06-01/meta_type.json", size: 120097, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1849,7 +1870,7 @@ func volcengineSdkMetadataMetatypeLivesaas20230801Meta_typeJson() (*asset, error
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/livesaas/2023-08-01/meta_type.json", size: 246297, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/livesaas/2023-08-01/meta_type.json", size: 246297, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1869,7 +1890,7 @@ func volcengineSdkMetadataMetatypeLlmscan20250901Meta_typeJson() (*asset, error)
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/llmscan/2025-09-01/meta_type.json", size: 34979, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/llmscan/2025-09-01/meta_type.json", size: 34979, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1889,7 +1910,7 @@ func volcengineSdkMetadataMetatypeMcdn20220301Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/mcdn/2022-03-01/meta_type.json", size: 52214, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/mcdn/2022-03-01/meta_type.json", size: 52214, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1909,7 +1930,7 @@ func volcengineSdkMetadataMetatypeMcs20230501Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/mcs/2023-05-01/meta_type.json", size: 36504, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/mcs/2023-05-01/meta_type.json", size: 36504, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1929,7 +1950,7 @@ func volcengineSdkMetadataMetatypeMem020251010Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/mem0/2025-10-10/meta_type.json", size: 10173, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/mem0/2025-10-10/meta_type.json", size: 10173, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1949,7 +1970,7 @@ func volcengineSdkMetadataMetatypeMetakms20250802Meta_typeJson() (*asset, error)
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/metakms/2025-08-02/meta_type.json", size: 5444, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/metakms/2025-08-02/meta_type.json", size: 5444, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1969,7 +1990,7 @@ func volcengineSdkMetadataMetatypeMilvus20230101Meta_typeJson() (*asset, error) 
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/milvus/2023-01-01/meta_type.json", size: 45282, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/milvus/2023-01-01/meta_type.json", size: 45282, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -1989,7 +2010,7 @@ func volcengineSdkMetadataMetatypeMl_platform20211001Meta_typeJson() (*asset, er
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/ml_platform/2021-10-01/meta_type.json", size: 16496, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/ml_platform/2021-10-01/meta_type.json", size: 16496, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2009,7 +2030,7 @@ func volcengineSdkMetadataMetatypeMl_platform20240701Meta_typeJson() (*asset, er
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/ml_platform/2024-07-01/meta_type.json", size: 356256, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/ml_platform/2024-07-01/meta_type.json", size: 356256, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2029,7 +2050,7 @@ func volcengineSdkMetadataMetatypeMongodb20220101Meta_typeJson() (*asset, error)
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/mongodb/2022-01-01/meta_type.json", size: 39731, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/mongodb/2022-01-01/meta_type.json", size: 39731, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2049,7 +2070,7 @@ func volcengineSdkMetadataMetatypeMse20220101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/mse/2022-01-01/meta_type.json", size: 12237, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/mse/2022-01-01/meta_type.json", size: 12237, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2069,12 +2090,12 @@ func volcengineSdkMetadataMetatypeNa20200401Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/na/2020-04-01/meta_type.json", size: 10148, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/na/2020-04-01/meta_type.json", size: 10148, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
 
-var _volcengineSdkMetadataMetatypeNatgateway20200401Meta_typeJson = []byte("\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\xff\xec\x5d\x4b\x73\xd3\x48\x10\x3e\xc7\xbf\x82\xd2\x99\xe2\x07\x70\x0b\x49\xd8\x72\x41\x4c\x2a\x76\x38\xb0\xb5\x87\xb1\xd4\x11\xb3\x28\x33\xde\xd1\x08\xe2\xa5\xf8\xef\x5b\xf2\x43\x96\xe4\x91\xd4\xdd\x7a\x2e\x70\x21\x10\xbb\xe7\xd1\xd3\xaf\xaf\xa7\x7b\xf8\x3e\xbb\xf0\xde\x08\xeb\x7f\xbe\x86\x08\x2c\x2c\x84\xbd\x33\xfa\x79\x7b\x9f\x44\x10\x7b\xaf\x5f\x7c\x9f\x5d\x5c\x78\xf7\xf0\x4f\x02\xb1\x3d\xfc\xf3\xc2\xbb\x05\x2b\x56\xdb\x4d\xf6\x85\x8b\x0b\x6f\x21\xec\x1f\xc2\xc2\x37\xb1\x9d\x07\xd9\x6f\x2f\xbc\xf4\x5b\x0b\xf1\x04\xde\xeb\x17\x5e\x6c\x8d\x54\xa1\xf7\xf2\xf0\x51\x3a\xa8\x34\x90\x7e\xdb\x9a\x04\x76\xbf\xfd\xb1\xff\xd0\x4b\x67\x9f\x07\xf1\xab\x45\xc5\x50\xc2\x18\xb1\xfd\x73\x3f\xe0\x5f\xde\x9e\x74\x76\xf8\x63\x37\x86\x77\x0f\xf1\x46\xab\x18\xea\xd6\x7c\xd8\x56\xd3\x82\x4b\xc3\xcf\x76\x33\x78\x57\x06\x84\x85\x6b\x25\xec\x8d\xb2\x66\x4b\x60\x55\x46\x73\x98\xa7\x71\xea\x03\x53\x6e\x9e\x2d\x18\x25\xa2\xf9\xa6\x3d\x83\x8f\x63\xdd\x69\x63\xdb\x8f\x36\x57\xdd\xad\xec\x38\x56\x37\x2b\xeb\x56\x2c\xd3\x35\xa5\xa4\x84\x43\xbb\x33\xda\x6a\x5f\x47\x2d\x26\xa7\x0b\x76\x26\x61\x38\xd1\x7e\xd9\x99\x3a\x9c\xd8\x4d\xd0\x87\x37\x32\x8a\xa4\x0a\x6b\x18\x2b\x95\x85\x10\x4c\x71\xb9\x57\x91\x04\x65\x57\xfa\x0b\x28\xc2\x26\xaf\x21\xf6\x8d\xdc\x58\xa9\x49\x54\xd2\x80\x6f\x6f\x75\x50\xb5\xc2\xb5\xd6\x11\x08\xe5\x55\x08\x1f\x51\xd3\x17\x60\xbf\x69\xf3\x85\x2a\x6a\x60\xa4\xae\x3a\x3c\x27\x0b\xf7\x14\x0f\x4a\x36\x68\x5a\x59\xa2\xff\x06\xdf\x12\xb7\x74\x0f\x0a\xbe\x51\x8f\x78\xb9\x01\x9f\x30\xc7\x32\x59\x2b\x40\xca\xef\x81\x64\x25\xc2\xf8\xd5\xe2\xd5\x3b\xd8\xd2\x89\x3e\x8a\x28\xa1\xb0\xe0\xe3\xc6\x6f\x65\x84\xe8\x76\x00\x6f\xfd\x7a\x30\x04\x99\x33\x18\x3e\x7c\xc8\xcf\x8e\xd2\xb7\xf4\xfb\x3c\xcb\xb0\x23\xc5\xea\x02\xeb\x04\xe7\x9b\x51\x0e\xef\xbd\x7c\x92\x36\x8d\xc3\x08\xa7\x78\xa5\x95\x02\x3f\xe5\xe0\x8e\x9a\x64\xcd\x37\x31\x99\x66\xae\xd6\x3a\x51\xc1\xed\x9a\x45\x8b\x0b\x59\x8a\x44\xf1\x35\x3c\x8a\x24\xaa\x9a\xa9\xc1\x0b\x74\x21\xda\x1f\x12\xcb\xd8\x34\x5d\xf0\xb2\xe3\x1f\x41\xf8\x32\x00\x42\x09\xaa\x79\x7e\x5d\x3f\x09\xa9\xee\x84\x4d\x85\x81\x06\x37\xfa\x09\x30\x8d\xd4\x46\xda\x2a\x67\x74\x3c\x54\x2c\x84\xba\xf4\x9b\xf9\x81\x1d\x8b\xe8\xef\x97\x3a\x31\x3e\x5c\xc9\xc0\xfc\x0f\x50\xdc\x12\xe2\x38\x35\x5a\x3a\xec\x5d\xe2\x6e\x94\x58\x47\xb0\x8a\xe2\x95\xde\x48\x7f\xae\x02\x78\x1e\xcf\x98\x9c\xf6\x4d\x3c\xdd\x55\x14\xa3\xc3\x40\xcc\x42\x8e\xfc\x68\x39\x5a\xcf\xc2\x73\xc6\xb5\x56\x32\xc7\xc8\x1c\xdc\x48\x5a\x2c\xd0\x43\x54\x45\xe3\x14\x33\xd3\x71\x32\x1e\x3d\x45\xff\x03\x09\x0a\x0d\x86\x97\xe5\x64\x9f\x90\x6b\x95\x61\x1a\x18\x6f\xb4\x32\xc5\x59\xfe\x91\x9e\x41\xe8\x48\xce\xc7\xda\x30\x15\x29\x35\x6b\xe1\x44\xb7\xc9\xc1\x14\xe8\x40\x74\x7a\x7b\x66\x85\x15\x78\xef\x32\xc1\x0d\x33\x6c\x15\xda\x48\x4e\x6b\xbb\x69\xec\xb7\xce\x8c\xb3\x24\xdd\x95\xe4\xcc\x33\x0b\x73\xf4\x7d\x81\xe0\x24\x6a\xce\xc7\x17\xc8\x78\xf8\x1a\x9d\xfb\x67\x86\x39\x05\xb2\x3b\x11\xc2\x22\x79\x5a\x43\x55\x94\xe1\xce\x99\x8a\x10\x96\xf2\x5f\x52\x1e\xb3\xb7\x7b\x03\xae\xf0\x9f\xcb\xad\x53\xfc\x32\x9d\x4b\x3f\xf9\xf0\x98\xfe\x5e\xaf\xd3\xa8\x7f\x2c\x46\x72\xa2\xb0\x95\xb6\x22\xba\xd2\x89\x22\xa4\x4a\x76\xa4\xde\xd5\x67\x19\x05\x29\xf7\x1a\x39\x77\xce\xe2\xaa\x28\xac\x66\xc1\xd9\x92\xab\x55\x1c\x49\xed\x52\x74\x22\x69\x51\x05\x91\xc4\x2e\xa5\x27\x92\xb2\xe6\x75\x1b\x00\x24\xf1\xb9\x72\x62\x09\xcf\x54\x14\x49\xb8\xb4\xc2\x26\x31\x96\x6c\x96\xfb\xd1\xe8\x88\xb6\x97\xd6\x1a\xb9\x4e\x2c\xd7\x21\x0d\xea\x83\x79\xf7\x94\xbf\xdd\x5f\x37\xee\xaf\x5f\xa7\xd4\xc2\x62\x97\xf5\x83\x1e\x97\x9d\x58\xc2\xd2\x87\xd1\xf0\x24\xf3\x2a\xfc\x4d\x12\x4b\x05\x71\x8c\x67\xdc\xf1\xd6\xc5\x80\xb0\x52\xab\x95\x24\x69\xd2\x3e\xda\x0f\xc8\x54\xc3\x5d\xbd\xe7\x43\x6c\x62\x84\xe3\xb4\x02\x72\x73\x19\x04\x06\xe2\xb8\x93\x80\xe9\xe6\x79\x93\x0a\x0b\x91\x7f\xef\xb5\xff\xe5\x1e\x44\x4c\xbd\x9f\xe4\x18\x07\x7e\xe9\x42\x8a\xf3\xbb\xe4\xd5\xa1\x16\x62\x67\x1b\x1f\x85\x4f\xbb\x8f\xe2\x15\x52\x7c\xf8\x0a\x26\x48\x80\x78\x3c\xdc\xba\x08\x86\x7d\x7c\x12\xc6\x2e\xfd\xcf\x10\x24\x11\xec\x2f\x14\xaa\xc8\x9d\xca\x51\xa0\xcf\xa5\x63\x50\x73\x77\xab\x58\xd4\x0a\x0f\xaa\x81\x63\x96\x84\x74\x20\xb7\x0f\x9b\x40\x58\x08\x2e\x29\x9e\x1c\x51\x21\x52\xf8\xfe\x27\xad\x90\xfa\x30\xab\x47\x35\x15\xf6\xcd\x09\x6b\x2e\xa3\x48\xfb\x3b\xaf\xc1\x08\xb6\x4f\x13\x91\x49\x1f\x62\xa9\xc2\x16\xa1\x73\x93\x81\x72\x6e\x36\xff\x6d\x0e\x2c\x29\xa6\x6a\xe9\xab\x2d\x09\xa3\x73\x8d\x85\xe2\x25\xe4\xd2\x4a\xb5\x4b\x1d\x20\x90\x93\xc7\x20\x21\x0f\x6e\xd1\x4d\xe6\xd4\x5a\xde\xda\x53\xdd\x1b\xaf\x32\x6f\xb8\x4c\x13\xcb\x09\x0d\x52\x67\xf7\x56\x46\x16\x0c\xab\xda\xee\x44\xba\x93\x5b\xd6\x91\xa3\x6d\xeb\x8c\x1c\xb5\x9f\x8b\x7e\x1b\xc7\xf1\x2b\x65\xd3\xdc\x9c\x73\x5a\x39\x27\x34\xaa\x9b\x3b\x6f\xee\xaa\x00\x12\xd2\x5a\xba\x61\x12\x36\x95\xe7\x02\x4b\x68\x5a\x87\x79\xc4\xd2\x3a\x80\x53\x5d\x74\xe8\x4c\x3f\x16\xa2\xbc\x3a\xa1\xae\x8c\xf4\xdc\xde\x1f\x38\xc3\xe6\xb5\xa5\x98\xb3\x74\xc0\x29\x24\x97\x5c\xa0\x6a\x88\xac\x63\x95\x07\xc2\x92\xd7\xa0\x22\xda\x10\xac\xd4\xa7\x13\x21\xe1\xd3\xa6\xe7\x2e\x0a\x9b\x39\xad\x45\x3e\x58\xe9\xae\xc1\x3f\xd8\x75\xf4\xa3\x1f\x45\x3f\xdc\x4b\x36\xf9\x44\x76\xe6\xc4\x91\x84\xc5\x90\xb4\xb5\xf2\x3a\x70\x12\x36\x86\x2d\x7a\x74\x24\x55\x19\x33\xa1\x42\xdf\xa3\xe7\x76\xf8\xb0\x3a\xb3\xe6\x72\x64\x35\x08\xaa\x76\x29\xb9\x3d\x54\xe2\x28\xc2\x00\x15\x68\xaa\x69\x84\x59\xe9\x2f\x35\x62\x51\xb1\xf9\x12\x5a\x21\x2c\xf9\x0c\xb3\x90\x17\x3b\xcb\xfd\xa8\x03\x32\xf3\x0d\x37\x6d\x3c\x78\x69\x4e\xcf\x25\xe9\x65\xb2\x41\xdb\x2a\xe8\x8b\x1b\x22\xf9\x46\x4d\x41\x39\x35\x8d\x75\xa5\x91\x2b\xa0\xa2\x88\x65\xae\x82\x6a\x0a\x25\xee\xfd\xc3\x1b\xba\x16\xb9\x99\xfb\x1b\xc5\xa1\x51\x5c\x05\xf7\x9c\x48\xae\xb2\x4b\x08\x8b\xe6\xce\x7b\x85\xb0\x94\xd5\x1d\x43\xc8\xe8\xa1\x4d\x85\xc3\xb9\xa5\xc6\x06\xac\xce\x1a\xc8\x21\x50\x4a\x4d\xb7\x51\x37\x29\xc3\xf9\x66\xbc\x47\x06\x0e\x3e\x86\x6b\x13\xc9\xde\x66\xba\x96\xef\xb7\xc1\x63\x18\xbc\x46\x3b\xd7\x42\xe1\xdb\xa6\x16\x18\xe6\xa9\x3a\x58\xeb\xe7\xb6\xa3\x48\xc7\xcb\x06\xf0\x90\x6f\xdb\x8b\xa4\x1a\x73\x36\x81\xa7\x53\x06\xd4\xc3\xe9\x3f\xd2\x72\x3c\x9a\x53\x51\x7d\x3f\x07\x33\xd2\x09\xe4\x7b\x05\x58\x6e\x8c\xdd\x00\x48\x46\x41\x94\x8e\xc1\x32\x21\xb2\x35\x90\x2b\x61\xd3\xf6\x5c\xe7\xa2\xdb\xc6\x4b\x77\xeb\x07\xdd\x6b\x73\x57\x0d\x84\xa1\x81\x70\x9f\xf4\x4a\x63\xe8\xaf\xa2\xba\x6e\xb6\x32\x7c\x6f\xe9\x9e\xf8\x2e\xd5\xdd\x94\x43\x26\x1e\xd2\xcb\x9d\x14\x8e\x93\xe3\xad\xd0\x56\x3c\xf9\xbe\xbd\x99\x35\xb3\x43\xdd\x3b\xf0\xce\x4b\x56\xab\x4e\x7f\x1d\xb7\x65\x32\x62\xba\x6b\x40\x27\xd3\xb2\x5b\xe9\x27\x6a\x02\x9e\xb8\xa7\xe8\xb4\xa9\xa7\x63\x4f\x81\x6f\x9b\x69\x51\x22\x56\xd2\xd6\x81\xee\x71\x59\xa8\xc7\xd9\xf6\x48\xa5\xe5\xf9\x13\x87\x5e\x4d\xeb\xaa\x91\x64\xcf\x79\x15\xfe\x63\x75\x9d\xba\x84\xbb\x51\xb1\x27\xeb\x84\x06\x78\x14\x61\x14\x27\xd2\x67\x95\xf1\x99\x3c\xcb\x58\xac\xa3\x2c\x79\x30\x7c\xde\x80\x2e\xc4\xed\x20\xf9\x7e\xbf\xbf\x50\x6f\xfc\xbe\x4e\x85\x71\xc0\x87\xf4\xe1\x4d\x98\xda\x8b\x9d\x11\xa0\x08\xe5\x81\x3a\x4b\x49\x61\x1e\x83\xaa\x1d\x60\xbf\x8e\x15\xad\xf4\xf5\x6c\x10\xea\x36\xde\xcb\xd8\x82\x92\x2a\xbc\xd3\xc6\x36\x05\xa0\x87\x98\xa4\x9f\x0b\x4c\xba\xd8\x64\xbb\x1e\xee\x11\xb5\xbd\xb0\xfd\x42\xda\x95\xca\x47\xae\xdd\xef\xab\x90\x51\xca\x81\x4f\x5a\x91\x02\x82\x3b\xa3\x83\xc4\x47\x35\x6b\xf4\xbc\xc1\x83\x14\xe4\x37\xc0\x8a\xe3\x67\xf5\x11\x79\x79\x7c\x67\x2c\xce\x2a\x96\xaa\x3e\xa7\x95\x08\xe3\xb7\xda\xdc\x43\xbc\x73\xcb\x94\xf3\xb9\x15\xcf\xf7\x10\x27\x91\xad\xe2\x89\x13\x46\x2d\xe0\x99\xfc\x42\xf0\x71\x75\x4c\xb8\x7b\x24\x6f\xb6\x93\x98\x6c\xfe\xf8\x75\xf3\x2b\x51\xd7\x8e\xda\xb6\x72\x9e\x75\x3e\x74\x65\xca\x0e\xa5\x65\x6f\x57\x83\x4e\x55\x4c\xe3\x54\xad\x93\x98\x91\xf1\x94\x5b\xc4\xb0\x09\x36\x11\x72\x1a\x86\x56\x22\xec\xae\x67\xe8\x56\x07\xf2\x71\x3b\x85\x37\x0b\x5e\x96\x06\x23\xc2\x8b\x9f\xf5\x49\x81\x7e\x5f\x9f\x69\xe5\xef\xf7\xb2\xd3\xb2\xc1\x7f\x9c\x57\xe0\x3b\x2a\x5a\xe1\x75\xae\x8d\xda\x34\x8c\xec\x2f\x1b\x4b\x94\xda\xd4\xfb\xf6\x58\xdf\x8a\x94\x87\x3e\xdf\x1f\xef\x8a\xbf\x59\x05\x1b\x8b\xd1\xb8\x77\xc5\x5d\x7c\x1e\xfa\x59\xf1\x6e\x5e\x2b\x3c\x0c\x36\xd4\x5b\xdf\xdd\x1c\xf2\x0e\xec\x32\xad\x31\x31\xcf\x41\x33\x94\x3d\xa1\x59\x37\x03\xd8\x32\xde\xc5\x03\xe6\x34\x0f\xcf\x4c\x0b\x75\x25\xdd\xed\x1e\x15\x9f\xac\xb9\x1b\xf0\x2d\xf1\x8e\x12\x36\xec\x5a\xa0\x71\xf8\xdb\x0a\x35\x30\xae\x52\xb8\x6f\x5e\x77\x72\x26\x54\x5c\x32\xf0\x91\xac\x44\xc8\x49\xe6\x4c\x2d\xc5\x82\x4a\xae\x10\xc6\x42\xff\xcf\x40\x03\x1f\xd7\x83\xb2\x3f\xc7\x81\xbd\x83\xed\x64\xeb\x4e\x67\x3f\xfe\x0b\x00\x00\xff\xff\xa2\x98\xc0\xc3\x53\x71\x00\x00")
+var _volcengineSdkMetadataMetatypeNatgateway20200401Meta_typeJson = []byte("\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\xff\xec\x5d\x4b\x73\xdc\x38\x0e\x3e\xbb\x7f\xc5\x54\x9f\x5d\xf9\x01\x73\x73\x6c\x67\xab\x2b\x71\xc7\x65\xb7\x73\xc8\xd6\x1e\xd8\x12\xad\x70\x23\x93\x5a\x92\x4a\xdc\x9b\xca\x7f\x9f\x52\x3f\xd4\x7a\x50\x12\x00\xea\x55\x49\x2e\xe3\x89\x2d\x50\x24\x08\x7c\x78\x10\xa0\x7e\x2c\x2e\x96\x6f\x99\x0d\xbe\xdc\xf0\x98\x5b\xbe\x66\xf6\x5e\xab\xd7\xdd\x43\x1a\x73\xb3\xfc\xfb\xaf\x1f\x8b\x8b\x8b\xe5\x03\xff\x5f\xca\x8d\x3d\xfe\xf3\x62\x79\xc7\x2d\xdb\xec\x92\xfc\x81\x8b\x8b\xe5\x9a\xd9\x7f\x31\xcb\xbf\xb3\xdd\x2a\xcc\x7f\x7b\xb1\xcc\x9e\x5a\xb3\x17\xbe\xfc\xfb\xaf\xa5\xb1\x5a\xc8\x68\x79\x79\xfc\x53\x36\xa8\xd0\x3c\x7b\xda\xea\x94\xef\x7f\xfb\xf3\xf0\xc7\x65\x3e\x85\x55\x68\xde\xac\x1b\xc6\x63\x5a\xb3\xdd\xbf\x0f\xa3\xfe\x67\x79\xa0\x5f\x1c\xff\xb3\x1f\x68\xf9\xc0\x4d\xa2\xa4\xe1\x6d\x13\x3f\xae\xad\x6b\xd6\x95\xe1\x17\xfb\x37\x2c\xaf\x35\x67\x96\xdf\x48\x66\x6f\xa5\xd5\x3b\x04\xbf\x72\x9a\xe3\x7b\x3a\x5f\x7d\xe4\xcc\xed\xab\xe5\x5a\xb2\x78\x95\xf8\x73\xf9\x34\xd6\xbd\xd2\xd6\x7f\xb4\x95\xec\x6f\x66\xa7\xb1\xfa\x99\x59\xcf\xb2\xa9\xb4\xcd\x48\x11\x9b\x76\xaf\x95\x55\x81\x8a\x3d\x5e\x8e\x17\xec\x5c\xc2\x60\xa2\x7d\xd9\x9b\x3a\x9c\xd9\x8d\xd0\x87\xb7\x22\x8e\x85\x8c\x5a\x18\x2b\xa4\xe5\x11\xd7\xe5\xe9\x5e\xc7\x82\x4b\xbb\x51\x5f\xb9\x44\x2c\xf2\x86\x9b\x40\x8b\xc4\x0a\x85\xa2\x12\x9a\x07\xf6\x4e\x85\x4d\x33\xdc\x2a\x15\x73\x26\x97\x0d\xc2\x87\xd4\xf4\x35\xb7\xdf\x95\xfe\x8a\x15\x35\xae\x85\x6a\xda\x3c\x27\x0b\x0f\x14\x4f\x52\x74\x68\x5a\x55\xa2\xff\xcb\x03\x8b\x5c\xd2\x03\x97\xfc\x3b\x76\x8b\x1f\x13\x1e\x20\xde\xf1\x98\x6e\x25\x07\xca\xef\x91\x64\xc3\x22\xf3\x66\xfd\xe6\x3d\xdf\xe1\x89\x3e\xb1\x38\xc5\xb0\xe0\x53\x12\x78\x81\x10\x1e\x07\xe0\xe8\x37\x00\x10\xe4\xc6\x60\x7c\x1f\xa2\xf8\x76\x90\xbe\x65\xcf\xd3\x90\x61\x4f\x0a\xd5\x05\xd2\x0e\xae\x92\x49\x36\xef\x83\x78\x11\x36\xf3\xc3\x10\xbb\x78\xad\xa4\xe4\x41\xc6\xc1\x3d\x35\x0a\xcd\x13\x83\xa6\x59\xc9\xad\x4a\x65\x78\xb7\x25\xd1\xc2\x5c\x96\x32\x91\xb9\xe1\xcf\x2c\x8d\x9b\xde\xd4\x61\x05\xfa\x10\xed\x8f\xa9\x25\x2c\x1a\x2f\x78\xf9\xf6\x4f\x20\x7c\x79\x08\x80\x71\xaa\x69\x76\x5d\xbd\x30\x21\xef\x99\xcd\x84\xc1\x60\x7c\xf1\x48\x73\x63\xba\x0d\x34\xc8\x17\x17\xc9\x2a\xec\x78\xf9\x04\xbe\xae\x16\x4a\x0b\xdb\x64\x17\x4f\xf2\x85\x0a\xe9\xae\x82\xee\xfd\x41\x0d\x88\x74\x42\x1e\x55\xaa\x03\x7e\x2d\x42\x0d\xda\x6b\xbc\xd6\x14\x82\xd7\x71\xb5\xe6\x91\x1b\x93\xc1\xae\x8a\x06\xd7\x99\x5b\xc9\xb6\x31\xdf\xc4\x66\xa3\x12\x11\xac\x64\xc8\x5f\xa7\x83\xc3\xf3\xba\x91\xa2\xb0\x89\x0d\xd8\x91\x85\x4c\xe4\xc4\x0f\xcf\xd1\xf0\x22\x87\x12\x9e\x1a\xd7\xbc\x64\x8e\x90\xfb\xd8\x63\x1d\xce\xbd\xea\xdb\x2f\xc4\x71\x8a\x98\xab\x39\x23\xcd\x40\xf1\xcb\x48\x82\x82\x4b\x24\x54\xe5\xe4\x90\x57\xf4\xca\x91\x8d\x1c\x31\x79\x41\x71\x9e\x46\xc5\xe7\x40\x7a\x92\xf3\xa9\x16\x8c\x8d\xf5\xba\xb5\x70\xa6\xcb\xa4\x44\x45\x60\x57\x7a\x7e\x6b\x26\xb9\x15\x70\xeb\x32\xc3\x05\x13\xb0\x0a\x0c\x92\xf3\x5a\x6e\xe6\xfb\x6d\x73\x70\x16\xa8\x23\x9f\x02\x3c\xe3\x0e\x69\x2e\x2b\xf4\x03\x1d\x81\x38\x89\xba\x4f\x14\x4a\x64\xb4\x0c\x01\xf8\xf4\x82\xe8\xe6\x94\xc8\xee\x59\xc4\xd7\xe9\xcb\x96\x37\x79\x19\xee\xac\x2f\x8b\xf8\xa3\xf8\x3f\x2a\x13\x3b\xd8\xc9\x07\x55\xf8\xeb\x72\xeb\x14\xbf\x5c\xe7\xb2\xbf\x7c\x7c\xce\x7e\xaf\xb6\x99\xd7\x3f\x15\x23\x29\x5e\xd8\x46\x59\x16\x5f\xab\x54\x22\x92\x3d\x7b\xd2\xe5\xf5\x17\x11\x87\x19\xf7\x3a\x39\x57\x67\x71\x93\x17\xd6\x32\xe1\x7c\xca\xcd\x2a\x0e\xa4\x76\x29\x3a\x92\xb4\xac\x82\x40\x62\x97\xd2\x23\x49\x49\xef\x75\x03\x00\x90\xb8\xae\x9c\x50\xc2\x9a\x8a\x02\x09\x1f\x2d\xb3\xa9\x81\x92\x2d\x0a\x3f\x3a\x0d\xd1\xee\xca\x5a\x2d\xb6\xa9\xa5\x1a\xa4\x51\x6d\x30\xed\xa4\xf5\x8f\xf9\xeb\xc7\xfc\x0d\x6b\x94\x3c\x10\xbb\xaa\x1f\x78\xbf\xec\xcc\x12\x92\x3e\x4c\x16\x4f\x12\x0f\xf3\xdf\xa6\x46\x48\x6e\x0c\x9c\x71\xa7\x73\x23\xcd\x99\x15\x4a\x6e\x04\x4a\x93\x0e\xde\x7e\x88\xa6\x1a\xaf\x78\xa0\xe8\x62\x23\x3d\x1c\x27\x0a\x88\xe4\x2a\x0c\x35\x37\xa6\x17\x87\xe9\xf6\x35\xc9\x84\x05\xc9\xbf\x0f\x2a\xf8\xfa\xc0\x99\xc1\x9e\xb0\x52\xc0\x81\x5e\x7c\x91\xc5\xf9\x7d\xf2\xea\x58\xcd\xb1\xc7\xc6\x67\x16\xe0\xce\x06\x68\xa5\x20\x1f\xbf\x71\x1d\xa6\x1c\xb9\x3d\xd4\xca\x0e\x02\x3e\xbe\x30\x6d\x1f\x83\x2f\x3c\x4c\x63\x7e\x38\x50\x68\x22\x77\x2a\x47\x89\xbe\x90\x8e\x01\xbd\xbb\x5f\xc5\xc2\xd6\xa8\x60\x01\x8e\x58\xd4\xd2\x83\xdc\x3e\x25\x21\xb3\x3c\xbc\xc2\x58\x72\x40\x8d\x4b\xe9\xf9\xcf\x4a\x02\xf5\x61\xd1\x1e\xd5\x34\xe0\x9b\x33\xac\xb9\x8a\x63\x15\xec\xad\x06\xc1\xd9\x3e\xbf\x08\x4d\xfa\x64\x84\x8c\x3c\x5c\xe7\x2e\x80\x72\x2e\xb6\xf8\x34\x25\x2c\x29\xa7\x6a\xf1\xb3\xad\x08\xa3\x73\x8e\xa5\xf2\x2b\xe0\xd4\x2a\xd5\x57\x3d\x44\x20\x67\x8b\x81\x8a\x3c\xa8\x65\x43\xb9\x51\x23\x65\xd0\xc6\xae\x2d\x1c\x2f\xd3\x44\x32\x42\xa3\x54\x0a\xbe\x13\xb1\xe5\x9a\x54\x2f\x78\x26\xdd\xcb\x2d\x69\xcb\xc1\xd8\xba\x40\x7b\xed\x75\xd1\xf7\x31\x1c\xbf\x53\x36\xcd\xcd\x39\x27\xca\x39\x43\xa3\xb6\x77\x17\xe1\xae\x29\x40\x02\xa2\xa5\x3b\x4c\x82\xa6\xf2\x5c\xc1\x12\x98\xd6\x01\x8f\x50\x5a\x47\xe0\xd4\xe6\x1d\x3a\xd3\x8f\x25\x2f\xaf\x4d\xa8\x1b\x3d\x3d\xb7\xf5\xe7\x94\x61\x8b\xda\x52\xce\x59\x3a\xc2\x29\x20\x97\x5c\x41\xd5\x18\x59\xc7\x26\x0b\x04\x25\x6f\x89\x8a\x70\x43\x90\x52\x9f\xce\x08\x09\x9e\x36\xad\x9b\x28\x68\xe6\xb4\x35\xf2\x81\x4a\x77\x4b\xfc\x03\x9d\xc7\x30\xfa\x51\xb6\xc3\x83\x64\x93\xcf\x64\x35\x23\x0e\x24\x2c\xbb\xa4\xde\xca\xeb\x88\x93\xa0\x3e\x6c\xd9\xa2\x03\xa9\xaa\x31\x13\xc8\xf5\x3d\x59\x6e\x87\x0d\x6b\x83\x35\x97\x21\x6b\x89\xa0\x5a\xa7\x52\x58\x43\x63\x1c\x85\x18\xa0\x21\x9a\xea\x1a\x61\x51\xf9\x9f\x16\xb1\x68\x58\x7c\x25\x5a\x41\x4c\xb9\x16\xb3\xa0\x27\xbb\x28\xfc\x68\x0b\x64\x56\x09\x35\x6d\x3c\x7a\x69\xce\xc0\x45\xf5\x55\xb2\x51\x1b\x43\xf0\x93\x1b\x23\xf9\x86\x4d\x41\x39\x35\x8d\x74\xa4\x51\x28\xa0\xc2\x88\x65\xa1\x82\xca\x33\x58\xee\xa5\x32\x7e\xf8\xf0\x06\xaf\x45\x6e\xe6\xfe\x89\xe2\xc0\x51\x5c\x03\xf7\x9c\x91\x5c\x63\x9f\x13\x34\x9a\xab\x77\x3b\x41\x29\x9b\x7b\x9e\x80\xde\x83\x4f\x85\x43\x1d\xa9\xa1\x0e\xab\xb3\x06\x72\x8c\x28\xa5\xa5\x5f\xaa\x9f\x94\xe1\x2a\x99\xee\xae\x84\xa3\x8d\xa1\x62\x22\xda\xda\xcc\x17\xf9\xfe\x00\x1e\x01\xf0\x3a\x71\xce\x43\xe1\x7d\x53\x0b\x04\x78\x6a\x76\xd6\x86\x39\xed\x28\xd3\xd1\xb2\x01\xb4\xc8\xd7\xf7\x20\xa9\x05\xce\xe6\x70\x03\xcc\x98\x67\x0d\x63\xdd\x35\xe3\x62\xad\x0f\x58\xe1\x8b\xbf\x5b\xc1\xc0\x39\x37\x77\x4d\xa8\x4f\x42\xb7\xa1\xdd\x16\x7a\xf4\xea\x68\xba\x85\x9f\xda\xb6\x25\xba\x06\xf0\x78\xfc\x2a\x3a\x6b\xcd\xb7\x50\xff\xb0\xb1\xd7\x16\x9e\xdb\xac\x77\xb0\x62\x69\x69\x58\xe8\x6a\xce\x1d\x04\x47\x41\x58\x78\xee\x62\x19\x06\x09\x27\x82\xbc\x62\x73\x0e\xc9\x6f\x24\x77\xdc\xa2\xd3\x0e\x98\x16\xdd\x2a\x21\xb0\x17\x97\x8a\xe6\xf3\x76\x15\xeb\xa2\xeb\x63\x69\xfa\x75\x3c\xdd\x73\x73\x97\xe9\x44\x91\xe6\xd1\x21\xcb\x9c\x05\xad\xdf\x58\x73\xa1\x7a\x23\x1e\x7a\xfa\x83\x74\x08\x77\x77\xc1\xa1\x89\xc7\x74\x2b\xcf\x0a\x47\x39\x54\x69\xd0\x56\x38\xf9\xe1\x3e\x01\xd2\x9b\x1d\xea\xde\x87\x09\x20\xf5\xc6\x0d\xd7\xe2\x5e\x25\x43\xe6\x97\x47\x34\x32\x9e\xed\x81\xbf\x50\xd7\xfd\xcc\x2d\x45\xaf\x5d\x74\x3d\x5b\x0a\x78\x9f\x9a\x47\x4d\x66\x45\x5b\xc7\xb0\x0c\xd4\x34\x83\xb3\xcf\x18\x4b\xeb\xe9\x9a\x8f\x65\x8a\xb0\x67\xfb\x28\x3c\xa7\xb5\xd4\x4c\xd5\xe6\xed\x12\xee\x4e\xc5\x9e\xad\x11\x1a\xe1\x16\x92\x49\x8c\xc8\x90\x65\xfd\x35\x79\x16\x86\x6d\xe3\x3c\x5b\x37\x7e\xa2\x0e\x2f\xc4\x7e\x77\x15\x1c\xd6\xfb\x1b\x5d\x46\x71\x28\x0c\x23\x6c\xf0\x31\x5d\x75\xc8\x94\x41\x2e\x96\x2b\x09\xe5\x91\x1a\x75\x5f\x5b\xeb\x00\xd0\x6b\xf2\xda\x07\xc1\x2e\xe3\x83\x30\x96\x4b\x21\xa3\x7b\xa5\x6d\x97\x03\x7a\xf4\x49\x86\xa9\x18\xc0\x8b\xcd\x04\x37\xc8\x1d\x84\xed\x37\xd2\xae\x4c\x3e\x0a\xfd\xb5\xdf\x98\x88\x33\x0e\x7c\x56\x12\xe5\x10\xdc\x6b\x15\xa6\x01\xa8\x3b\x6a\xe0\x05\x1e\xa5\xa0\xb8\x00\x92\x1f\xbf\x68\xf7\xc8\xab\xe3\x3b\x7d\x71\x52\x75\x62\xf3\x3e\x6d\x58\x64\xde\x29\xfd\xc0\xcd\xde\x2c\x63\xf6\xe7\x8e\xbd\x3e\x70\x93\xc6\xb6\x89\x27\xce\x30\x6a\xcd\x5f\xd1\x97\x8a\x9f\x66\x47\x0c\x77\x4f\xe4\xdd\x38\x09\x39\x3e\x9b\xbe\x51\x65\xc3\xda\xfa\xbf\x3d\x15\x83\xb6\x3f\x78\x65\xca\x37\xc5\xb3\x99\xb2\x43\xa7\x1a\x5e\xe3\x54\xad\xb3\x98\xa1\xe3\x29\xb7\x88\x41\x13\x6c\x2c\xa2\x74\xe8\x6d\x58\xd4\x5f\x93\xde\x9d\x0a\xc5\xf3\x6e\x0e\x97\x84\x5c\x56\x06\x43\x86\x17\xbf\xea\x1d\x1e\xc3\x5e\xf7\xe4\x65\xef\x0f\xb2\xe3\x79\xa3\xc6\x34\x1f\x8e\xe8\xa9\x4a\x8c\xd6\x2a\x3a\x69\x97\x3e\xb0\xa1\x73\x2a\x51\xf2\x29\xb0\x1f\xb0\xa0\x1c\x28\x0f\x43\x7e\xb2\xa0\x2f\xfe\xe6\x25\xa3\x24\x46\xc3\x3e\x45\xe0\xe2\xf3\xd8\x5f\x22\xe8\xe7\x7a\xd0\xe3\x60\x63\x7d\x1e\xa0\x9f\x4d\xde\x07\xbb\x44\x34\x46\xe6\x39\x70\x40\x39\x50\x34\xeb\x66\x00\x59\xc6\x67\xfa\xcd\x83\x32\x51\x4f\x7b\x03\xfc\x1c\x41\xd5\x25\x21\xe6\xb1\xc0\x59\x18\xd8\xd4\x67\xfa\xb5\x82\x1e\x94\x78\xc4\xef\x0e\xf4\x94\x6b\xaa\x8d\x36\x6b\x4b\xe8\x77\x64\x45\x38\x05\xa2\xde\x8f\xdf\xcb\x9e\x60\x43\xaa\x91\xb7\x64\xc3\x22\x4a\x1e\x6a\x6e\xd9\x21\x50\x5e\x08\x31\x16\xf8\x3b\x68\x23\x6f\xd7\x93\xb4\xbf\xc6\x86\xbd\xe7\xbb\xd9\x7e\x0a\x75\xf1\xf3\x9f\x00\x00\x00\xff\xff\x9e\xb3\x7a\x28\x46\x76\x00\x00")
 
 func volcengineSdkMetadataMetatypeNatgateway20200401Meta_typeJsonBytes() ([]byte, error) {
 	return bindataRead(
@@ -2089,7 +2110,7 @@ func volcengineSdkMetadataMetatypeNatgateway20200401Meta_typeJson() (*asset, err
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/natgateway/2020-04-01/meta_type.json", size: 29011, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/natgateway/2020-04-01/meta_type.json", size: 30278, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2109,7 +2130,7 @@ func volcengineSdkMetadataMetatypeNta20240730Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/nta/2024-07-30/meta_type.json", size: 684, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/nta/2024-07-30/meta_type.json", size: 684, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2129,7 +2150,7 @@ func volcengineSdkMetadataMetatypeOrganization20220101Meta_typeJson() (*asset, e
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/organization/2022-01-01/meta_type.json", size: 29905, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/organization/2022-01-01/meta_type.json", size: 29905, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2149,7 +2170,7 @@ func volcengineSdkMetadataMetatypeOrigin_defence20220101Meta_typeJson() (*asset,
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/origin_defence/2022-01-01/meta_type.json", size: 3498, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/origin_defence/2022-01-01/meta_type.json", size: 3498, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2169,7 +2190,7 @@ func volcengineSdkMetadataMetatypePartner20200101Meta_typeJson() (*asset, error)
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/partner/2020-01-01/meta_type.json", size: 14437, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/partner/2020-01-01/meta_type.json", size: 14437, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2189,7 +2210,7 @@ func volcengineSdkMetadataMetatypePca20250304Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/pca/2025-03-04/meta_type.json", size: 5447, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/pca/2025-03-04/meta_type.json", size: 5447, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2209,7 +2230,7 @@ func volcengineSdkMetadataMetatypePca20251001Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/pca/2025-10-01/meta_type.json", size: 48495, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/pca/2025-10-01/meta_type.json", size: 48495, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2229,7 +2250,7 @@ func volcengineSdkMetadataMetatypePrivate_zone20220601Meta_typeJson() (*asset, e
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/private_zone/2022-06-01/meta_type.json", size: 40679, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/private_zone/2022-06-01/meta_type.json", size: 40679, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2249,7 +2270,7 @@ func volcengineSdkMetadataMetatypePrivatelink20200401Meta_typeJson() (*asset, er
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/privatelink/2020-04-01/meta_type.json", size: 51067, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/privatelink/2020-04-01/meta_type.json", size: 51067, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2269,7 +2290,7 @@ func volcengineSdkMetadataMetatypeQuota20220701Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/quota/2022-07-01/meta_type.json", size: 23758, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/quota/2022-07-01/meta_type.json", size: 23758, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2289,7 +2310,7 @@ func volcengineSdkMetadataMetatypeRabbitmq20220101Meta_typeJson() (*asset, error
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/rabbitmq/2022-01-01/meta_type.json", size: 18835, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/rabbitmq/2022-01-01/meta_type.json", size: 18835, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2309,7 +2330,7 @@ func volcengineSdkMetadataMetatypeRcs_5g20251117Meta_typeJson() (*asset, error) 
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/rcs_5g/2025-11-17/meta_type.json", size: 2087, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/rcs_5g/2025-11-17/meta_type.json", size: 2087, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2329,7 +2350,7 @@ func volcengineSdkMetadataMetatypeRds_mssql20220101Meta_typeJson() (*asset, erro
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/rds_mssql/2022-01-01/meta_type.json", size: 39010, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/rds_mssql/2022-01-01/meta_type.json", size: 39010, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2349,7 +2370,7 @@ func volcengineSdkMetadataMetatypeRds_mysql20180101Meta_typeJson() (*asset, erro
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/rds_mysql/2018-01-01/meta_type.json", size: 29117, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/rds_mysql/2018-01-01/meta_type.json", size: 29117, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2369,7 +2390,7 @@ func volcengineSdkMetadataMetatypeRds_mysql20220101Meta_typeJson() (*asset, erro
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/rds_mysql/2022-01-01/meta_type.json", size: 191106, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/rds_mysql/2022-01-01/meta_type.json", size: 191106, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2389,7 +2410,7 @@ func volcengineSdkMetadataMetatypeRds_postgresql20220101Meta_typeJson() (*asset,
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/rds_postgresql/2022-01-01/meta_type.json", size: 83625, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/rds_postgresql/2022-01-01/meta_type.json", size: 83625, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2409,7 +2430,7 @@ func volcengineSdkMetadataMetatypeRedis20201207Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/redis/2020-12-07/meta_type.json", size: 87205, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/redis/2020-12-07/meta_type.json", size: 87205, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2429,7 +2450,7 @@ func volcengineSdkMetadataMetatypeResource_share20240101Meta_typeJson() (*asset,
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/resource_share/2024-01-01/meta_type.json", size: 12907, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/resource_share/2024-01-01/meta_type.json", size: 12907, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2449,7 +2470,7 @@ func volcengineSdkMetadataMetatypeResourcecenter20230601Meta_typeJson() (*asset,
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/resourcecenter/2023-06-01/meta_type.json", size: 18126, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/resourcecenter/2023-06-01/meta_type.json", size: 18126, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2469,7 +2490,7 @@ func volcengineSdkMetadataMetatypeRocketmq20230101Meta_typeJson() (*asset, error
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/rocketmq/2023-01-01/meta_type.json", size: 58021, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/rocketmq/2023-01-01/meta_type.json", size: 58021, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2489,7 +2510,7 @@ func volcengineSdkMetadataMetatypeSandbox20260909Meta_typeJson() (*asset, error)
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/sandbox/2026-09-09/meta_type.json", size: 19151, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/sandbox/2026-09-09/meta_type.json", size: 19151, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2509,7 +2530,7 @@ func volcengineSdkMetadataMetatypeSec_agent20250101Meta_typeJson() (*asset, erro
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/sec_agent/2025-01-01/meta_type.json", size: 11034, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/sec_agent/2025-01-01/meta_type.json", size: 11034, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2529,7 +2550,7 @@ func volcengineSdkMetadataMetatypeSeccenter20231103Meta_typeJson() (*asset, erro
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/seccenter/2023-11-03/meta_type.json", size: 1602, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/seccenter/2023-11-03/meta_type.json", size: 1602, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2549,7 +2570,7 @@ func volcengineSdkMetadataMetatypeSeccenter20240508Meta_typeJson() (*asset, erro
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/seccenter/2024-05-08/meta_type.json", size: 698934, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/seccenter/2024-05-08/meta_type.json", size: 698934, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2569,7 +2590,7 @@ func volcengineSdkMetadataMetatypeSmc20200401Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/smc/2020-04-01/meta_type.json", size: 23142, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/smc/2020-04-01/meta_type.json", size: 23142, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2589,7 +2610,7 @@ func volcengineSdkMetadataMetatypeSpark20210601Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/spark/2021-06-01/meta_type.json", size: 21391, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/spark/2021-06-01/meta_type.json", size: 21391, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2609,7 +2630,7 @@ func volcengineSdkMetadataMetatypeSpeech_saas_prod20250520Meta_typeJson() (*asse
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/speech_saas_prod/2025-05-20/meta_type.json", size: 18862, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/speech_saas_prod/2025-05-20/meta_type.json", size: 18862, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2629,7 +2650,7 @@ func volcengineSdkMetadataMetatypeSpeech_saas_prod20250521Meta_typeJson() (*asse
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/speech_saas_prod/2025-05-21/meta_type.json", size: 8245, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/speech_saas_prod/2025-05-21/meta_type.json", size: 8245, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2649,7 +2670,7 @@ func volcengineSdkMetadataMetatypeSqs20230101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/sqs/2023-01-01/meta_type.json", size: 3176, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/sqs/2023-01-01/meta_type.json", size: 3176, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2669,7 +2690,7 @@ func volcengineSdkMetadataMetatypeStorage_ebs20200401Meta_typeJson() (*asset, er
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/storage_ebs/2020-04-01/meta_type.json", size: 35016, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/storage_ebs/2020-04-01/meta_type.json", size: 35016, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2689,7 +2710,7 @@ func volcengineSdkMetadataMetatypeSts20180101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/sts/2018-01-01/meta_type.json", size: 1488, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/sts/2018-01-01/meta_type.json", size: 1488, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2709,7 +2730,7 @@ func volcengineSdkMetadataMetatypeTag20220601Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/tag/2022-06-01/meta_type.json", size: 5777, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/tag/2022-06-01/meta_type.json", size: 5777, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2729,7 +2750,7 @@ func volcengineSdkMetadataMetatypeTidb20260630Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/tidb/2026-06-30/meta_type.json", size: 262614, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/tidb/2026-06-30/meta_type.json", size: 262614, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2749,7 +2770,7 @@ func volcengineSdkMetadataMetatypeTis20240731Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/tis/2024-07-31/meta_type.json", size: 11418, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/tis/2024-07-31/meta_type.json", size: 11418, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2769,7 +2790,7 @@ func volcengineSdkMetadataMetatypeTransitrouter20200401Meta_typeJson() (*asset, 
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/transitrouter/2020-04-01/meta_type.json", size: 85250, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/transitrouter/2020-04-01/meta_type.json", size: 85250, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2789,7 +2810,7 @@ func volcengineSdkMetadataMetatypeTransitrouter20260601Meta_typeJson() (*asset, 
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/transitrouter/2026-06-01/meta_type.json", size: 48937, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/transitrouter/2026-06-01/meta_type.json", size: 48937, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2809,7 +2830,7 @@ func volcengineSdkMetadataMetatypeTranslate20250301Meta_typeJson() (*asset, erro
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/translate/2025-03-01/meta_type.json", size: 3854, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/translate/2025-03-01/meta_type.json", size: 3854, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2829,7 +2850,7 @@ func volcengineSdkMetadataMetatypeVedbm20220101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vedbm/2022-01-01/meta_type.json", size: 60716, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vedbm/2022-01-01/meta_type.json", size: 60716, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2849,7 +2870,7 @@ func volcengineSdkMetadataMetatypeVeenedge20210430Meta_typeJson() (*asset, error
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/veenedge/2021-04-30/meta_type.json", size: 238863, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/veenedge/2021-04-30/meta_type.json", size: 238863, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2869,7 +2890,7 @@ func volcengineSdkMetadataMetatypeVefaas20240606Meta_typeJson() (*asset, error) 
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vefaas/2024-06-06/meta_type.json", size: 127392, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vefaas/2024-06-06/meta_type.json", size: 127392, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2889,7 +2910,7 @@ func volcengineSdkMetadataMetatypeVefaas_dev20240606Meta_typeJson() (*asset, err
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vefaas_dev/2024-06-06/meta_type.json", size: 59725, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vefaas_dev/2024-06-06/meta_type.json", size: 59725, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2909,7 +2930,7 @@ func volcengineSdkMetadataMetatypeVei_api20220101Meta_typeJson() (*asset, error)
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vei_api/2022-01-01/meta_type.json", size: 123293, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vei_api/2022-01-01/meta_type.json", size: 123293, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2929,7 +2950,7 @@ func volcengineSdkMetadataMetatypeVepfs20220101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vepfs/2022-01-01/meta_type.json", size: 60768, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vepfs/2022-01-01/meta_type.json", size: 60768, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2949,7 +2970,7 @@ func volcengineSdkMetadataMetatypeVikingdb20250609Meta_typeJson() (*asset, error
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vikingdb/2025-06-09/meta_type.json", size: 43979, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vikingdb/2025-06-09/meta_type.json", size: 43979, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2969,7 +2990,7 @@ func volcengineSdkMetadataMetatypeVke20220512Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vke/2022-05-12/meta_type.json", size: 159813, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vke/2022-05-12/meta_type.json", size: 159813, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -2989,7 +3010,7 @@ func volcengineSdkMetadataMetatypeVmp20210303Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vmp/2021-03-03/meta_type.json", size: 117927, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vmp/2021-03-03/meta_type.json", size: 117927, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3009,7 +3030,7 @@ func volcengineSdkMetadataMetatypeVms20220101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vms/2022-01-01/meta_type.json", size: 45034, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vms/2022-01-01/meta_type.json", size: 45034, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3029,7 +3050,7 @@ func volcengineSdkMetadataMetatypeVod20180101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2018-01-01/meta_type.json", size: 44387, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2018-01-01/meta_type.json", size: 44387, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3049,7 +3070,7 @@ func volcengineSdkMetadataMetatypeVod20200801Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2020-08-01/meta_type.json", size: 38665, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2020-08-01/meta_type.json", size: 38665, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3069,7 +3090,7 @@ func volcengineSdkMetadataMetatypeVod20210101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2021-01-01/meta_type.json", size: 8552, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2021-01-01/meta_type.json", size: 8552, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3089,7 +3110,7 @@ func volcengineSdkMetadataMetatypeVod20211201Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2021-12-01/meta_type.json", size: 293, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2021-12-01/meta_type.json", size: 293, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3109,7 +3130,7 @@ func volcengineSdkMetadataMetatypeVod20220101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2022-01-01/meta_type.json", size: 11639, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2022-01-01/meta_type.json", size: 11639, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3129,7 +3150,7 @@ func volcengineSdkMetadataMetatypeVod20221201Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2022-12-01/meta_type.json", size: 25788, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2022-12-01/meta_type.json", size: 25788, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3149,7 +3170,7 @@ func volcengineSdkMetadataMetatypeVod20230101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2023-01-01/meta_type.json", size: 10877, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2023-01-01/meta_type.json", size: 10877, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3169,7 +3190,7 @@ func volcengineSdkMetadataMetatypeVod20230201Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2023-02-01/meta_type.json", size: 940, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2023-02-01/meta_type.json", size: 940, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3189,7 +3210,7 @@ func volcengineSdkMetadataMetatypeVod20230701Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2023-07-01/meta_type.json", size: 22979, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2023-07-01/meta_type.json", size: 22979, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3209,7 +3230,7 @@ func volcengineSdkMetadataMetatypeVod20250101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2025-01-01/meta_type.json", size: 304074, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2025-01-01/meta_type.json", size: 304074, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3229,7 +3250,7 @@ func volcengineSdkMetadataMetatypeVod20250303Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2025-03-03/meta_type.json", size: 17928, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2025-03-03/meta_type.json", size: 17928, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3249,7 +3270,7 @@ func volcengineSdkMetadataMetatypeVod20260101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2026-01-01/meta_type.json", size: 323767, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vod/2026-01-01/meta_type.json", size: 323767, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3269,7 +3290,7 @@ func volcengineSdkMetadataMetatypeVolc_content_platform20210101Meta_typeJson() (
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/volc_content_platform/2021-01-01/meta_type.json", size: 23058, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/volc_content_platform/2021-01-01/meta_type.json", size: 23058, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3289,7 +3310,7 @@ func volcengineSdkMetadataMetatypeVolc_observe20180101Meta_typeJson() (*asset, e
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/volc_observe/2018-01-01/meta_type.json", size: 99414, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/volc_observe/2018-01-01/meta_type.json", size: 99414, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3309,7 +3330,7 @@ func volcengineSdkMetadataMetatypeVolcsms20260101Meta_typeJson() (*asset, error)
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/volcsms/2026-01-01/meta_type.json", size: 17359, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/volcsms/2026-01-01/meta_type.json", size: 17359, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3329,7 +3350,7 @@ func volcengineSdkMetadataMetatypeVpc20200401Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vpc/2020-04-01/meta_type.json", size: 180417, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vpc/2020-04-01/meta_type.json", size: 180417, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3349,7 +3370,7 @@ func volcengineSdkMetadataMetatypeVpn20200401Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vpn/2020-04-01/meta_type.json", size: 53398, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/vpn/2020-04-01/meta_type.json", size: 53398, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3369,7 +3390,7 @@ func volcengineSdkMetadataMetatypeWaf20231225Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/waf/2023-12-25/meta_type.json", size: 155038, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/waf/2023-12-25/meta_type.json", size: 155038, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3389,7 +3410,7 @@ func volcengineSdkMetadataMetatypeWtn20231101Meta_typeJson() (*asset, error) {
 		return nil, err
 	}
 
-	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/wtn/2023-11-01/meta_type.json", size: 3985, mode: os.FileMode(420), modTime: time.Unix(1796894588, 0)}
+	info := bindataFileInfo{name: "volcengine-sdk-metadata/metatype/wtn/2023-11-01/meta_type.json", size: 3985, mode: os.FileMode(420), modTime: time.Unix(1797241227, 0)}
 	a := &asset{bytes: bytes, info: info}
 	return a, nil
 }
@@ -3525,6 +3546,7 @@ var _bindata = map[string]func() (*asset, error){
 	"volcengine-sdk-metadata/metatype/kafka/2022-05-01/meta_type.json":                 volcengineSdkMetadataMetatypeKafka20220501Meta_typeJson,
 	"volcengine-sdk-metadata/metatype/kms/2021-02-18/meta_type.json":                   volcengineSdkMetadataMetatypeKms20210218Meta_typeJson,
 	"volcengine-sdk-metadata/metatype/las/2024-04-30/meta_type.json":                   volcengineSdkMetadataMetatypeLas20240430Meta_typeJson,
+	"volcengine-sdk-metadata/metatype/live/2026-11-06/meta_type.json":                  volcengineSdkMetadataMetatypeLive20261106Meta_typeJson,
 	"volcengine-sdk-metadata/metatype/livesaas/2020-06-01/meta_type.json":              volcengineSdkMetadataMetatypeLivesaas20200601Meta_typeJson,
 	"volcengine-sdk-metadata/metatype/livesaas/2023-08-01/meta_type.json":              volcengineSdkMetadataMetatypeLivesaas20230801Meta_typeJson,
 	"volcengine-sdk-metadata/metatype/llmscan/2025-09-01/meta_type.json":               volcengineSdkMetadataMetatypeLlmscan20250901Meta_typeJson,
@@ -4016,6 +4038,11 @@ var _bintree = &bintree{nil, map[string]*bintree{
 			"las": &bintree{nil, map[string]*bintree{
 				"2024-04-30": &bintree{nil, map[string]*bintree{
 					"meta_type.json": &bintree{volcengineSdkMetadataMetatypeLas20240430Meta_typeJson, map[string]*bintree{}},
+				}},
+			}},
+			"live": &bintree{nil, map[string]*bintree{
+				"2026-11-06": &bintree{nil, map[string]*bintree{
+					"meta_type.json": &bintree{volcengineSdkMetadataMetatypeLive20261106Meta_typeJson, map[string]*bintree{}},
 				}},
 			}},
 			"livesaas": &bintree{nil, map[string]*bintree{
