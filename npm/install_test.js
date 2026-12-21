@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 const assert = require("assert");
-const { spawnSync } = require("child_process");
+const { execFileSync, spawnSync } = require("child_process");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -161,7 +161,18 @@ if (process.platform === "win32") {
       "base64"
     );
     fs.writeFileSync(zipPath, zip);
-    extractWindowsArchive(zipPath, destination);
+
+    // 精简 PATH 的终端仍应通过系统目录启动 Windows PowerShell。
+    const system32 = path.join(process.env.SystemRoot, "System32");
+    extractWindowsArchive(zipPath, destination, (command, args, options) => {
+      assert.ok(path.isAbsolute(command));
+      for (const name of Object.keys(options.env)) {
+        if (name.toLowerCase() === "path") {
+          options.env[name] = system32;
+        }
+      }
+      return execFileSync(command, args, options);
+    });
     assert.strictEqual(fs.readFileSync(path.join(destination, "ve.exe"), "utf8"), "ok");
 
     fs.writeFileSync(zipPath, "not a zip");
@@ -177,7 +188,19 @@ if (process.platform === "win32") {
     // 同一目录内重试应覆盖旧文件，支持 npm rebuild 等重装流程。
     fs.writeFileSync(path.join(destination, "ve.exe"), "old");
     fs.writeFileSync(zipPath, zip);
-    extractWindowsArchive(zipPath, destination);
+
+    // 模拟 5.1 启动后优先搜索用户安装的同名模块，避免修改机器的模块目录。
+    const userModule = path.join(dir, "Microsoft.PowerShell.Archive");
+    fs.mkdirSync(userModule);
+    fs.writeFileSync(
+      path.join(userModule, "Microsoft.PowerShell.Archive.psm1"),
+      "function Expand-Archive { throw 'Unexpected user Archive module' }"
+    );
+    extractWindowsArchive(zipPath, destination, (command, args, options) => {
+      const systemModules = path.join(system32, "WindowsPowerShell", "v1.0", "Modules");
+      options.env.PSModulePath = [dir, systemModules].join(path.delimiter);
+      return execFileSync(command, args, options);
+    });
     assert.strictEqual(fs.readFileSync(path.join(destination, "ve.exe"), "utf8"), "ok");
   });
 }

@@ -271,22 +271,35 @@ function windowsArchiveEnv(parentEnv, zipPath, destination) {
   return env;
 }
 
-function extractWindowsArchive(zipPath, destination) {
-  // 路径作为数据传入，避免空格、单引号或方括号被命令解释。
-  // 遇到解压错误立即退出，execFileSync 会把 PowerShell 的 stderr 带给安装入口。
-  execFileSync(
-    "powershell.exe",
-    [
-      "-NoProfile",
-      "-NonInteractive",
-      "-Command",
-      "$ErrorActionPreference = 'Stop'; " +
-        // 5.1 会把目标路径当作通配符解析，显式传入转义后的绝对路径。
-        "$dest = [System.Management.Automation.WildcardPattern]::Escape($env:VOLCENGINE_CLI_INSTALL_DEST); " +
-        "Expand-Archive -LiteralPath $env:VOLCENGINE_CLI_INSTALL_ZIP -DestinationPath $dest -Force",
-    ],
-    { env: windowsArchiveEnv(process.env, zipPath, destination), stdio: "pipe" }
-  );
+// npm 会把依赖的 bin 目录放到 PATH 前面，优先使用系统自带的 Windows PowerShell。
+function windowsPowerShellPath() {
+  const root = process.env.SystemRoot || process.env.WINDIR;
+  if (root && path.isAbsolute(root)) {
+    const exe = path.join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+    if (fs.existsSync(exe)) {
+      return exe;
+    }
+  }
+  // 兼容仅通过 PATH 提供 powershell.exe 的非标准安装。
+  return "powershell.exe";
+}
+
+function extractWindowsArchive(zipPath, destination, run = execFileSync) {
+  const script = [
+    // 让解压失败返回非零退出码，保留 PowerShell 的原始错误信息。
+    "$ErrorActionPreference = 'Stop'",
+    // 5.1 重建的模块路径仍包含用户目录。优先导入随宿主安装的模块，避免同名新版抢先加载。
+    "$archive = $PSHOME + '\\Modules\\Microsoft.PowerShell.Archive\\Microsoft.PowerShell.Archive.psd1'",
+    "if ([IO.File]::Exists($archive)) { Import-Module -Name $archive }",
+    // 通过环境变量传递路径，避免引号被解释。5.1 的目标路径还需转义通配符。
+    "$dest = [System.Management.Automation.WildcardPattern]::Escape($env:VOLCENGINE_CLI_INSTALL_DEST)",
+    "Expand-Archive -LiteralPath $env:VOLCENGINE_CLI_INSTALL_ZIP -DestinationPath $dest -Force",
+  ].join("; ");
+
+  run(windowsPowerShellPath(), ["-NoProfile", "-NonInteractive", "-Command", script], {
+    env: windowsArchiveEnv(process.env, zipPath, destination),
+    stdio: "pipe",
+  });
 }
 
 async function install() {
