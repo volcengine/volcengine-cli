@@ -255,6 +255,34 @@ function runProxyCLIInstall(binPath, deps) {
   return success;
 }
 
+// npm 从 pwsh 启动时会把 7.x 的模块目录传给 Windows PowerShell 5.1。
+// 仅在解压子进程中移除该变量，让 5.1 重建搜索路径。Windows 环境变量名不区分大小写。
+function windowsArchiveEnv(parentEnv, zipPath) {
+  const env = { ...parentEnv, VOLCENGINE_CLI_INSTALL_ZIP: zipPath };
+  for (const name of Object.keys(env)) {
+    if (name.toLowerCase() === "psmodulepath") {
+      delete env[name];
+    }
+  }
+  return env;
+}
+
+function extractWindowsArchive(zipPath, destination) {
+  // 路径作为数据传入，避免空格、单引号或方括号被命令解释。
+  // 遇到解压错误立即退出，execFileSync 会把 PowerShell 的 stderr 带给安装入口。
+  execFileSync(
+    "powershell.exe",
+    [
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "$ErrorActionPreference = 'Stop'; " +
+        "Expand-Archive -LiteralPath $env:VOLCENGINE_CLI_INSTALL_ZIP -DestinationPath . -Force",
+    ],
+    { cwd: destination, env: windowsArchiveEnv(process.env, zipPath), stdio: "pipe" }
+  );
+}
+
 async function install() {
   const target = targetForPlatform(process.platform, process.arch);
 
@@ -284,10 +312,7 @@ async function install() {
 
   try {
     if (isWindows) {
-      execSync(
-        `powershell -Command "Expand-Archive -Path '${zipPath}' -DestinationPath '${tmpDir}' -Force"`,
-        { stdio: "pipe" }
-      );
+      extractWindowsArchive(zipPath, tmpDir);
     } else {
       execSync(`unzip -o -q "${zipPath}" -d "${tmpDir}"`, { stdio: "pipe" });
     }
@@ -339,6 +364,7 @@ module.exports = {
   createWindowsVeShim,
   defaultDownloadBaseURL: DEFAULT_DOWNLOAD_BASE_URL,
   downloadErrorMessage,
+  extractWindowsArchive,
   normalizeBaseURL,
   parseChecksum,
   runProxyCLIInstall,
@@ -349,4 +375,5 @@ module.exports = {
   targetForPlatform,
   verifyArchiveChecksum,
   version: VERSION,
+  windowsArchiveEnv,
 };

@@ -14,6 +14,7 @@ const {
   createWindowsVeShim,
   defaultDownloadBaseURL,
   downloadErrorMessage,
+  extractWindowsArchive,
   normalizeBaseURL,
   parseChecksum,
   runProxyCLIInstall,
@@ -24,6 +25,7 @@ const {
   targetForPlatform,
   verifyArchiveChecksum,
   version,
+  windowsArchiveEnv,
 } = require("./install");
 const pkg = require("./package.json");
 
@@ -138,24 +140,64 @@ withTempDir((dir) => {
   );
 });
 
+const parentEnv = { psMODULEpath: "pwsh7-modules", Path: "tools" };
+assert.deepStrictEqual(windowsArchiveEnv(parentEnv, "release.zip"), {
+  Path: "tools",
+  VOLCENGINE_CLI_INSTALL_ZIP: "release.zip",
+});
+assert.strictEqual(parentEnv.psMODULEpath, "pwsh7-modules");
+
+if (process.platform === "win32") {
+  withTempDir((dir) => {
+    const destination = path.join(dir, "O'Brien test");
+    fs.mkdirSync(destination);
+
+    // ZIP 仅含 ve.exe，内容为 ok，测试解压时无需联网或运行其中的文件。
+    const zipPath = path.join(destination, "release [amd64].zip");
+    const zip = Buffer.from(
+      "UEsDBBQAAAAAAHBZlV1H3dx5AgAAAAIAAAAGAAAAdmUuZXhlb2tQSwECFAAUAAAAAABwWZVdR93c" +
+        "eQIAAAACAAAABgAAAAAAAAAAAAAAAAAAAAAAdmUuZXhlUEsFBgAAAAABAAEANAAAACYAAAAAAA==",
+      "base64"
+    );
+    fs.writeFileSync(zipPath, zip);
+    extractWindowsArchive(zipPath, destination);
+    assert.strictEqual(fs.readFileSync(path.join(destination, "ve.exe"), "utf8"), "ok");
+
+    fs.writeFileSync(zipPath, "not a zip");
+    assert.throws(
+      () => extractWindowsArchive(zipPath, destination),
+      (error) => {
+        assert.ok(error.status > 0);
+        const diagnostic = error.stderr.toString().trim();
+        return diagnostic.length > 0 && error.message.includes(diagnostic);
+      }
+    );
+  });
+}
+
 withTempDir((dir) => {
   const binDir = path.join(dir, "bin");
   fs.mkdirSync(binDir, { recursive: true });
 
   const exePath = path.join(binDir, "ve.exe");
-  fs.writeFileSync(exePath, "#!/bin/sh\necho ve.exe \"$@\"\nexit 7\n");
-  fs.chmodSync(exePath, 0o755);
+  // 用当前 Node 作为可执行夹具，Windows 和 Unix 都能验证参数及退出码透传。
+  if (process.platform === "win32") {
+    fs.copyFileSync(process.execPath, exePath);
+  } else {
+    fs.symlinkSync(process.execPath, exePath);
+  }
 
   createWindowsVeShim(binDir);
 
   const shimPath = path.join(binDir, "ve");
   assert.ok(fs.existsSync(shimPath), "Windows npm entry bin/ve should exist");
 
-  const result = spawnSync(process.execPath, [shimPath, "arg1", "arg2"], {
+  const probe = "console.log(JSON.stringify(process.argv.slice(1))); process.exit(7);";
+  const result = spawnSync(process.execPath, [shimPath, "-e", probe, "arg 1", "arg2"], {
     encoding: "utf8",
   });
   assert.strictEqual(result.status, 7);
-  assert.strictEqual(result.stdout.trim(), "ve.exe arg1 arg2");
+  assert.deepStrictEqual(JSON.parse(result.stdout), ["arg 1", "arg2"]);
 });
 
 withTempDir((dir) => {
