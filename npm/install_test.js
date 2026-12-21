@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 const assert = require("assert");
-const { spawnSync } = require("child_process");
+const { execFileSync, spawnSync } = require("child_process");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -14,6 +14,7 @@ const {
   createWindowsVeShim,
   defaultDownloadBaseURL,
   downloadErrorMessage,
+  extractWindowsArchive,
   normalizeBaseURL,
   parseChecksum,
   runProxyCLIInstall,
@@ -24,6 +25,7 @@ const {
   targetForPlatform,
   verifyArchiveChecksum,
   version,
+  windowsArchiveEnv,
 } = require("./install");
 const pkg = require("./package.json");
 
@@ -138,24 +140,94 @@ withTempDir((dir) => {
   );
 });
 
+const parentEnv = { psMODULEpath: "pwsh7-modules", Path: "tools" };
+assert.deepStrictEqual(windowsArchiveEnv(parentEnv, "release.zip", "target"), {
+  Path: "tools",
+  VOLCENGINE_CLI_INSTALL_ZIP: "release.zip",
+  VOLCENGINE_CLI_INSTALL_DEST: "target",
+});
+assert.strictEqual(parentEnv.psMODULEpath, "pwsh7-modules");
+
+if (process.platform === "win32") {
+  withTempDir((dir) => {
+    const destination = path.join(dir, "O'Brien [预览]");
+    fs.mkdirSync(destination);
+
+    // ZIP 仅含 ve.exe，内容为 ok，测试解压时无需联网或运行其中的文件。
+    const zipPath = path.join(destination, "release [amd64].zip");
+    const zip = Buffer.from(
+      "UEsDBBQAAAAAAHBZlV1H3dx5AgAAAAIAAAAGAAAAdmUuZXhlb2tQSwECFAAUAAAAAABwWZVdR93c" +
+        "eQIAAAACAAAABgAAAAAAAAAAAAAAAAAAAAAAdmUuZXhlUEsFBgAAAAABAAEANAAAACYAAAAAAA==",
+      "base64"
+    );
+    fs.writeFileSync(zipPath, zip);
+
+    // 精简 PATH 的终端仍应通过系统目录启动 Windows PowerShell。
+    const system32 = path.join(process.env.SystemRoot, "System32");
+    extractWindowsArchive(zipPath, destination, (command, args, options) => {
+      assert.ok(path.isAbsolute(command));
+      for (const name of Object.keys(options.env)) {
+        if (name.toLowerCase() === "path") {
+          options.env[name] = system32;
+        }
+      }
+      return execFileSync(command, args, options);
+    });
+    assert.strictEqual(fs.readFileSync(path.join(destination, "ve.exe"), "utf8"), "ok");
+
+    fs.writeFileSync(zipPath, "not a zip");
+    assert.throws(
+      () => extractWindowsArchive(zipPath, destination),
+      (error) => {
+        assert.ok(error.status > 0);
+        const diagnostic = error.stderr.toString().trim();
+        return diagnostic.length > 0 && error.message.includes(diagnostic);
+      }
+    );
+
+    // 同一目录内重试应覆盖旧文件，支持 npm rebuild 等重装流程。
+    fs.writeFileSync(path.join(destination, "ve.exe"), "old");
+    fs.writeFileSync(zipPath, zip);
+
+    // 模拟 5.1 启动后优先搜索用户安装的同名模块，避免修改机器的模块目录。
+    const userModule = path.join(dir, "Microsoft.PowerShell.Archive");
+    fs.mkdirSync(userModule);
+    fs.writeFileSync(
+      path.join(userModule, "Microsoft.PowerShell.Archive.psm1"),
+      "function Expand-Archive { throw 'Unexpected user Archive module' }"
+    );
+    extractWindowsArchive(zipPath, destination, (command, args, options) => {
+      const systemModules = path.join(system32, "WindowsPowerShell", "v1.0", "Modules");
+      options.env.PSModulePath = [dir, systemModules].join(path.delimiter);
+      return execFileSync(command, args, options);
+    });
+    assert.strictEqual(fs.readFileSync(path.join(destination, "ve.exe"), "utf8"), "ok");
+  });
+}
+
 withTempDir((dir) => {
   const binDir = path.join(dir, "bin");
   fs.mkdirSync(binDir, { recursive: true });
 
   const exePath = path.join(binDir, "ve.exe");
-  fs.writeFileSync(exePath, "#!/bin/sh\necho ve.exe \"$@\"\nexit 7\n");
-  fs.chmodSync(exePath, 0o755);
+  // 用当前 Node 作为可执行夹具，Windows 和 Unix 都能验证参数及退出码透传。
+  if (process.platform === "win32") {
+    fs.copyFileSync(process.execPath, exePath);
+  } else {
+    fs.symlinkSync(process.execPath, exePath);
+  }
 
   createWindowsVeShim(binDir);
 
   const shimPath = path.join(binDir, "ve");
   assert.ok(fs.existsSync(shimPath), "Windows npm entry bin/ve should exist");
 
-  const result = spawnSync(process.execPath, [shimPath, "arg1", "arg2"], {
+  const probe = "console.log(JSON.stringify(process.argv.slice(1))); process.exit(7);";
+  const result = spawnSync(process.execPath, [shimPath, "-e", probe, "arg 1", "arg2"], {
     encoding: "utf8",
   });
   assert.strictEqual(result.status, 7);
-  assert.strictEqual(result.stdout.trim(), "ve.exe arg1 arg2");
+  assert.deepStrictEqual(JSON.parse(result.stdout), ["arg 1", "arg2"]);
 });
 
 withTempDir((dir) => {

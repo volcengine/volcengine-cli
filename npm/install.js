@@ -255,6 +255,53 @@ function runProxyCLIInstall(binPath, deps) {
   return success;
 }
 
+// npm 从 pwsh 启动时会把 7.x 的模块目录传给 Windows PowerShell 5.1。
+// 仅在解压子进程中移除该变量，让 5.1 重建搜索路径。Windows 环境变量名不区分大小写。
+function windowsArchiveEnv(parentEnv, zipPath, destination) {
+  const env = {
+    ...parentEnv,
+    VOLCENGINE_CLI_INSTALL_ZIP: zipPath,
+    VOLCENGINE_CLI_INSTALL_DEST: destination,
+  };
+  for (const name of Object.keys(env)) {
+    if (name.toLowerCase() === "psmodulepath") {
+      delete env[name];
+    }
+  }
+  return env;
+}
+
+// npm 会把依赖的 bin 目录放到 PATH 前面，优先使用系统自带的 Windows PowerShell。
+function windowsPowerShellPath() {
+  const root = process.env.SystemRoot || process.env.WINDIR;
+  if (root && path.isAbsolute(root)) {
+    const exe = path.join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+    if (fs.existsSync(exe)) {
+      return exe;
+    }
+  }
+  // 兼容仅通过 PATH 提供 powershell.exe 的非标准安装。
+  return "powershell.exe";
+}
+
+function extractWindowsArchive(zipPath, destination, run = execFileSync) {
+  const script = [
+    // 让解压失败返回非零退出码，保留 PowerShell 的原始错误信息。
+    "$ErrorActionPreference = 'Stop'",
+    // 5.1 重建的模块路径仍包含用户目录。优先导入随宿主安装的模块，避免同名新版抢先加载。
+    "$archive = $PSHOME + '\\Modules\\Microsoft.PowerShell.Archive\\Microsoft.PowerShell.Archive.psd1'",
+    "if ([IO.File]::Exists($archive)) { Import-Module -Name $archive }",
+    // 通过环境变量传递路径，避免引号被解释。5.1 的目标路径还需转义通配符。
+    "$dest = [System.Management.Automation.WildcardPattern]::Escape($env:VOLCENGINE_CLI_INSTALL_DEST)",
+    "Expand-Archive -LiteralPath $env:VOLCENGINE_CLI_INSTALL_ZIP -DestinationPath $dest -Force",
+  ].join("; ");
+
+  run(windowsPowerShellPath(), ["-NoProfile", "-NonInteractive", "-Command", script], {
+    env: windowsArchiveEnv(process.env, zipPath, destination),
+    stdio: "pipe",
+  });
+}
+
 async function install() {
   const target = targetForPlatform(process.platform, process.arch);
 
@@ -284,10 +331,7 @@ async function install() {
 
   try {
     if (isWindows) {
-      execSync(
-        `powershell -Command "Expand-Archive -Path '${zipPath}' -DestinationPath '${tmpDir}' -Force"`,
-        { stdio: "pipe" }
-      );
+      extractWindowsArchive(zipPath, tmpDir);
     } else {
       execSync(`unzip -o -q "${zipPath}" -d "${tmpDir}"`, { stdio: "pipe" });
     }
@@ -339,6 +383,7 @@ module.exports = {
   createWindowsVeShim,
   defaultDownloadBaseURL: DEFAULT_DOWNLOAD_BASE_URL,
   downloadErrorMessage,
+  extractWindowsArchive,
   normalizeBaseURL,
   parseChecksum,
   runProxyCLIInstall,
@@ -349,4 +394,5 @@ module.exports = {
   targetForPlatform,
   verifyArchiveChecksum,
   version: VERSION,
+  windowsArchiveEnv,
 };
