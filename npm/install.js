@@ -257,8 +257,12 @@ function runProxyCLIInstall(binPath, deps) {
 
 // npm 从 pwsh 启动时会把 7.x 的模块目录传给 Windows PowerShell 5.1。
 // 仅在解压子进程中移除该变量，让 5.1 重建搜索路径。Windows 环境变量名不区分大小写。
-function windowsArchiveEnv(parentEnv, zipPath) {
-  const env = { ...parentEnv, VOLCENGINE_CLI_INSTALL_ZIP: zipPath };
+function windowsArchiveEnv(parentEnv, zipPath, destination) {
+  const env = {
+    ...parentEnv,
+    VOLCENGINE_CLI_INSTALL_ZIP: zipPath,
+    VOLCENGINE_CLI_INSTALL_DEST: destination,
+  };
   for (const name of Object.keys(env)) {
     if (name.toLowerCase() === "psmodulepath") {
       delete env[name];
@@ -277,9 +281,11 @@ function extractWindowsArchive(zipPath, destination) {
       "-NonInteractive",
       "-Command",
       "$ErrorActionPreference = 'Stop'; " +
-        "Expand-Archive -LiteralPath $env:VOLCENGINE_CLI_INSTALL_ZIP -DestinationPath . -Force",
+        // 5.1 会把目标路径当作通配符解析，显式传入转义后的绝对路径。
+        "$dest = [System.Management.Automation.WildcardPattern]::Escape($env:VOLCENGINE_CLI_INSTALL_DEST); " +
+        "Expand-Archive -LiteralPath $env:VOLCENGINE_CLI_INSTALL_ZIP -DestinationPath $dest -Force",
     ],
-    { cwd: destination, env: windowsArchiveEnv(process.env, zipPath), stdio: "pipe" }
+    { env: windowsArchiveEnv(process.env, zipPath, destination), stdio: "pipe" }
   );
 }
 

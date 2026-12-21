@@ -141,15 +141,16 @@ withTempDir((dir) => {
 });
 
 const parentEnv = { psMODULEpath: "pwsh7-modules", Path: "tools" };
-assert.deepStrictEqual(windowsArchiveEnv(parentEnv, "release.zip"), {
+assert.deepStrictEqual(windowsArchiveEnv(parentEnv, "release.zip", "target"), {
   Path: "tools",
   VOLCENGINE_CLI_INSTALL_ZIP: "release.zip",
+  VOLCENGINE_CLI_INSTALL_DEST: "target",
 });
 assert.strictEqual(parentEnv.psMODULEpath, "pwsh7-modules");
 
 if (process.platform === "win32") {
   withTempDir((dir) => {
-    const destination = path.join(dir, "O'Brien test");
+    const destination = path.join(dir, "O'Brien [预览]");
     fs.mkdirSync(destination);
 
     // ZIP 仅含 ve.exe，内容为 ok，测试解压时无需联网或运行其中的文件。
@@ -172,6 +173,12 @@ if (process.platform === "win32") {
         return diagnostic.length > 0 && error.message.includes(diagnostic);
       }
     );
+
+    // 同一目录内重试应覆盖旧文件，支持 npm rebuild 等重装流程。
+    fs.writeFileSync(path.join(destination, "ve.exe"), "old");
+    fs.writeFileSync(zipPath, zip);
+    extractWindowsArchive(zipPath, destination);
+    assert.strictEqual(fs.readFileSync(path.join(destination, "ve.exe"), "utf8"), "ok");
   });
 }
 
