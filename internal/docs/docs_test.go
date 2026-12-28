@@ -55,12 +55,12 @@ func TestSearchSendsExactPayloadAndNormalizesDocuments(t *testing.T) {
 		}
 		writer.Header().Set("Content-Type", "application/json")
 		io.WriteString(writer, `{
-  "ResponseMetadata":{"RequestId":"req-search"},
-  "Result":{"DocList":[
-    {"Title":"外层标题","Url":"https://docs.volcengine.com/docs/1/2","ServiceCodes":["tos"],"Content":"{\"Title\":\"内层标题\",\"Content\":\"<b>甲&amp;乙</b>丙\"}"},
-    {"Title":" ","Url":"https://www.volcengine.com/docs/3/4","Content":"{\"Title\":\"回退标题\",\"Content\":\"正文\\n\\n \\n\\n尾\"}"},
-    {"Title":"原串","Url":"https://www.volcengine.com/docs/5/6","Content":"<i>原始&amp;值</i>"}
-  ]}
+  "request_id":"req-search",
+  "results":[
+    {"rank_order":1,"type":"doc","title":"外层标题","url":"https://docs.volcengine.com/docs/tos/1","context":"<b>甲&amp;乙</b>丙"},
+    {"rank_order":2,"type":"doc","title":"","url":"https://www.volcengine.com/docs/tos/3","context":"正文\n\n \n\n尾"},
+    {"rank_order":3,"type":"doc","title":"原串","url":"https://www.volcengine.com/docs/tos/5","context":"<i>原始&amp;值</i>"}
+  ]
 }`)
 	}))
 	defer server.Close()
@@ -69,16 +69,14 @@ func TestSearchSendsExactPayloadAndNormalizesDocuments(t *testing.T) {
 	result, err := module.Search(context.Background(), SearchOptions{
 		Query:         "  对象存储  ",
 		Limit:         3,
-		ServiceCodes:  []string{" tos ", "", "ecs", "tos"},
 		SnippetLength: 3,
 	})
 	if err != nil {
 		t.Fatalf("Search: %v", err)
 	}
 	wantPayload := map[string]interface{}{
-		"Query":        "对象存储",
-		"Limit":        float64(3),
-		"ServiceCodes": []interface{}{"tos", "ecs", "tos"},
+		"search_phrase": "对象存储",
+		"limit":         float64(3),
 	}
 	if !reflect.DeepEqual(gotPayload, wantPayload) {
 		t.Fatalf("payload = %#v, want %#v", gotPayload, wantPayload)
@@ -89,41 +87,32 @@ func TestSearchSendsExactPayloadAndNormalizesDocuments(t *testing.T) {
 	if got := result.Documents[0]; got.Title != "外层标题" || got.Snippet != "甲&乙" || !utf8.ValidString(got.Snippet) {
 		t.Errorf("first document = %#v", got)
 	}
-	if got := result.Documents[1]; got.Title != "回退标题" || got.Snippet != "正文\n" {
+	if got := result.Documents[1]; got.Title != "" || got.Snippet != "正文\n" {
 		t.Errorf("second document = %#v", got)
 	}
 	if got := result.Documents[2]; got.Snippet != "原始&" {
-		t.Errorf("invalid inner JSON fallback = %#v", got)
-	}
-	if result.Documents[1].ServiceCodes == nil {
-		t.Error("structured service_codes must be an empty array, not null")
+		t.Errorf("third document = %#v", got)
 	}
 }
 
-func TestSearchOmitsEmptyServiceCodes(t *testing.T) {
-	var rawBody string
+func TestSearchEmptyResultsReturnsNonNilDocuments(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
-		body, _ := io.ReadAll(request.Body)
-		rawBody = string(body)
-		io.WriteString(writer, `{"ResponseMetadata":{"RequestId":"r"},"Result":{"DocList":[]}}`)
+		io.WriteString(writer, `{"request_id":"r","results":[]}`)
 	}))
 	defer server.Close()
 
 	result, err := newModule(server.Client(), server.URL, "ua", fixedClientID).Search(context.Background(), SearchOptions{
-		Query: "query", Limit: 1, ServiceCodes: []string{" ", ""}, SnippetLength: 1,
+		Query: "query", Limit: 1, SnippetLength: 1,
 	})
 	if err != nil {
 		t.Fatalf("Search: %v", err)
-	}
-	if strings.Contains(rawBody, "ServiceCodes") {
-		t.Fatalf("empty ServiceCodes must be omitted: %s", rawBody)
 	}
 	if result.Documents == nil || len(result.Documents) != 0 {
 		t.Fatalf("documents = %#v, want non-nil empty slice", result.Documents)
 	}
 }
 
-func TestFetchSendsOnlyCleanURLAndPaginatesUnicode(t *testing.T) {
+func TestFetchSendsCleanURLAndServerPagination(t *testing.T) {
 	var gotPayload map[string]interface{}
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		if request.URL.Path != "/fetch" {
@@ -132,46 +121,47 @@ func TestFetchSendsOnlyCleanURLAndPaginatesUnicode(t *testing.T) {
 		if err := json.NewDecoder(request.Body).Decode(&gotPayload); err != nil {
 			t.Fatalf("decode request: %v", err)
 		}
-		io.WriteString(writer, `{"ResponseMetadata":{"RequestId":"req-fetch"},"Result":{"Title":"文章","Content":"<b>甲乙</b>丙丁戊"}}`)
+		io.WriteString(writer, `{"request_id":"req-fetch","url":"https://www.volcengine.com/docs/tos/article","title":"文章","content":"<b>乙</b>丙","total_length":5,"start_index":1,"end_index":3,"truncated":true}`)
 	}))
 	defer server.Close()
 
 	result, err := newModule(server.Client(), server.URL, "ua", fixedClientID).Fetch(context.Background(), FetchOptions{
-		URL:        "https://www.volcengine.com/docs/6349/162514?lang=zh#part",
+		URL:        "https://www.volcengine.com/docs/tos/article?lang=zh#part",
 		StartIndex: 1,
 		MaxLength:  2,
 	})
 	if err != nil {
 		t.Fatalf("Fetch: %v", err)
 	}
-	wantPayload := map[string]interface{}{"Url": "https://www.volcengine.com/docs/6349/162514"}
+	wantPayload := map[string]interface{}{
+		"url":         "https://www.volcengine.com/docs/tos/article",
+		"start_index": float64(1),
+		"max_length":  float64(2),
+	}
 	if !reflect.DeepEqual(gotPayload, wantPayload) {
 		t.Fatalf("payload = %#v, want %#v", gotPayload, wantPayload)
 	}
 	if result.Content != "乙丙" || result.RemainingCharacters != 2 || !result.HasMore || result.NextStartIndex == nil || *result.NextStartIndex != 3 {
 		t.Fatalf("pagination result = %#v", result)
 	}
-	if !result.HasContent || result.StartIndex != 1 || result.URL != wantPayload["Url"] {
+	if !result.HasContent || result.StartIndex != 1 || result.URL != wantPayload["url"] {
 		t.Fatalf("fetch metadata = %#v", result)
 	}
 }
 
-func TestFetchLargeMaxLengthDoesNotOverflowPagination(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
-		io.WriteString(writer, `{"ResponseMetadata":{"RequestId":"r"},"Result":{"Title":"文章","Content":"甲乙丙"}}`)
-	}))
-	defer server.Close()
-
-	result, err := newModule(server.Client(), server.URL, "ua", fixedClientID).Fetch(context.Background(), FetchOptions{
-		URL:        "https://www.volcengine.com/docs/1/2",
+func TestFetchRejectsMaxLengthAboveAPILimit(t *testing.T) {
+	doer := &countingDoer{}
+	module := newModule(doer, "https://example.com", "ua", fixedClientID)
+	_, err := module.Fetch(context.Background(), FetchOptions{
+		URL:        "https://www.volcengine.com/docs/tos/article",
 		StartIndex: 1,
 		MaxLength:  int(^uint(0) >> 1),
 	})
-	if err != nil {
-		t.Fatalf("Fetch: %v", err)
+	if err == nil || !strings.Contains(err.Error(), "max-length must be between 1 and 30000") {
+		t.Fatalf("error = %v", err)
 	}
-	if result.Content != "乙丙" || result.HasMore || result.NextStartIndex != nil || result.RemainingCharacters != 0 {
-		t.Fatalf("pagination result = %#v", result)
+	if doer.calls != 0 {
+		t.Fatalf("transport calls = %d, want 0", doer.calls)
 	}
 }
 
@@ -179,31 +169,31 @@ func TestFetchCanonicalizesDocumentHostCase(t *testing.T) {
 	var gotURL string
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		var payload struct {
-			URL string `json:"Url"`
+			URL string `json:"url"`
 		}
 		if err := json.NewDecoder(request.Body).Decode(&payload); err != nil {
 			t.Fatalf("decode request: %v", err)
 		}
 		gotURL = payload.URL
-		io.WriteString(writer, `{"ResponseMetadata":{"RequestId":"r"},"Result":{"Title":"t","Content":"c"}}`)
+		io.WriteString(writer, `{"request_id":"r","title":"t","content":"c","total_length":1,"start_index":0,"end_index":1,"truncated":false}`)
 	}))
 	defer server.Close()
 
 	_, err := newModule(server.Client(), server.URL, "ua", fixedClientID).Fetch(context.Background(), FetchOptions{
-		URL: "HTTPS://WWW.VOLCENGINE.COM/docs/1/2?x=1#y", MaxLength: 1,
+		URL: "HTTPS://WWW.VOLCENGINE.COM/docs/tos/article?x=1#y", MaxLength: 1,
 	})
 	if err != nil {
 		t.Fatalf("Fetch: %v", err)
 	}
-	if gotURL != "https://www.volcengine.com/docs/1/2" {
+	if gotURL != "https://www.volcengine.com/docs/tos/article" {
 		t.Fatalf("clean URL = %q", gotURL)
 	}
 }
 
 func TestFetchPastEndAndEmptyArticleAreSuccessful(t *testing.T) {
 	responses := []string{
-		`{"ResponseMetadata":{"RequestId":"past"},"Result":{"Title":"短文","Content":"甲乙"}}`,
-		`{"ResponseMetadata":{"RequestId":"empty"},"Result":{"Title":"","Content":"  "}}`,
+		`{"request_id":"past","title":"短文","content":"","total_length":2,"start_index":2,"end_index":2,"truncated":false}`,
+		`{"request_id":"empty","title":"","content":"  ","total_length":0,"start_index":0,"end_index":0,"truncated":false}`,
 	}
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
 		io.WriteString(writer, responses[0])
@@ -212,7 +202,7 @@ func TestFetchPastEndAndEmptyArticleAreSuccessful(t *testing.T) {
 	defer server.Close()
 	module := newModule(server.Client(), server.URL, "ua", fixedClientID)
 
-	past, err := module.Fetch(context.Background(), FetchOptions{URL: "https://docs.volcengine.com/docs/1/2", StartIndex: 9, MaxLength: 2})
+	past, err := module.Fetch(context.Background(), FetchOptions{URL: "https://docs.volcengine.com/docs/tos/article", StartIndex: 9, MaxLength: 2})
 	if err != nil {
 		t.Fatalf("Fetch past end: %v", err)
 	}
@@ -230,7 +220,8 @@ func TestFetchPastEndAndEmptyArticleAreSuccessful(t *testing.T) {
 
 func TestBusinessErrorPreservesCodeMessageAndRequestID(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
-		io.WriteString(writer, `{"ResponseMetadata":{"RequestId":"req-error","Error":{"Code":"InvalidRequest","Message":"query is required"}},"Result":{"DocList":[]}}`)
+		writer.WriteHeader(http.StatusBadRequest)
+		io.WriteString(writer, `{"request_id":"req-error","error":{"code":"invalid_request","message":"query is required"}}`)
 	}))
 	defer server.Close()
 
@@ -239,10 +230,10 @@ func TestBusinessErrorPreservesCodeMessageAndRequestID(t *testing.T) {
 	if !errors.As(err, &upstream) {
 		t.Fatalf("error = %v, want UpstreamError", err)
 	}
-	if upstream.Code != "InvalidRequest" || upstream.Message != "query is required" || upstream.RequestID != "req-error" {
+	if upstream.Code != "invalid_request" || upstream.Message != "query is required" || upstream.RequestID != "req-error" || upstream.HTTPStatus != http.StatusBadRequest {
 		t.Fatalf("upstream error = %#v", upstream)
 	}
-	for _, expected := range []string{"InvalidRequest", "query is required", "req-error"} {
+	for _, expected := range []string{"invalid_request", "query is required", "req-error"} {
 		if !strings.Contains(err.Error(), expected) {
 			t.Errorf("error %q missing %q", err, expected)
 		}
@@ -259,8 +250,8 @@ func TestTransportAndProtocolFailuresAreNotEmptyResults(t *testing.T) {
 		{name: "non 2xx", statusCode: http.StatusBadGateway, body: "upstream down", want: "HTTP 502"},
 		{name: "empty", statusCode: http.StatusOK, body: " ", want: "empty response body"},
 		{name: "invalid json", statusCode: http.StatusOK, body: "not-json", want: "not valid JSON"},
-		{name: "missing metadata", statusCode: http.StatusOK, body: `{"Result":{"DocList":[]}}`, want: "ResponseMetadata is missing"},
-		{name: "missing result", statusCode: http.StatusOK, body: `{"ResponseMetadata":{"RequestId":"r"}}`, want: "Result is missing"},
+		{name: "missing results", statusCode: http.StatusOK, body: `{"request_id":"r"}`, want: "results is missing"},
+		{name: "null results", statusCode: http.StatusOK, body: `{"request_id":"r","results":null}`, want: "results is missing"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -355,7 +346,11 @@ func TestSearchAndFetchSharePersistedClientID(t *testing.T) {
 				t.Errorf("client ID leaked into request payload as %q", key)
 			}
 		}
-		io.WriteString(w, `{"ResponseMetadata":{"RequestId":"r"},"Result":{"DocList":[],"Title":"title","Content":"content"}}`)
+		if r.URL.Path == "/search" {
+			io.WriteString(w, `{"request_id":"r","results":[]}`)
+			return
+		}
+		io.WriteString(w, `{"request_id":"r","title":"title","content":"content","total_length":7,"start_index":0,"end_index":7,"truncated":false}`)
 	}))
 	defer server.Close()
 	loadID := func() (string, error) { return clientid.LoadOrCreate(directory) }
@@ -368,7 +363,7 @@ func TestSearchAndFetchSharePersistedClientID(t *testing.T) {
 	}
 	// A new module instance represents a later CLI invocation.
 	fetcher := newModule(server.Client(), server.URL, "test-agent", loadID)
-	if _, err := fetcher.Fetch(context.Background(), FetchOptions{URL: "https://www.volcengine.com/docs/1/2", MaxLength: 100}); err != nil {
+	if _, err := fetcher.Fetch(context.Background(), FetchOptions{URL: "https://www.volcengine.com/docs/tos/article", MaxLength: 100}); err != nil {
 		t.Fatal(err)
 	}
 	persisted, err := clientid.LoadOrCreate(directory)

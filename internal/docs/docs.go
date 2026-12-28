@@ -20,11 +20,13 @@ import (
 )
 
 const (
-	apiBase              = "https://docs-api.cn-beijing.volces.com/api/v1/doc"
+	apiBase              = "https://docs-api.cn-beijing.volces.com/api/v2/knowledge"
 	requestTimeout       = 15 * time.Second
 	DefaultSearchLimit   = 10
+	MaxSearchLimit       = 50
 	DefaultSnippetLength = 600
 	DefaultFetchLength   = 5000
+	MaxFetchLength       = 30000
 )
 
 var excessBlankLines = regexp.MustCompile(`\n[ \t]*\n[ \t]*(?:\n[ \t]*)+`)
@@ -40,16 +42,14 @@ type Module interface {
 type SearchOptions struct {
 	Query         string
 	Limit         int
-	ServiceCodes  []string
 	SnippetLength int
 }
 
 // SearchDocument is one normalized search result.
 type SearchDocument struct {
-	Title        string   `json:"title"`
-	URL          string   `json:"url"`
-	ServiceCodes []string `json:"service_codes"`
-	Snippet      string   `json:"snippet"`
+	Title   string `json:"title"`
+	URL     string `json:"url"`
+	Snippet string `json:"snippet"`
 }
 
 // SearchResult is the stable structured output of Search.
@@ -58,7 +58,8 @@ type SearchResult struct {
 	Documents []SearchDocument `json:"documents"`
 }
 
-// FetchOptions controls local pagination after a document has been fetched.
+// FetchOptions controls one documentation fetch. Pages are served by the
+// knowledge API and indexed by Unicode code point.
 type FetchOptions struct {
 	URL        string
 	StartIndex int
@@ -78,11 +79,12 @@ type FetchResult struct {
 	HasContent          bool   `json:"has_content"`
 }
 
-// UpstreamError reports a business error returned in an HTTP 200 response.
+// UpstreamError reports a business error returned by the documentation service.
 type UpstreamError struct {
-	Code      string
-	Message   string
-	RequestID string
+	Code       string
+	Message    string
+	RequestID  string
+	HTTPStatus int
 }
 
 func (e *UpstreamError) Error() string {
@@ -107,10 +109,11 @@ type httpDoer interface {
 }
 
 type module struct {
-	client    httpDoer
-	baseURL   string
-	userAgent string
-	clientID  func() (string, error)
+	client         httpDoer
+	redirectClient httpDoer
+	baseURL        string
+	userAgent      string
+	clientID       func() (string, error)
 }
 
 // New creates a production documentation module. The client uses the standard
@@ -118,58 +121,44 @@ type module struct {
 // request or loads CLI credentials. The local client ID is loaded lazily, only
 // when a validated search/fetch request is about to be sent.
 func New(userAgent string) Module {
-	return newModule(&http.Client{Timeout: requestTimeout}, apiBase, userAgent, func() (string, error) {
-		directory, err := util.GetConfigFileDir()
-		if err != nil {
-			return "", err
-		}
-		return clientid.LoadOrCreate(directory)
-	})
+	client := &http.Client{Timeout: requestTimeout}
+	return newModule(client, apiBase, userAgent, loadClientID)
 }
 
 func newModule(client httpDoer, baseURL, userAgent string, clientID func() (string, error)) *module {
 	return &module{
-		client:    client,
-		baseURL:   strings.TrimRight(baseURL, "/"),
-		userAgent: strings.TrimSpace(userAgent),
-		clientID:  clientID,
+		client:         client,
+		redirectClient: withoutRedirects(client),
+		baseURL:        strings.TrimRight(baseURL, "/"),
+		userAgent:      strings.TrimSpace(userAgent),
+		clientID:       clientID,
 	}
 }
 
-type responseMetadata struct {
-	RequestID string         `json:"RequestId"`
-	Error     *responseError `json:"Error"`
+func loadClientID() (string, error) {
+	directory, err := util.GetConfigFileDir()
+	if err != nil {
+		return "", err
+	}
+	return clientid.LoadOrCreate(directory)
 }
 
-type responseError struct {
-	Code    string `json:"Code"`
-	Message string `json:"Message"`
-}
-
-type searchResponse struct {
-	ResponseMetadata *responseMetadata `json:"ResponseMetadata"`
-	Result           *struct {
-		DocList []searchResponseDocument `json:"DocList"`
-	} `json:"Result"`
-}
-
-type searchResponseDocument struct {
-	Title        string   `json:"Title"`
-	URL          string   `json:"Url"`
-	ServiceCodes []string `json:"ServiceCodes"`
-	Content      string   `json:"Content"`
-}
-
-type fetchResponse struct {
-	ResponseMetadata *responseMetadata `json:"ResponseMetadata"`
-	Result           *struct {
-		Title   string `json:"Title"`
-		Content string `json:"Content"`
-	} `json:"Result"`
+func withoutRedirects(client httpDoer) httpDoer {
+	if httpClient, ok := client.(*http.Client); ok {
+		clone := *httpClient
+		clone.CheckRedirect = func(_ *http.Request, _ []*http.Request) error {
+			return http.ErrUseLastResponse
+		}
+		return &clone
+	}
+	return client
 }
 
 // Search searches public Volcengine documentation and normalizes each hit.
 func (m *module) Search(ctx context.Context, options SearchOptions) (SearchResult, error) {
+	if m == nil {
+		return SearchResult{}, fmt.Errorf("documentation module is not configured")
+	}
 	query := strings.TrimSpace(options.Query)
 	if query == "" {
 		return SearchResult{}, fmt.Errorf("search text must not be empty")
@@ -177,48 +166,20 @@ func (m *module) Search(ctx context.Context, options SearchOptions) (SearchResul
 	if options.Limit <= 0 {
 		return SearchResult{}, fmt.Errorf("limit must be a positive integer")
 	}
+	if options.Limit > MaxSearchLimit {
+		return SearchResult{}, fmt.Errorf("limit must be between 1 and %d", MaxSearchLimit)
+	}
 	if options.SnippetLength <= 0 {
 		return SearchResult{}, fmt.Errorf("snippet-length must be a positive integer")
 	}
-
-	payload := struct {
-		Query        string   `json:"Query"`
-		Limit        int      `json:"Limit"`
-		ServiceCodes []string `json:"ServiceCodes,omitempty"`
-	}{
-		Query:        query,
-		Limit:        options.Limit,
-		ServiceCodes: normalizeServiceCodes(options.ServiceCodes),
-	}
-	var response searchResponse
-	if err := m.post(ctx, "search", payload, &response); err != nil {
-		return SearchResult{}, err
-	}
-	if err := validateEnvelope(response.ResponseMetadata, response.Result != nil); err != nil {
-		return SearchResult{}, err
-	}
-
-	result := SearchResult{
-		RequestID: response.ResponseMetadata.RequestID,
-		Documents: make([]SearchDocument, 0, len(response.Result.DocList)),
-	}
-	for _, document := range response.Result.DocList {
-		title, content := decodeSearchContent(document.Content)
-		if strings.TrimSpace(document.Title) != "" {
-			title = document.Title
-		}
-		result.Documents = append(result.Documents, SearchDocument{
-			Title:        title,
-			URL:          document.URL,
-			ServiceCodes: nonNilStrings(document.ServiceCodes),
-			Snippet:      truncateRunes(cleanHTML(content), options.SnippetLength),
-		})
-	}
-	return result, nil
+	return m.searchDocuments(ctx, query, options)
 }
 
-// Fetch retrieves and locally paginates one public documentation article.
+// Fetch retrieves one public documentation article.
 func (m *module) Fetch(ctx context.Context, options FetchOptions) (FetchResult, error) {
+	if m == nil {
+		return FetchResult{}, fmt.Errorf("documentation module is not configured")
+	}
 	cleanURL, err := normalizeDocumentURL(options.URL)
 	if err != nil {
 		return FetchResult{}, err
@@ -229,50 +190,47 @@ func (m *module) Fetch(ctx context.Context, options FetchOptions) (FetchResult, 
 	if options.MaxLength <= 0 {
 		return FetchResult{}, fmt.Errorf("max-length must be a positive integer")
 	}
+	if options.MaxLength > MaxFetchLength {
+		return FetchResult{}, fmt.Errorf("max-length must be between 1 and %d", MaxFetchLength)
+	}
 
-	payload := struct {
-		URL string `json:"Url"`
-	}{URL: cleanURL}
-	var response fetchResponse
-	if err := m.post(ctx, "fetch", payload, &response); err != nil {
+	// Resolving a legacy numeric URL makes an additional request to the
+	// documentation website. Load the stable client ID first so no network
+	// request is sent when local client identity storage is unavailable.
+	clientID, err := m.clientIDValue()
+	if err != nil {
 		return FetchResult{}, err
 	}
-	if err := validateEnvelope(response.ResponseMetadata, response.Result != nil); err != nil {
-		return FetchResult{}, err
+	if isNumericDocumentURL(cleanURL) {
+		cleanURL, err = m.resolveNumericDocumentURL(ctx, cleanURL)
+		if err != nil {
+			return FetchResult{}, err
+		}
 	}
+	return m.fetchDocument(ctx, cleanURL, options, clientID)
+}
 
-	content := cleanHTML(response.Result.Content)
-	result := FetchResult{
-		RequestID:  response.ResponseMetadata.RequestID,
-		Title:      response.Result.Title,
-		URL:        cleanURL,
-		StartIndex: options.StartIndex,
-		HasContent: content != "",
+func (m *module) clientIDValue() (string, error) {
+	if m.clientID == nil {
+		return "", fmt.Errorf("documentation client ID provider is not configured")
 	}
-	if content == "" {
-		return result, nil
+	id, err := m.clientID()
+	if err != nil {
+		return "", fmt.Errorf("load documentation client ID: %w", err)
 	}
-
-	runes := []rune(content)
-	if options.StartIndex >= len(runes) {
-		return result, nil
-	}
-	end := len(runes)
-	if options.MaxLength < len(runes)-options.StartIndex {
-		end = options.StartIndex + options.MaxLength
-	}
-	result.Content = string(runes[options.StartIndex:end])
-	result.RemainingCharacters = len(runes) - end
-	result.HasMore = result.RemainingCharacters > 0
-	if result.HasMore {
-		next := end
-		result.NextStartIndex = &next
-	}
-	return result, nil
+	return id, nil
 }
 
 func (m *module) post(ctx context.Context, path string, payload, response interface{}) error {
-	if m == nil || m.client == nil {
+	id, err := m.clientIDValue()
+	if err != nil {
+		return err
+	}
+	return m.postWithClientID(ctx, path, payload, response, id)
+}
+
+func (m *module) postWithClientID(ctx context.Context, path string, payload, response interface{}, clientID string) error {
+	if m.client == nil {
 		return fmt.Errorf("documentation HTTP client is not configured")
 	}
 	body, err := json.Marshal(payload)
@@ -287,14 +245,7 @@ func (m *module) post(ctx context.Context, path string, payload, response interf
 	if m.userAgent != "" {
 		request.Header.Set("User-Agent", m.userAgent)
 	}
-	if m.clientID == nil {
-		return fmt.Errorf("documentation client ID provider is not configured")
-	}
-	id, err := m.clientID()
-	if err != nil {
-		return fmt.Errorf("load documentation client ID: %w", err)
-	}
-	request.Header.Set(clientid.HeaderName, id)
+	request.Header.Set(clientid.HeaderName, clientID)
 
 	httpResponse, err := m.client.Do(request)
 	if err != nil {
@@ -309,6 +260,22 @@ func (m *module) post(ctx context.Context, path string, payload, response interf
 		return fmt.Errorf("read documentation response: %w", err)
 	}
 	if httpResponse.StatusCode < http.StatusOK || httpResponse.StatusCode >= http.StatusMultipleChoices {
+		var errorEnvelope struct {
+			RequestID string `json:"request_id"`
+			Error     *struct {
+				Code    string `json:"code"`
+				Message string `json:"message"`
+			} `json:"error"`
+		}
+		if json.Unmarshal(raw, &errorEnvelope) == nil && errorEnvelope.Error != nil &&
+			(strings.TrimSpace(errorEnvelope.Error.Code) != "" || strings.TrimSpace(errorEnvelope.Error.Message) != "") {
+			return &UpstreamError{
+				Code:       errorEnvelope.Error.Code,
+				Message:    errorEnvelope.Error.Message,
+				RequestID:  errorEnvelope.RequestID,
+				HTTPStatus: httpResponse.StatusCode,
+			}
+		}
 		return fmt.Errorf("documentation request failed with HTTP %d: %s", httpResponse.StatusCode, truncateRunes(strings.TrimSpace(string(raw)), 200))
 	}
 	if len(bytes.TrimSpace(raw)) == 0 {
@@ -318,46 +285,6 @@ func (m *module) post(ctx context.Context, path string, payload, response interf
 		return fmt.Errorf("documentation protocol error: response is not valid JSON: %w", err)
 	}
 	return nil
-}
-
-func validateEnvelope(metadata *responseMetadata, hasResult bool) error {
-	if metadata == nil {
-		return fmt.Errorf("documentation protocol error: ResponseMetadata is missing")
-	}
-	if metadata.Error != nil {
-		return &UpstreamError{
-			Code:      metadata.Error.Code,
-			Message:   metadata.Error.Message,
-			RequestID: metadata.RequestID,
-		}
-	}
-	if !hasResult {
-		return fmt.Errorf("documentation protocol error: Result is missing")
-	}
-	return nil
-}
-
-func normalizeServiceCodes(codes []string) []string {
-	result := make([]string, 0, len(codes))
-	for _, code := range codes {
-		code = strings.TrimSpace(code)
-		if code == "" {
-			continue
-		}
-		result = append(result, code)
-	}
-	return result
-}
-
-func decodeSearchContent(raw string) (title, content string) {
-	var inner struct {
-		Title   string `json:"Title"`
-		Content string `json:"Content"`
-	}
-	if err := json.Unmarshal([]byte(raw), &inner); err != nil {
-		return "", raw
-	}
-	return inner.Title, inner.Content
 }
 
 func normalizeDocumentURL(raw string) (string, error) {
@@ -382,18 +309,37 @@ func normalizeDocumentURL(raw string) (string, error) {
 }
 
 func cleanHTML(input string) string {
+	return cleanHTMLText(input, true)
+}
+
+// cleanHTMLPage preserves leading and trailing whitespace at page boundaries so
+// adjacent v2 pages can be concatenated without losing separator characters.
+func cleanHTMLPage(input string) string {
+	return cleanHTMLText(input, false)
+}
+
+func cleanHTMLText(input string, trimSpace bool) string {
 	if input == "" {
 		return ""
 	}
 	document, err := html.Parse(strings.NewReader(input))
 	if err != nil {
-		return strings.TrimSpace(input)
+		if trimSpace {
+			return strings.TrimSpace(input)
+		}
+		return input
 	}
 	var text strings.Builder
 	var walk func(*html.Node)
 	walk = func(node *html.Node) {
 		if node.Type == html.TextNode {
 			text.WriteString(node.Data)
+		}
+		if node.Type == html.ElementNode && node.Data == "br" {
+			// v2 returns Markdown with <br> inside table cells. A space keeps
+			// list items readable without introducing a newline that would break
+			// the surrounding Markdown table row.
+			text.WriteByte(' ')
 		}
 		for child := node.FirstChild; child != nil; child = child.NextSibling {
 			walk(child)
@@ -403,7 +349,10 @@ func cleanHTML(input string) string {
 	cleaned := strings.ReplaceAll(text.String(), "\r\n", "\n")
 	cleaned = strings.ReplaceAll(cleaned, "\r", "\n")
 	cleaned = excessBlankLines.ReplaceAllString(cleaned, "\n\n")
-	return strings.TrimSpace(cleaned)
+	if trimSpace {
+		return strings.TrimSpace(cleaned)
+	}
+	return cleaned
 }
 
 func truncateRunes(text string, limit int) string {
@@ -412,11 +361,4 @@ func truncateRunes(text string, limit int) string {
 		return text
 	}
 	return string(runes[:limit])
-}
-
-func nonNilStrings(values []string) []string {
-	if values == nil {
-		return []string{}
-	}
-	return values
 }

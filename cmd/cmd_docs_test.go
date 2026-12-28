@@ -12,13 +12,10 @@ import (
 	"github.com/volcengine/volcengine-cli/internal/docs"
 )
 
-func TestDocsSearchCommandDefaultsAndRepeatedServiceCodes(t *testing.T) {
+func TestDocsSearchCommandDefaultsAndIgnoredSystemFlags(t *testing.T) {
 	fake := &fakeDocsModule{searchResult: docs.SearchResult{Documents: []docs.SearchDocument{}}}
 	stdout, stderr, err := executeDocsCommand(t, fake,
 		"search", "对象存储",
-		"--service-code", " tos ",
-		"--service-code", "",
-		"--service-code", "ecs",
 		"--profile", "missing-profile",
 		"--region", "moon-1",
 		"--endpoint", "ignored.example.com",
@@ -30,7 +27,6 @@ func TestDocsSearchCommandDefaultsAndRepeatedServiceCodes(t *testing.T) {
 	want := docs.SearchOptions{
 		Query:         "对象存储",
 		Limit:         docs.DefaultSearchLimit,
-		ServiceCodes:  []string{" tos ", "", "ecs"},
 		SnippetLength: docs.DefaultSnippetLength,
 	}
 	if !reflect.DeepEqual(fake.searchOptions, want) {
@@ -55,8 +51,8 @@ func TestDocsSearchTextGolden(t *testing.T) {
 	fake := &fakeDocsModule{searchResult: docs.SearchResult{
 		RequestID: "request-id-not-rendered-in-text",
 		Documents: []docs.SearchDocument{
-			{Title: "计费概述", URL: "https://docs.volcengine.com/docs/6349/78455", ServiceCodes: []string{"tos"}, Snippet: "第一段摘要"},
-			{Title: "", URL: "https://www.volcengine.com/docs/6349/2", ServiceCodes: []string{"tos", "billing"}, Snippet: "第二段摘要"},
+			{Title: "计费概述", URL: "https://docs.volcengine.com/docs/6349/78455", Snippet: "第一段摘要"},
+			{Title: "", URL: "https://www.volcengine.com/docs/6349/2", Snippet: "第二段摘要"},
 		},
 	}}
 	restore := setLanguageForTest(LanguageSimplifiedChinese)
@@ -67,7 +63,6 @@ func TestDocsSearchTextGolden(t *testing.T) {
 	}
 	want := `## 1. 计费概述
 https://docs.volcengine.com/docs/6349/78455
-ServiceCodes: tos
 
 第一段摘要
 
@@ -75,7 +70,6 @@ ServiceCodes: tos
 
 ## 2. 无标题
 https://www.volcengine.com/docs/6349/2
-ServiceCodes: tos, billing
 
 第二段摘要
 `
@@ -208,7 +202,7 @@ func TestDocsStructuredOutputFormats(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			fake := &fakeDocsModule{searchResult: docs.SearchResult{RequestID: "r", Documents: []docs.SearchDocument{{Title: "t", URL: "u", ServiceCodes: []string{}, Snippet: "s"}}}}
+			fake := &fakeDocsModule{searchResult: docs.SearchResult{RequestID: "r", Documents: []docs.SearchDocument{{Title: "t", URL: "u", Snippet: "s"}}}}
 			stdout, _, err := executeDocsCommand(t, fake, "search", "q", "--output", test.format)
 			if err != nil {
 				t.Fatalf("execute: %v", err)
@@ -266,7 +260,7 @@ func TestDocsHelpShowsInterfaceAndDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatalf("help: %v", err)
 	}
-	for _, expected := range []string{"docs search <text> [flags]", "--limit int", "(default 10)", "--service-code stringArray", "--snippet-length int", "--output string"} {
+	for _, expected := range []string{"docs search <text> [flags]", "--limit int", "(default 10)", "--snippet-length int", "--output string"} {
 		if !strings.Contains(stdout, expected) {
 			t.Errorf("help missing %q:\n%s", expected, stdout)
 		}

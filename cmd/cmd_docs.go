@@ -69,7 +69,6 @@ func docsUsageTemplate() string {
 func newDocsSearchCommand(module docs.Module) *cobra.Command {
 	var (
 		limit         int
-		serviceCodes  []string
 		snippetLength int
 		outputFormat  string
 		query         string
@@ -89,7 +88,6 @@ func newDocsSearchCommand(module docs.Module) *cobra.Command {
 			result, err := module.Search(command.Context(), docs.SearchOptions{
 				Query:         args[0],
 				Limit:         limit,
-				ServiceCodes:  serviceCodes,
 				SnippetLength: snippetLength,
 			})
 			if err != nil {
@@ -98,8 +96,7 @@ func newDocsSearchCommand(module docs.Module) *cobra.Command {
 			return plan.render(result, searchTextOutput(result))
 		},
 	}
-	command.Flags().IntVar(&limit, "limit", docs.DefaultSearchLimit, tr("Maximum number of documents to return (positive integer)"))
-	command.Flags().StringArrayVar(&serviceCodes, "service-code", nil, tr("Filter by service code; repeat for multiple codes"))
+	command.Flags().IntVar(&limit, "limit", docs.DefaultSearchLimit, tr("Maximum number of documents to return (1-50)"))
 	command.Flags().IntVar(&snippetLength, "snippet-length", docs.DefaultSnippetLength, tr("Maximum Unicode characters per snippet (positive integer)"))
 	command.Flags().StringVar(&outputFormat, "output", "json", tr("Output format: json, text, yaml, or table"))
 	command.Flags().StringVar(&query, "query", "", tr("JMESPath expression applied before formatting"))
@@ -138,7 +135,7 @@ func newDocsFetchCommand(module docs.Module) *cobra.Command {
 		},
 	}
 	command.Flags().IntVar(&startIndex, "start-index", 0, tr("Zero-based Unicode character index at which to start"))
-	command.Flags().IntVar(&maxLength, "max-length", docs.DefaultFetchLength, tr("Maximum Unicode characters to return (positive integer)"))
+	command.Flags().IntVar(&maxLength, "max-length", docs.DefaultFetchLength, tr("Maximum Unicode characters to return (1-30000)"))
 	command.Flags().StringVar(&outputFormat, "output", "json", tr("Output format: json, text, or yaml"))
 	command.Flags().StringVar(&query, "query", "", tr("JMESPath expression applied before formatting"))
 	_ = command.Flags().MarkHidden("query")
@@ -233,7 +230,7 @@ func searchTextOutput(result docs.SearchResult) string {
 		if strings.TrimSpace(title) == "" {
 			title = tr("Untitled")
 		}
-		fmt.Fprintf(&output, "## %d. %s\n%s\nServiceCodes: %s\n\n%s\n", index+1, title, document.URL, strings.Join(document.ServiceCodes, ", "), document.Snippet)
+		fmt.Fprintf(&output, "## %d. %s\n%s\n\n%s\n", index+1, title, document.URL, document.Snippet)
 	}
 	return output.String()
 }
@@ -250,7 +247,7 @@ func fetchTextOutput(result docs.FetchResult) string {
 		output.WriteByte('\n')
 		return output.String()
 	}
-	output.WriteString(result.Content)
+	output.WriteString(strings.TrimSpace(result.Content))
 	if result.HasMore && result.NextStartIndex != nil {
 		fmt.Fprintf(&output, tr("\n\n[Continue] %d characters remain. Run fetch again with --start-index %d."), result.RemainingCharacters, *result.NextStartIndex)
 	}

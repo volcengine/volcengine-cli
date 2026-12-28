@@ -70,11 +70,11 @@ ve -v
 ## Search and Fetch Public Documentation
 
 ```shell
-ve docs search "object storage quick start" --service-code tos --limit 3
+ve docs search "object storage quick start" --limit 3
 ve docs fetch "https://www.volcengine.com/docs/6349/74830" --max-length 1000
 ```
 
-These commands do not require login.
+These commands do not require login. `--limit` accepts 1 to 50 and `--max-length` accepts 1 to 30000. Legacy numeric URLs are automatically resolved to the slug paths accepted by the documentation API.
 
 ### Client Identification
 

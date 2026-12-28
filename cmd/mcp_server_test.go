@@ -236,7 +236,7 @@ func TestMCPSearchDocsDefaultsSchemaAndAnnotations(t *testing.T) {
 	if err := json.Unmarshal(tool.RawInputSchema, &schema); err != nil {
 		t.Fatalf("decode search_docs schema: %v", err)
 	}
-	for _, name := range []string{"query", "limit", "service_codes", "snippet_length"} {
+	for _, name := range []string{"query", "limit", "snippet_length"} {
 		if _, ok := schema.Properties[name]; !ok {
 			t.Errorf("search_docs schema missing %q: %s", name, tool.RawInputSchema)
 		}
@@ -279,13 +279,12 @@ func TestMCPSearchDocsForwardsOptionsAndReturnsToolErrors(t *testing.T) {
 	result, err := handler(context.Background(), &protocol.CallToolRequest{Arguments: map[string]interface{}{
 		"query":          "TOS",
 		"limit":          float64(3),
-		"service_codes":  []interface{}{"tos", "billing"},
 		"snippet_length": float64(240),
 	}})
 	if err != nil || result.IsError {
 		t.Fatalf("search_docs result = %#v, error = %v", result, err)
 	}
-	wantOptions := docs.SearchOptions{Query: "TOS", Limit: 3, ServiceCodes: []string{"tos", "billing"}, SnippetLength: 240}
+	wantOptions := docs.SearchOptions{Query: "TOS", Limit: 3, SnippetLength: 240}
 	if !reflect.DeepEqual(docsModule.searchOptions, wantOptions) {
 		t.Fatalf("SearchOptions = %#v, want %#v", docsModule.searchOptions, wantOptions)
 	}
@@ -298,7 +297,6 @@ func TestMCPSearchDocsForwardsOptionsAndReturnsToolErrors(t *testing.T) {
 		{name: "missing query", arguments: map[string]interface{}{}, want: "query is required"},
 		{name: "fractional limit", arguments: map[string]interface{}{"query": "q", "limit": 1.5}, want: "limit must be an integer"},
 		{name: "non-positive limit", arguments: map[string]interface{}{"query": "q", "limit": float64(0)}, want: "limit must be a positive integer"},
-		{name: "invalid service codes", arguments: map[string]interface{}{"query": "q", "service_codes": []interface{}{"tos", 1}}, want: "service_codes must be an array of strings"},
 		{name: "non-positive snippet length", arguments: map[string]interface{}{"query": "q", "snippet_length": float64(-1)}, want: "snippet_length must be a positive integer"},
 	} {
 		t.Run(test.name, func(t *testing.T) {

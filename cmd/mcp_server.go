@@ -230,11 +230,14 @@ func registerMCPTools(registrar mcpToolRegistrar, support *RootSupport, invoker 
 		registerMCPRunScriptTool(registrar, scriptRunner)
 	}
 
-	searchDocsTool := protocol.NewToolWithRawSchema("search_docs", "Search public Volcano Engine documentation and return matching titles, URLs, service codes, and text snippets.", json.RawMessage(`{"type":"object","properties":{"query":{"type":"string","description":"Text to search for.","minLength":1},"limit":{"type":"integer","description":"Maximum number of documents to return.","minimum":1,"default":10},"service_codes":{"type":"array","description":"Optional service codes used to filter results.","items":{"type":"string"}},"snippet_length":{"type":"integer","description":"Maximum number of Unicode characters per result snippet.","minimum":1,"default":600}},"required":["query"],"additionalProperties":false}`))
+	searchDocsTool := protocol.NewToolWithRawSchema("search_docs", "Search public Volcano Engine documentation and return matching titles, URLs, and text snippets.", json.RawMessage(`{"type":"object","properties":{"query":{"type":"string","description":"Text to search for.","minLength":1},"limit":{"type":"integer","description":"Maximum number of documents to return (1-50).","minimum":1,"maximum":50,"default":10},"snippet_length":{"type":"integer","description":"Maximum number of Unicode characters per result snippet.","minimum":1,"default":600}},"required":["query"],"additionalProperties":false}`))
 	searchDocsTool.Annotations = mcpExternalReadOnlyToolAnnotations()
 	registrar.RegisterTool(searchDocsTool, func(ctx context.Context, request *protocol.CallToolRequest) (*protocol.CallToolResult, error) {
 		if docsModule == nil {
 			return mcpErrorResult(fmt.Errorf("documentation search is not configured")), nil
+		}
+		if value, exists := request.Arguments["service_codes"]; exists && value != nil {
+			return mcpErrorResult(fmt.Errorf("service_codes is no longer supported; include the product name in query")), nil
 		}
 		query, err := mcpStringArgument(request.Arguments, "query", true)
 		if err != nil {
@@ -244,16 +247,12 @@ func registerMCPTools(registrar mcpToolRegistrar, support *RootSupport, invoker 
 		if err != nil {
 			return mcpErrorResult(err), nil
 		}
-		serviceCodes, err := mcpStringArrayArgument(request.Arguments, "service_codes")
-		if err != nil {
-			return mcpErrorResult(err), nil
-		}
 		snippetLength, err := mcpPositiveIntArgument(request.Arguments, "snippet_length", docs.DefaultSnippetLength)
 		if err != nil {
 			return mcpErrorResult(err), nil
 		}
 		result, err := docsModule.Search(ctx, docs.SearchOptions{
-			Query: query, Limit: limit, ServiceCodes: serviceCodes, SnippetLength: snippetLength,
+			Query: query, Limit: limit, SnippetLength: snippetLength,
 		})
 		if err != nil {
 			return mcpErrorResult(err), nil
@@ -261,7 +260,7 @@ func registerMCPTools(registrar mcpToolRegistrar, support *RootSupport, invoker 
 		return mcpJSONResult(result)
 	})
 
-	fetchDocsTool := protocol.NewToolWithRawSchema("fetch_docs", "Fetch a public Volcano Engine documentation article and return a Unicode-safe page of its cleaned text content.", json.RawMessage(`{"type":"object","properties":{"url":{"type":"string","description":"Volcano Engine documentation URL returned by search_docs.","minLength":1},"start_index":{"type":"integer","description":"Zero-based Unicode character index at which to start.","minimum":0,"default":0},"max_length":{"type":"integer","description":"Maximum number of Unicode characters to return.","minimum":1,"default":5000}},"required":["url"],"additionalProperties":false}`))
+	fetchDocsTool := protocol.NewToolWithRawSchema("fetch_docs", "Fetch a public Volcano Engine documentation article and return a Unicode-safe page of its cleaned text content. To continue, pass the returned url and next_start_index.", json.RawMessage(`{"type":"object","properties":{"url":{"type":"string","description":"Volcano Engine documentation URL returned by search_docs, or a legacy numeric document URL.","minLength":1},"start_index":{"type":"integer","description":"Zero-based Unicode character index at which to start.","minimum":0,"default":0},"max_length":{"type":"integer","description":"Maximum number of Unicode characters to return (1-30000).","minimum":1,"maximum":30000,"default":5000}},"required":["url"],"additionalProperties":false}`))
 	fetchDocsTool.Annotations = mcpExternalReadOnlyToolAnnotations()
 	registrar.RegisterTool(fetchDocsTool, func(ctx context.Context, request *protocol.CallToolRequest) (*protocol.CallToolResult, error) {
 		if docsModule == nil {
@@ -388,29 +387,6 @@ func mcpIntArgument(arguments map[string]interface{}, name string, defaultValue 
 		return 0, fmt.Errorf("%s must be an integer", name)
 	}
 	return result, nil
-}
-
-func mcpStringArrayArgument(arguments map[string]interface{}, name string) ([]string, error) {
-	value, exists := arguments[name]
-	if !exists || value == nil {
-		return nil, nil
-	}
-	switch values := value.(type) {
-	case []string:
-		return values, nil
-	case []interface{}:
-		result := make([]string, 0, len(values))
-		for _, value := range values {
-			text, ok := value.(string)
-			if !ok {
-				return nil, fmt.Errorf("%s must be an array of strings", name)
-			}
-			result = append(result, text)
-		}
-		return result, nil
-	default:
-		return nil, fmt.Errorf("%s must be an array of strings", name)
-	}
 }
 
 func mcpJSONResult(value interface{}) (*protocol.CallToolResult, error) {
