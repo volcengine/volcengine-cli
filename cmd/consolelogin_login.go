@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -33,6 +34,7 @@ type ConsoleLogin struct {
 	Profile     string // profile name, default "default"
 	Region      string
 	NoBrowser   bool   // true = do not automatically open a browser during authorization
+	CodeInURL   bool   // true = print and open a verification URL that already carries the user code
 	EndpointURL string // default "https://signin.volcengine.com"
 }
 
@@ -177,7 +179,17 @@ func (cl *ConsoleLogin) deviceCodeAuthorize(
 		return nil, trErrorf("starting device authorization: %w", err)
 	}
 
-	browserURL := strings.TrimSpace(authResp.VerificationURIComplete)
+	// completeURL is the verification URL that already carries the user code.
+	// The signin service may return it as verification_uri_complete; when it
+	// does not, --code-in-url builds it from verification_uri, whose page reads
+	// the user_code query parameter.
+	completeURL := strings.TrimSpace(authResp.VerificationURIComplete)
+	if cl.CodeInURL && completeURL == "" {
+		completeURL = consoleVerificationURLWithUserCode(authResp.VerificationURI, authResp.UserCode)
+	}
+	hasCompleteURL := completeURL != "" && completeURL != authResp.VerificationURI
+
+	browserURL := completeURL
 	if browserURL == "" {
 		browserURL = authResp.VerificationURI
 	}
@@ -189,14 +201,22 @@ func (cl *ConsoleLogin) deviceCodeAuthorize(
 	}
 	fmt.Println(tr("Open the following URL to authorize this device:"))
 	fmt.Println()
-	fmt.Println(authResp.VerificationURI)
-	fmt.Println()
-	fmt.Printf(tr("Then enter the code:\n\n%s\n"), authResp.UserCode)
-	if authResp.VerificationURIComplete != "" && authResp.VerificationURIComplete != authResp.VerificationURI {
+	if cl.CodeInURL && hasCompleteURL {
+		// The code is still printed: the page shows it, so the user can check
+		// that the page belongs to this login before approving.
+		fmt.Println(completeURL)
 		fmt.Println()
-		fmt.Println(tr("Alternatively, open the following URL to prefill the code:"))
+		fmt.Printf(tr("The page opens with the code filled in. Check that it shows:\n\n%s\n"), authResp.UserCode)
+	} else {
+		fmt.Println(authResp.VerificationURI)
 		fmt.Println()
-		fmt.Println(authResp.VerificationURIComplete)
+		fmt.Printf(tr("Then enter the code:\n\n%s\n"), authResp.UserCode)
+		if hasCompleteURL {
+			fmt.Println()
+			fmt.Println(tr("Alternatively, open the following URL to prefill the code:"))
+			fmt.Println()
+			fmt.Println(completeURL)
+		}
 	}
 	fmt.Printf(tr("This device code expires in %d seconds.\n"), authResp.ExpiresIn)
 
@@ -241,6 +261,29 @@ func (cl *ConsoleLogin) deviceCodeAuthorize(
 			return nil, pollErr
 		}
 	}
+}
+
+// consoleVerificationURLWithUserCode returns verificationURI with the user code
+// set as its user_code query parameter, keeping parameters the signin service
+// already put there (such as trace_id). It returns "" when verificationURI is
+// not an absolute URL or the user code is empty, so the caller falls back to
+// showing the URL and the code separately.
+func consoleVerificationURLWithUserCode(verificationURI, userCode string) string {
+	userCode = strings.TrimSpace(userCode)
+	if userCode == "" {
+		return ""
+	}
+	parsed, err := url.Parse(strings.TrimSpace(verificationURI))
+	if err != nil || parsed.Scheme == "" || parsed.Host == "" {
+		return ""
+	}
+	query, err := url.ParseQuery(parsed.RawQuery)
+	if err != nil {
+		return ""
+	}
+	query.Set("user_code", userCode)
+	parsed.RawQuery = query.Encode()
+	return parsed.String()
 }
 
 func confirmLoginSessionReplacement(input io.Reader, output io.Writer, profileName, currentLoginSession, newLoginSession string) (bool, error) {

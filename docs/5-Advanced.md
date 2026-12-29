@@ -417,7 +417,7 @@ Console Login:
 ve login --profile dev --region cn-beijing --no-browser
 ```
 
-Console Login always uses the Device Authorization Grant. With `--no-browser` the CLI only prints the verification URL and user code, then polls for completion while you authorize on another device.
+Console Login always uses the Device Authorization Grant. With `--no-browser` the CLI only prints the verification URL and user code, then polls for completion while you authorize on another device. Add `--code-in-url` to get a single URL that already carries the user code.
 
 ### Why does `--body` return `json format error`?
 
