@@ -317,30 +317,36 @@ func cleanMarkdownPage(input string) string {
 
 // cleanMarkdownPageWithPrefix cleans page using the preceding raw document text
 // to establish Markdown code fence, inline code, and HTML tag state across
-// server-side pagination boundaries.
-func cleanMarkdownPageWithPrefix(prefix, page string) string {
-	if page == "" {
-		return ""
-	}
+// server-side pagination boundaries. When hasMore is true, incomplete trailing
+// HTML tags and entities are withheld so the next page emits them cleanly
+// without duplication or corruption, while unclosed inline code spans are
+// emitted provisionally as raw text so pagination keeps making forward progress.
+func cleanMarkdownPageWithPrefix(prefix, page string, hasMore bool) string {
 	if prefix == "" {
-		return cleanMarkdownPage(page)
-	}
-	if strings.HasSuffix(prefix, "\r") && strings.HasPrefix(page, "\n") {
-		page = page[1:]
 		if page == "" {
 			return ""
 		}
+		cleaned, _ := cleanMarkdownSegmentsFrom(normalizeLineEndings(page), 0, hasMore)
+		return cleaned
+	}
+	if strings.HasSuffix(prefix, "\r") && strings.HasPrefix(page, "\n") {
+		page = page[1:]
+	}
+	if page == "" && hasMore {
+		return ""
 	}
 	normalizedPrefix := normalizeLineEndings(prefix)
 	normalizedPage := normalizeLineEndings(page)
-	return cleanMarkdownSegmentsFrom(normalizedPrefix+normalizedPage, len(normalizedPrefix))
+	_, emitStart := cleanMarkdownSegmentsFrom(normalizedPrefix, len(normalizedPrefix), true)
+	cleaned, _ := cleanMarkdownSegmentsFrom(normalizedPrefix+normalizedPage, emitStart, hasMore)
+	return cleaned
 }
 
 func cleanMarkdownText(input string, trimSpace bool) string {
 	if input == "" {
 		return ""
 	}
-	cleaned := cleanMarkdownSegmentsFrom(normalizeLineEndings(input), 0)
+	cleaned, _ := cleanMarkdownSegmentsFrom(normalizeLineEndings(input), 0, false)
 	if trimSpace {
 		return strings.TrimSpace(cleaned)
 	}
@@ -354,48 +360,60 @@ func normalizeLineEndings(input string) string {
 
 // cleanMarkdownSegmentsFrom keeps Markdown, code and unknown angle-bracket
 // literals intact while removing presentational HTML outside code regions.
-// Only output corresponding to bytes at or after emitStart is emitted. v2 uses
+// Only output corresponding to bytes at or after emitStart is emitted. When
+// hasMore is true, incomplete trailing tokens are withheld and the returned
+// boundary marks the byte offset up to which output is finalized. v2 uses
 // <br> inside table cells; replacing those tags with a space keeps list items
 // readable without introducing a newline that breaks the table row.
-func cleanMarkdownSegmentsFrom(input string, emitStart int) string {
+func cleanMarkdownSegmentsFrom(input string, emitStart int, hasMore bool) (string, int) {
 	var output strings.Builder
 	var fenceChar byte
 	var fenceLength int
+	var fenceQuoteDepth int
 	ordinaryStart := -1
+	safeEnd := len(input)
 
-	flushOrdinary := func(ordinaryEnd int) {
+	flushOrdinary := func(ordinaryEnd int, segmentHasMore bool) {
 		if ordinaryStart < 0 {
 			return
 		}
-		if ordinaryEnd > emitStart {
+		if ordinaryEnd > emitStart || segmentHasMore {
 			localEmit := 0
 			if emitStart > ordinaryStart {
 				localEmit = emitStart - ordinaryStart
 			}
-			output.WriteString(cleanInlineCodeAndHTMLFrom(input[ordinaryStart:ordinaryEnd], localEmit))
+			cleaned, localSafeEnd := cleanInlineCodeAndHTMLFrom(input[ordinaryStart:ordinaryEnd], localEmit, segmentHasMore)
+			output.WriteString(cleaned)
+			if segmentHasMore {
+				safeEnd = ordinaryStart + localSafeEnd
+			}
 		}
 		ordinaryStart = -1
 	}
 
 	for lineStart := 0; lineStart < len(input); {
 		lineEnd := len(input)
+		hasNewline := false
 		if newline := strings.IndexByte(input[lineStart:], '\n'); newline >= 0 {
 			lineEnd = lineStart + newline + 1
+			hasNewline = true
 		}
 		line := input[lineStart:lineEnd]
 		content := strings.TrimSuffix(line, "\n")
 		if fenceChar != 0 {
 			writeSliceFrom(&output, line, lineStart, emitStart)
-			if isMarkdownFenceClosing(content, fenceChar, fenceLength) {
+			if isMarkdownFenceClosing(content, fenceChar, fenceLength, fenceQuoteDepth) {
 				fenceChar = 0
+				fenceQuoteDepth = 0
 			}
 			lineStart = lineEnd
 			continue
 		}
-		if char, length, ok := markdownFenceOpening(content); ok {
-			flushOrdinary(lineStart)
+		if char, length, quoteDepth, ok := markdownFenceOpening(content); ok && !(hasMore && !hasNewline && char == '`') {
+			flushOrdinary(lineStart, false)
 			fenceChar = char
 			fenceLength = length
+			fenceQuoteDepth = quoteDepth
 			writeSliceFrom(&output, line, lineStart, emitStart)
 			lineStart = lineEnd
 			continue
@@ -405,13 +423,13 @@ func cleanMarkdownSegmentsFrom(input string, emitStart int) string {
 		}
 		// Flush at blank lines so inline code spans cannot cross paragraph
 		// boundaries and prefix paragraphs before emitStart are skipped cheaply.
-		if strings.TrimSpace(content) == "" {
-			flushOrdinary(lineEnd)
+		if strings.TrimSpace(content) == "" && (hasNewline || !hasMore) {
+			flushOrdinary(lineEnd, false)
 		}
 		lineStart = lineEnd
 	}
-	flushOrdinary(len(input))
-	return output.String()
+	flushOrdinary(len(input), hasMore)
+	return output.String(), safeEnd
 }
 
 func writeSliceFrom(output *strings.Builder, segment string, segmentStart, emitStart int) {
@@ -426,10 +444,10 @@ func writeSliceFrom(output *strings.Builder, segment string, segmentStart, emitS
 	output.WriteString(segment[emitStart-segmentStart:])
 }
 
-func markdownFenceOpening(line string) (byte, int, bool) {
-	trimmed := strings.TrimLeft(line, " \t")
+func markdownFenceOpening(line string) (byte, int, int, bool) {
+	trimmed, quoteDepth := stripMarkdownFenceOpeningPrefix(line)
 	if len(trimmed) < 3 || (trimmed[0] != '`' && trimmed[0] != '~') {
-		return 0, 0, false
+		return 0, 0, 0, false
 	}
 	char := trimmed[0]
 	length := 0
@@ -437,28 +455,87 @@ func markdownFenceOpening(line string) (byte, int, bool) {
 		length++
 	}
 	if length < 3 {
-		return 0, 0, false
+		return 0, 0, 0, false
 	}
 	if char == '`' && strings.ContainsRune(trimmed[length:], '`') {
-		return 0, 0, false
+		return 0, 0, 0, false
 	}
-	return char, length, true
+	return char, length, quoteDepth, true
 }
 
-func isMarkdownFenceClosing(line string, char byte, minimumLength int) bool {
-	trimmed := strings.TrimSpace(line)
-	if len(trimmed) < minimumLength || trimmed[0] != char {
+func stripMarkdownFenceOpeningPrefix(line string) (string, int) {
+	rest := line
+	quoteDepth := 0
+	for {
+		rest = strings.TrimLeft(rest, " \t")
+		if rest == "" {
+			return "", quoteDepth
+		}
+		if rest[0] == '>' {
+			quoteDepth++
+			rest = rest[1:]
+			continue
+		}
+		if next, ok := stripMarkdownListMarker(rest); ok {
+			rest = next
+			continue
+		}
+		return rest, quoteDepth
+	}
+}
+
+func stripMarkdownListMarker(line string) (string, bool) {
+	if len(line) < 2 {
+		return "", false
+	}
+	switch line[0] {
+	case '-', '+', '*':
+		if line[1] == ' ' || line[1] == '\t' {
+			return line[2:], true
+		}
+		return "", false
+	}
+	digits := 0
+	for digits < len(line) && digits < 9 && line[digits] >= '0' && line[digits] <= '9' {
+		digits++
+	}
+	if digits == 0 || digits+1 >= len(line) {
+		return "", false
+	}
+	if (line[digits] == '.' || line[digits] == ')') && (line[digits+1] == ' ' || line[digits+1] == '\t') {
+		return line[digits+2:], true
+	}
+	return "", false
+}
+
+func isMarkdownFenceClosing(line string, char byte, minimumLength, quoteDepth int) bool {
+	rest := line
+	quotes := 0
+	for {
+		trimmed := strings.TrimLeft(rest, " \t")
+		if !strings.HasPrefix(trimmed, ">") {
+			rest = trimmed
+			break
+		}
+		quotes++
+		rest = trimmed[1:]
+	}
+	if quotes != quoteDepth {
+		return false
+	}
+	if len(rest) < minimumLength || rest[0] != char {
 		return false
 	}
 	length := 0
-	for length < len(trimmed) && trimmed[length] == char {
+	for length < len(rest) && rest[length] == char {
 		length++
 	}
-	return length >= minimumLength && strings.TrimSpace(trimmed[length:]) == ""
+	return length >= minimumLength && strings.TrimSpace(rest[length:]) == ""
 }
 
-func cleanInlineCodeAndHTMLFrom(input string, emitStart int) string {
+func cleanInlineCodeAndHTMLFrom(input string, emitStart int, hasMore bool) (string, int) {
 	var output strings.Builder
+	safeEnd := len(input)
 	for position := 0; position < len(input); {
 		if input[position] != '`' {
 			nextBacktick := strings.IndexByte(input[position:], '`')
@@ -466,12 +543,17 @@ func cleanInlineCodeAndHTMLFrom(input string, emitStart int) string {
 			if nextBacktick >= 0 {
 				segmentEnd = position + nextBacktick
 			}
-			if segmentEnd > emitStart {
+			segmentHasMore := hasMore && segmentEnd == len(input)
+			if segmentEnd > emitStart || segmentHasMore {
 				localEmit := 0
 				if emitStart > position {
 					localEmit = emitStart - position
 				}
-				output.WriteString(cleanHTMLSegmentFrom(input[position:segmentEnd], localEmit))
+				cleaned, localSafeEnd := cleanHTMLSegmentFrom(input[position:segmentEnd], localEmit, segmentHasMore)
+				output.WriteString(cleaned)
+				if segmentHasMore {
+					safeEnd = position + localSafeEnd
+				}
 			}
 			position = segmentEnd
 			continue
@@ -483,6 +565,13 @@ func cleanInlineCodeAndHTMLFrom(input string, emitStart int) string {
 		}
 		codeEnd := findInlineCodeSpanEnd(input, position+runLength, runLength)
 		if codeEnd < 0 {
+			if hasMore {
+				// Emit unclosed inline code provisionally as raw text so a stray
+				// backtick does not stall subsequent pages or replay a long prefix
+				// on the final page; paired spans match byte-for-byte once closed.
+				writeSliceFrom(&output, input[position:], position, emitStart)
+				return output.String(), len(input)
+			}
 			writeSliceFrom(&output, input[position:position+runLength], position, emitStart)
 			position += runLength
 			continue
@@ -490,51 +579,155 @@ func cleanInlineCodeAndHTMLFrom(input string, emitStart int) string {
 		writeSliceFrom(&output, input[position:codeEnd], position, emitStart)
 		position = codeEnd
 	}
-	return output.String()
+	return output.String(), safeEnd
 }
 
-func cleanHTMLSegmentFrom(input string, emitStart int) string {
-	if input == "" || emitStart >= len(input) {
-		return ""
+func cleanHTMLSegmentFrom(input string, emitStart int, hasMore bool) (string, int) {
+	if input == "" || (emitStart >= len(input) && !hasMore) {
+		return "", len(input)
 	}
 	tokenizer := html.NewTokenizer(strings.NewReader(input))
 	var output strings.Builder
 	pos := 0
+	safeEnd := len(input)
 	for {
 		tokenType := tokenizer.Next()
+		raw := append([]byte(nil), tokenizer.Raw()...)
 		if tokenType == html.ErrorToken {
+			if hasMore && len(raw) > 0 {
+				// Unfinished tag at EOF (such as "<b", "<bucket", "</b").
+				safeEnd = pos
+			}
 			break
 		}
-		raw := append([]byte(nil), tokenizer.Raw()...)
 		tokStart := pos
 		tokEnd := pos + len(raw)
 		pos = tokEnd
-		if tokEnd <= emitStart {
-			continue
-		}
+		atEOF := tokEnd == len(input)
+
 		switch tokenType {
 		case html.TextToken:
-			if tokStart < emitStart {
-				output.WriteString(html.UnescapeString(string(raw[emitStart-tokStart:])))
+			data := tokenizer.Token().Data
+			effectiveEnd := tokEnd
+			if hasMore && atEOF {
+				effectiveEnd = tokStart + safeHTMLTextEnd(raw)
+				if effectiveEnd < tokEnd {
+					safeEnd = effectiveEnd
+				}
+			}
+			if effectiveEnd <= emitStart {
+				continue
+			}
+			localStart := 0
+			if emitStart > tokStart {
+				localStart = emitStart - tokStart
+			}
+			localEnd := effectiveEnd - tokStart
+			if localStart >= localEnd {
+				continue
+			}
+			if localStart == 0 && localEnd == len(raw) {
+				// Token.Data contains decoded entities such as &amp; and &lt;
+				// and preserves rawtext elements such as <script>/<style>.
+				output.WriteString(data)
+			} else if string(raw) == data {
+				// No entity decoding occurred in this token (including rawtext
+				// elements), so emit the finalized raw slice directly.
+				output.Write(raw[localStart:localEnd])
 			} else {
-				// Token.Data contains decoded entities such as &amp; and &lt;.
-				output.WriteString(tokenizer.Token().Data)
+				output.WriteString(html.UnescapeString(string(raw[localStart:localEnd])))
 			}
 		case html.StartTagToken, html.SelfClosingTagToken, html.EndTagToken:
+			if tokEnd <= emitStart {
+				continue
+			}
 			token := tokenizer.Token()
 			name := strings.ToLower(token.Data)
 			if token.DataAtom == 0 {
 				// Custom names and placeholders such as <bucket-name> are content,
 				// not known HTML elements. Preserve their original spelling.
-				output.Write(raw)
+				if tokStart >= emitStart {
+					output.Write(raw)
+				} else {
+					output.Write(raw[emitStart-tokStart:])
+				}
 				continue
 			}
 			if name == "br" && tokenType != html.EndTagToken {
 				output.WriteByte(' ')
 			}
+		case html.CommentToken, html.DoctypeToken:
+			if hasMore && atEOF {
+				safeEnd = tokStart
+			}
 		}
 	}
-	return output.String()
+	return output.String(), safeEnd
+}
+
+func safeHTMLTextEnd(raw []byte) int {
+	if len(raw) == 0 {
+		return 0
+	}
+	if lastLT := bytes.LastIndexByte(raw, '<'); lastLT >= 0 && bytes.IndexByte(raw[lastLT:], '>') < 0 {
+		tail := raw[lastLT:]
+		if len(tail) == 1 || (tail[1] == '/' && (len(tail) == 2 || isASCIIAlpha(tail[2]))) {
+			return lastLT
+		}
+	}
+	if lastAmp := bytes.LastIndexByte(raw, '&'); lastAmp >= 0 && isIncompleteHTMLEntity(raw[lastAmp:]) {
+		return lastAmp
+	}
+	return len(raw)
+}
+
+func isIncompleteHTMLEntity(tail []byte) bool {
+	if len(tail) == 0 || tail[0] != '&' {
+		return false
+	}
+	if len(tail) == 1 {
+		return true
+	}
+	if tail[1] == '#' {
+		if len(tail) == 2 {
+			return true
+		}
+		if tail[2] == 'x' || tail[2] == 'X' {
+			for _, b := range tail[3:] {
+				if !isASCIIHexDigit(b) {
+					return false
+				}
+			}
+			return true
+		}
+		for _, b := range tail[2:] {
+			if b < '0' || b > '9' {
+				return false
+			}
+		}
+		return true
+	}
+	if !isASCIIAlpha(tail[1]) || len(tail)-1 > 32 {
+		return false
+	}
+	for _, b := range tail[1:] {
+		if !isASCIIAlnum(b) {
+			return false
+		}
+	}
+	return true
+}
+
+func isASCIIAlpha(b byte) bool {
+	return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z')
+}
+
+func isASCIIAlnum(b byte) bool {
+	return isASCIIAlpha(b) || (b >= '0' && b <= '9')
+}
+
+func isASCIIHexDigit(b byte) bool {
+	return (b >= '0' && b <= '9') || (b >= 'a' && b <= 'f') || (b >= 'A' && b <= 'F')
 }
 
 func findInlineCodeSpanEnd(input string, start, runLength int) int {

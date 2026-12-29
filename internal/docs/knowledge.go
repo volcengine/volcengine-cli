@@ -100,7 +100,7 @@ func (m *module) fetchDocument(ctx context.Context, cleanURL string, options Fet
 	}
 
 	remaining := page.total - page.end
-	content := cleanMarkdownPageWithPrefix(prefix, page.content)
+	content := cleanMarkdownPageWithPrefix(prefix, page.content, page.truncated)
 	result := FetchResult{
 		RequestID:           page.requestID,
 		Title:               page.title,

@@ -413,6 +413,297 @@ func TestCleanMarkdownPreservesCodeAndPlaceholders(t *testing.T) {
 	}
 }
 
+func TestCleanMarkdownListAndBlockquoteFences(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{
+			name:  "unordered dash list fence with blank line",
+			input: "- ```html\n  <b>x</b>\n\n  <i>y</i>\n  ```\n<b>after</b>",
+			want:  "- ```html\n  <b>x</b>\n\n  <i>y</i>\n  ```\nafter",
+		},
+		{
+			name:  "unordered star and plus list fences",
+			input: "* ~~~html\n  <b>a</b>\n\n  <i>b</i>\n  ~~~\n+ ```html\n  <span>c</span>\n  ```\n<b>end</b>",
+			want:  "* ~~~html\n  <b>a</b>\n\n  <i>b</i>\n  ~~~\n+ ```html\n  <span>c</span>\n  ```\nend",
+		},
+		{
+			name:  "ordered list fences dot and paren",
+			input: "1. ```html\n   <b>x</b>\n\n   <i>y</i>\n   ```\n12) ~~~html\n    <div>z</div>\n    ~~~\n<p>tail</p>",
+			want:  "1. ```html\n   <b>x</b>\n\n   <i>y</i>\n   ```\n12) ~~~html\n    <div>z</div>\n    ~~~\ntail",
+		},
+		{
+			name:  "blockquote fence with blank line",
+			input: "> ```html\n> <b>x</b>\n>\n> <i>y</i>\n> ```\n> <b>after</b>",
+			want:  "> ```html\n> <b>x</b>\n>\n> <i>y</i>\n> ```\n> after",
+		},
+		{
+			name:  "nested blockquote and list fences",
+			input: "> - ```html\n>   <b>x</b>\n>\n>   <i>y</i>\n>   ```\n> - <b>after</b>\n- > ```html\n  > <i>z</i>\n  > ```\n- > <b>done</b>",
+			want:  "> - ```html\n>   <b>x</b>\n>\n>   <i>y</i>\n>   ```\n> - after\n- > ```html\n  > <i>z</i>\n  > ```\n- > done",
+		},
+		{
+			name:  "ordinary blockquote without fence still cleans HTML",
+			input: "> <b>quoted</b> &amp; <bucket-name>",
+			want:  "> quoted & <bucket-name>",
+		},
+		{
+			name:  "ordinary fence ignores inner quoted or list closing lookalikes",
+			input: "```markdown\n> ```\n- ```\n<b>inside</b>\n```\n<b>outside</b>",
+			want:  "```markdown\n> ```\n- ```\n<b>inside</b>\n```\noutside",
+		},
+		{
+			name:  "list item inline triple backticks do not open fence",
+			input: "- ```<b>code</b>```\n<b>after</b>",
+			want:  "- ```<b>code</b>```\nafter",
+		},
+		{
+			name:  "missing space after list marker does not open fence",
+			input: "-```html\n<b>cleaned</b>",
+			want:  "-```html\ncleaned",
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := cleanMarkdown(test.input); got != test.want {
+				t.Fatalf("cleanMarkdown = %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
+func TestCleanMarkdownPaginationSplitsAllBoundaries(t *testing.T) {
+	inputs := []struct {
+		name  string
+		input string
+	}{
+		{name: "unknown placeholder tag", input: "x <bucket-name> y"},
+		{name: "amp entity", input: "A &amp; B"},
+		{name: "multiple named legacy and numeric entities", input: "A &amp; &lt;b&gt; &notin; &notit; &#60; &#x3C; &amp&lt; B"},
+		{name: "known html tags and br", input: "x <b>bold</b> and first<br>second <span class=\"k\">v</span> y"},
+		{name: "comments and doctype", input: "a <!-- hidden > comment --> b <!DOCTYPE html> c"},
+		{name: "inline code spans", input: "before `<b>x</b>` and ``<b>`y`</b>`` after"},
+		{name: "multiline paired inline code and paragraph", input: "a `<b>x\n   </b>` b\n\n<b>y</b>"},
+		{name: "list fence with blank line and tags", input: "- ```html\n  <b>x</b>\n\n  <i>y</i>\n  ```\n<b>after</b> &amp; <bucket-name>"},
+		{name: "ordered tilde list fence", input: "1. ~~~html\n   <b>x</b>\n\n   <i>y</i>\n   ~~~\n<b>after</b>"},
+		{name: "blockquote fence and tags", input: "> ```html\n> <b>x</b>\n>\n> <i>y</i>\n> ```\n> <b>after</b> &amp; <bucket-name>"},
+		{name: "crlf boundaries", input: "line1\r\n<b>x</b> &amp;\r\n<bucket-name>\r\n\r\nline2"},
+		{name: "literals and trailing angle bracket", input: "a < 5 & b > 3 &unknown; end <"},
+		{name: "rawtext script element", input: "a <script>if (x < 1) { s = '&amp;'; }</script> b"},
+		{name: "multibyte utf8 runes", input: "中文 <b>加粗</b> &amp; <存储桶> 结尾"},
+	}
+
+	for _, tc := range inputs {
+		t.Run(tc.name, func(t *testing.T) {
+			wantPage := cleanMarkdownPage(tc.input)
+			wantTrimmed := cleanMarkdown(tc.input)
+			runes := []rune(tc.input)
+			for split := 0; split <= len(runes); split++ {
+				firstRaw := string(runes[:split])
+				secondRaw := string(runes[split:])
+				first := cleanMarkdownPageWithPrefix("", firstRaw, true)
+				second := cleanMarkdownPageWithPrefix(firstRaw, secondRaw, false)
+				got := first + second
+				if got != wantPage {
+					t.Fatalf("split=%d (%q | %q):\n  first =%q\n  second=%q\n  got   =%q\n  want  =%q",
+						split, firstRaw, secondRaw, first, second, got, wantPage)
+				}
+				if strings.TrimSpace(got) != wantTrimmed {
+					t.Fatalf("split=%d trimmed=%q, want %q", split, strings.TrimSpace(got), wantTrimmed)
+				}
+			}
+			// Also verify 1-rune incremental multi-page streaming never duplicates or corrupts.
+			var streamed strings.Builder
+			for i := 0; i < len(runes); i++ {
+				prefix := string(runes[:i])
+				page := string(runes[i : i+1])
+				hasMore := i+1 < len(runes)
+				streamed.WriteString(cleanMarkdownPageWithPrefix(prefix, page, hasMore))
+			}
+			if got := streamed.String(); got != wantPage {
+				t.Fatalf("1-rune streamed = %q, want %q", got, wantPage)
+			}
+		})
+	}
+}
+
+func TestFetchPaginationAcrossHTMLTagsAndEntities(t *testing.T) {
+	article := "x <bucket-name> y\nA &amp; B &notin; <b>bold</b> first<br>second\n- ```html\n  <b>code</b>\n\n  <i>keep</i>\n  ```\n<b>end</b>"
+	articleRunes := []rune(article)
+	total := len(articleRunes)
+	want := cleanMarkdownPage(article)
+
+	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
+		var payload struct {
+			URL        string `json:"url"`
+			StartIndex int    `json:"start_index"`
+			MaxLength  int    `json:"max_length"`
+		}
+		if err := json.NewDecoder(request.Body).Decode(&payload); err != nil {
+			t.Fatalf("decode request: %v", err)
+		}
+		start := payload.StartIndex
+		if start > total {
+			start = total
+		}
+		end := start + payload.MaxLength
+		if end > total {
+			end = total
+		}
+		truncated := end < total
+		resp := map[string]interface{}{
+			"request_id":   "req-page",
+			"url":          payload.URL,
+			"title":        "分页文章",
+			"content":      string(articleRunes[start:end]),
+			"total_length": total,
+			"start_index":  start,
+			"end_index":    end,
+			"truncated":    truncated,
+		}
+		writer.Header().Set("Content-Type", "application/json")
+		if err := json.NewEncoder(writer).Encode(resp); err != nil {
+			t.Fatalf("encode response: %v", err)
+		}
+	}))
+	defer server.Close()
+
+	module := newModule(server.Client(), server.URL, "ua", fixedClientID)
+	for _, chunkSize := range []int{1, 2, 3, 5, 11, 29} {
+		var combined strings.Builder
+		start := 0
+		for {
+			res, err := module.Fetch(context.Background(), FetchOptions{
+				URL:        "https://www.volcengine.com/docs/tos/article",
+				StartIndex: start,
+				MaxLength:  chunkSize,
+			})
+			if err != nil {
+				t.Fatalf("chunkSize=%d start=%d: Fetch error: %v", chunkSize, start, err)
+			}
+			if res.StartIndex != start {
+				t.Fatalf("chunkSize=%d start=%d: StartIndex=%d", chunkSize, start, res.StartIndex)
+			}
+			if !res.HasContent {
+				t.Fatalf("chunkSize=%d start=%d: HasContent=false", chunkSize, start)
+			}
+			combined.WriteString(res.Content)
+			if !res.HasMore {
+				if res.NextStartIndex != nil || res.RemainingCharacters != 0 {
+					t.Fatalf("chunkSize=%d final page metadata=%#v", chunkSize, res)
+				}
+				break
+			}
+			if res.NextStartIndex == nil || *res.NextStartIndex <= start {
+				t.Fatalf("chunkSize=%d start=%d invalid NextStartIndex=%v", chunkSize, start, res.NextStartIndex)
+			}
+			if res.RemainingCharacters != total-*res.NextStartIndex {
+				t.Fatalf("chunkSize=%d remaining=%d, want %d", chunkSize, res.RemainingCharacters, total-*res.NextStartIndex)
+			}
+			start = *res.NextStartIndex
+		}
+		if got := combined.String(); got != want {
+			t.Fatalf("chunkSize=%d combined=%q, want %q", chunkSize, got, want)
+		}
+	}
+}
+
+func TestCleanMarkdownUnclosedBacktickPaginationProgress(t *testing.T) {
+	t.Run("unclosed backtick streams steadily without empty pages or prefix replay", func(t *testing.T) {
+		input := "before ` unmatched start " + strings.Repeat("x", 80) + " tail"
+		runes := []rune(input)
+		want := cleanMarkdownPage(input)
+
+		for _, pageSize := range []int{20, 50} {
+			var combined strings.Builder
+			for start := 0; start < len(runes); start += pageSize {
+				end := start + pageSize
+				if end > len(runes) {
+					end = len(runes)
+				}
+				prefix := string(runes[:start])
+				page := string(runes[start:end])
+				hasMore := end < len(runes)
+				got := cleanMarkdownPageWithPrefix(prefix, page, hasMore)
+				if got == "" {
+					t.Fatalf("pageSize=%d start=%d: unexpected empty page content", pageSize, start)
+				}
+				gotRunes := len([]rune(got))
+				if gotRunes > end-start {
+					t.Fatalf("pageSize=%d start=%d: replayed prefix content (got %d runes > page %d runes): %q",
+						pageSize, start, gotRunes, end-start, got)
+				}
+				combined.WriteString(got)
+			}
+			if combined.String() != want {
+				t.Fatalf("pageSize=%d combined=%q, want %q", pageSize, combined.String(), want)
+			}
+		}
+	})
+
+	t.Run("unclosed backtick paragraph does not break following paragraph cleaning", func(t *testing.T) {
+		input := "before ` unmatched " + strings.Repeat("x", 60) + "\n\n<b>bold</b> &amp; <bucket-name>"
+		runes := []rune(input)
+		want := cleanMarkdownPage(input)
+		pageSize := 20
+		consecutiveEmpty := 0
+		var combined strings.Builder
+
+		for start := 0; start < len(runes); start += pageSize {
+			end := start + pageSize
+			if end > len(runes) {
+				end = len(runes)
+			}
+			got := cleanMarkdownPageWithPrefix(string(runes[:start]), string(runes[start:end]), end < len(runes))
+			if got == "" {
+				consecutiveEmpty++
+				if consecutiveEmpty > 1 {
+					t.Fatalf("start=%d: %d consecutive empty pages", start, consecutiveEmpty)
+				}
+			} else {
+				consecutiveEmpty = 0
+			}
+			// Only a short trailing HTML tag/entity boundary may carry into the next page.
+			if gotRunes := len([]rune(got)); gotRunes > pageSize+16 {
+				t.Fatalf("start=%d: excessive prefix replay (%d runes): %q", start, gotRunes, got)
+			}
+			combined.WriteString(got)
+		}
+		if combined.String() != want {
+			t.Fatalf("combined=%q, want %q", combined.String(), want)
+		}
+	})
+
+	t.Run("long paired cross-page inline code still preserves HTML without stalling", func(t *testing.T) {
+		input := "before `" + strings.Repeat("x", 60) + " <b>keep</b>` after &amp; <bucket-name>"
+		runes := []rune(input)
+		want := cleanMarkdownPage(input)
+		pageSize := 20
+		var combined strings.Builder
+
+		for start := 0; start < len(runes); start += pageSize {
+			end := start + pageSize
+			if end > len(runes) {
+				end = len(runes)
+			}
+			got := cleanMarkdownPageWithPrefix(string(runes[:start]), string(runes[start:end]), end < len(runes))
+			if got == "" {
+				t.Fatalf("start=%d: unexpected empty page content", start)
+			}
+			if gotRunes := len([]rune(got)); gotRunes > pageSize+16 {
+				t.Fatalf("start=%d: excessive prefix replay (%d runes): %q", start, gotRunes, got)
+			}
+			combined.WriteString(got)
+		}
+		if combined.String() != want {
+			t.Fatalf("combined=%q, want %q", combined.String(), want)
+		}
+	})
+}
+
 type countingDoer struct {
 	calls int
 }
