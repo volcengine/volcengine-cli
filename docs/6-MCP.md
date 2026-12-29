@@ -13,8 +13,8 @@
 Every MCP tool identifies an API the way the official API catalog does: by service code, API version and action (for example `iam`, `2021-08-01`, `CreateProject`). `list_apis`, `get_api_parameters` and `call_api` require `service` and `version`; pass them unchanged from `search_api`, `list_services` or `list_apis`. Service codes match case-insensitively. CLI command names such as `iam20210801` are not accepted by the MCP tools.
 - `call_api`: call one API supported by the CLI per tool call. Volcengine IAM evaluates the cloud credential, and the local CLI safety policy is checked before credentials are resolved or a request is sent.
 - `run_script` (opt-in, stdio only): run a Python script that orchestrates several API calls with loops, branches, pagination, data processing and bounded concurrency. See [run_script](#run_script).
-- `search_docs`: search public Volcengine documentation, optionally filter by service code, and return titles, URLs, and text snippets. This tool does not require cloud credentials.
-- `fetch_docs`: fetch a Volcengine documentation URL returned by `search_docs`, with Unicode character offsets for paginated reading. This tool does not require cloud credentials.
+- `search_docs`: search public Volcengine documentation (`limit` 1–50, default 10) and return titles, URLs, and text snippets. This tool does not require cloud credentials.
+- `fetch_docs`: fetch a Volcengine documentation URL returned by `search_docs` (legacy numeric document URLs are automatically resolved to slug paths), with Unicode character offsets (`max_length` 1–30000, default 5000) for paginated reading; pass the returned `url` and set `start_index` to `next_start_index` to continue. This tool does not require cloud credentials.
 
 ## Transports
 

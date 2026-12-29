@@ -19,13 +19,18 @@ import (
 )
 
 const (
-	apiBase              = "https://docs-api.cn-beijing.volces.com/api/v2/knowledge"
-	requestTimeout       = 15 * time.Second
-	DefaultSearchLimit   = 10
-	MaxSearchLimit       = 50
-	DefaultSnippetLength = 600
-	DefaultFetchLength   = 5000
-	MaxFetchLength       = 30000
+	apiBase                = "https://docs-api.cn-beijing.volces.com/api/v2/knowledge"
+	requestTimeout         = 15 * time.Second
+	prefixFetchTimeout     = 30 * time.Second
+	prefixCacheMaxEntries  = 16
+	prefixCacheMaxBytes    = 4 << 20
+	prefixCacheTTL         = 5 * time.Minute
+	inlineCodeLookaheadMax = 4096
+	DefaultSearchLimit     = 10
+	MaxSearchLimit         = 50
+	DefaultSnippetLength   = 600
+	DefaultFetchLength     = 5000
+	MaxFetchLength         = 30000
 )
 
 // Module is the public documentation search interface used by the command
@@ -111,6 +116,8 @@ type module struct {
 	baseURL        string
 	userAgent      string
 	clientID       func() (string, error)
+	prefixCache    *docPrefixCache
+	prefixTimeout  time.Duration
 }
 
 // New creates a production documentation module. The client uses the standard
@@ -129,6 +136,8 @@ func newModule(client httpDoer, baseURL, userAgent string, clientID func() (stri
 		baseURL:        strings.TrimRight(baseURL, "/"),
 		userAgent:      strings.TrimSpace(userAgent),
 		clientID:       clientID,
+		prefixCache:    newDocPrefixCache(prefixCacheMaxEntries, prefixCacheMaxBytes, prefixCacheTTL, time.Now),
+		prefixTimeout:  prefixFetchTimeout,
 	}
 }
 
@@ -156,20 +165,28 @@ func (m *module) Search(ctx context.Context, options SearchOptions) (SearchResul
 	if m == nil {
 		return SearchResult{}, fmt.Errorf("documentation module is not configured")
 	}
-	query := strings.TrimSpace(options.Query)
-	if query == "" {
-		return SearchResult{}, fmt.Errorf("search text must not be empty")
-	}
-	if options.Limit <= 0 {
-		return SearchResult{}, fmt.Errorf("limit must be a positive integer")
-	}
-	if options.Limit > MaxSearchLimit {
-		return SearchResult{}, fmt.Errorf("limit must be between 1 and %d", MaxSearchLimit)
-	}
-	if options.SnippetLength <= 0 {
-		return SearchResult{}, fmt.Errorf("snippet-length must be a positive integer")
+	query, err := validateSearchOptions(options)
+	if err != nil {
+		return SearchResult{}, err
 	}
 	return m.searchDocuments(ctx, query, options)
+}
+
+func validateSearchOptions(options SearchOptions) (string, error) {
+	query := strings.TrimSpace(options.Query)
+	if query == "" {
+		return "", fmt.Errorf("search text must not be empty")
+	}
+	if options.Limit <= 0 {
+		return "", fmt.Errorf("limit must be a positive integer")
+	}
+	if options.Limit > MaxSearchLimit {
+		return "", fmt.Errorf("limit must be between 1 and %d", MaxSearchLimit)
+	}
+	if options.SnippetLength <= 0 {
+		return "", fmt.Errorf("snippet-length must be a positive integer")
+	}
+	return query, nil
 }
 
 // Fetch retrieves one public documentation article.
@@ -177,18 +194,9 @@ func (m *module) Fetch(ctx context.Context, options FetchOptions) (FetchResult, 
 	if m == nil {
 		return FetchResult{}, fmt.Errorf("documentation module is not configured")
 	}
-	cleanURL, err := normalizeDocumentURL(options.URL)
+	cleanURL, err := validateFetchOptions(options)
 	if err != nil {
 		return FetchResult{}, err
-	}
-	if options.StartIndex < 0 {
-		return FetchResult{}, fmt.Errorf("start-index must be greater than or equal to zero")
-	}
-	if options.MaxLength <= 0 {
-		return FetchResult{}, fmt.Errorf("max-length must be a positive integer")
-	}
-	if options.MaxLength > MaxFetchLength {
-		return FetchResult{}, fmt.Errorf("max-length must be between 1 and %d", MaxFetchLength)
 	}
 
 	// Resolving a legacy numeric URL makes an additional request to the
@@ -205,6 +213,23 @@ func (m *module) Fetch(ctx context.Context, options FetchOptions) (FetchResult, 
 		}
 	}
 	return m.fetchDocument(ctx, cleanURL, options, clientID)
+}
+
+func validateFetchOptions(options FetchOptions) (string, error) {
+	cleanURL, err := normalizeDocumentURL(options.URL)
+	if err != nil {
+		return "", err
+	}
+	if options.StartIndex < 0 {
+		return "", fmt.Errorf("start-index must be greater than or equal to zero")
+	}
+	if options.MaxLength <= 0 {
+		return "", fmt.Errorf("max-length must be a positive integer")
+	}
+	if options.MaxLength > MaxFetchLength {
+		return "", fmt.Errorf("max-length must be between 1 and %d", MaxFetchLength)
+	}
+	return cleanURL, nil
 }
 
 func (m *module) clientIDValue() (string, error) {
@@ -230,20 +255,10 @@ func (m *module) postWithClientID(ctx context.Context, path string, payload, res
 	if m.client == nil {
 		return fmt.Errorf("documentation HTTP client is not configured")
 	}
-	body, err := json.Marshal(payload)
+	request, err := m.buildPostRequest(ctx, path, payload, clientID)
 	if err != nil {
-		return fmt.Errorf("encode documentation request: %w", err)
+		return err
 	}
-	request, err := http.NewRequestWithContext(ctx, http.MethodPost, m.baseURL+"/"+path, bytes.NewReader(body))
-	if err != nil {
-		return fmt.Errorf("create documentation request: %w", err)
-	}
-	request.Header.Set("Content-Type", "application/json")
-	if m.userAgent != "" {
-		request.Header.Set("User-Agent", m.userAgent)
-	}
-	request.Header.Set(clientid.HeaderName, clientID)
-
 	httpResponse, err := m.client.Do(request)
 	if err != nil {
 		return fmt.Errorf("documentation request failed: %w", err)
@@ -252,29 +267,55 @@ func (m *module) postWithClientID(ctx context.Context, path string, payload, res
 		return fmt.Errorf("documentation protocol error: empty HTTP response")
 	}
 	defer httpResponse.Body.Close()
+
 	raw, err := io.ReadAll(httpResponse.Body)
 	if err != nil {
 		return fmt.Errorf("read documentation response: %w", err)
 	}
 	if httpResponse.StatusCode < http.StatusOK || httpResponse.StatusCode >= http.StatusMultipleChoices {
-		var errorEnvelope struct {
-			RequestID string `json:"request_id"`
-			Error     *struct {
-				Code    string `json:"code"`
-				Message string `json:"message"`
-			} `json:"error"`
-		}
-		if json.Unmarshal(raw, &errorEnvelope) == nil && errorEnvelope.Error != nil &&
-			(strings.TrimSpace(errorEnvelope.Error.Code) != "" || strings.TrimSpace(errorEnvelope.Error.Message) != "") {
-			return &UpstreamError{
-				Code:       errorEnvelope.Error.Code,
-				Message:    errorEnvelope.Error.Message,
-				RequestID:  errorEnvelope.RequestID,
-				HTTPStatus: httpResponse.StatusCode,
-			}
-		}
-		return fmt.Errorf("documentation request failed with HTTP %d: %s", httpResponse.StatusCode, truncateRunes(strings.TrimSpace(string(raw)), 200))
+		return decodeUpstreamError(httpResponse.StatusCode, raw)
 	}
+	return decodeJSONResponse(raw, response)
+}
+
+func (m *module) buildPostRequest(ctx context.Context, path string, payload interface{}, clientID string) (*http.Request, error) {
+	body, err := json.Marshal(payload)
+	if err != nil {
+		return nil, fmt.Errorf("encode documentation request: %w", err)
+	}
+	request, err := http.NewRequestWithContext(ctx, http.MethodPost, m.baseURL+"/"+path, bytes.NewReader(body))
+	if err != nil {
+		return nil, fmt.Errorf("create documentation request: %w", err)
+	}
+	request.Header.Set("Content-Type", "application/json")
+	if m.userAgent != "" {
+		request.Header.Set("User-Agent", m.userAgent)
+	}
+	request.Header.Set(clientid.HeaderName, clientID)
+	return request, nil
+}
+
+func decodeUpstreamError(statusCode int, raw []byte) error {
+	var errorEnvelope struct {
+		RequestID string `json:"request_id"`
+		Error     *struct {
+			Code    string `json:"code"`
+			Message string `json:"message"`
+		} `json:"error"`
+	}
+	if json.Unmarshal(raw, &errorEnvelope) == nil && errorEnvelope.Error != nil &&
+		(strings.TrimSpace(errorEnvelope.Error.Code) != "" || strings.TrimSpace(errorEnvelope.Error.Message) != "") {
+		return &UpstreamError{
+			Code:       errorEnvelope.Error.Code,
+			Message:    errorEnvelope.Error.Message,
+			RequestID:  errorEnvelope.RequestID,
+			HTTPStatus: statusCode,
+		}
+	}
+	return fmt.Errorf("documentation request failed with HTTP %d: %s", statusCode, truncateRunes(strings.TrimSpace(string(raw)), 200))
+}
+
+func decodeJSONResponse(raw []byte, response interface{}) error {
 	if len(bytes.TrimSpace(raw)) == 0 {
 		return fmt.Errorf("documentation protocol error: empty response body")
 	}
@@ -290,11 +331,17 @@ func normalizeDocumentURL(raw string) (string, error) {
 		return "", fmt.Errorf("invalid document URL: %w", err)
 	}
 	host := strings.ToLower(parsed.Hostname())
-	if !strings.EqualFold(parsed.Scheme, "https") || parsed.User != nil || parsed.Port() != "" || (host != "www.volcengine.com" && host != "docs.volcengine.com") {
+	if !isAllowedDocumentHost(parsed, host) {
 		return "", fmt.Errorf("document URL must use https://www.volcengine.com/docs/... or https://docs.volcengine.com/docs/...")
 	}
-	if !strings.HasPrefix(parsed.EscapedPath(), "/docs/") || strings.TrimPrefix(parsed.EscapedPath(), "/docs/") == "" {
+	escapedPath := parsed.EscapedPath()
+	trimmedEscaped := strings.TrimRight(escapedPath, "/")
+	if !strings.HasPrefix(escapedPath, "/docs/") || trimmedEscaped == "/docs" || !strings.HasPrefix(trimmedEscaped, "/docs/") {
 		return "", fmt.Errorf("document URL must contain a /docs/... path")
+	}
+	parsed.Path = strings.TrimRight(parsed.Path, "/")
+	if parsed.RawPath != "" {
+		parsed.RawPath = strings.TrimRight(parsed.RawPath, "/")
 	}
 	parsed.RawQuery = ""
 	parsed.ForceQuery = false
@@ -303,6 +350,52 @@ func normalizeDocumentURL(raw string) (string, error) {
 	parsed.Scheme = "https"
 	parsed.Host = host
 	return parsed.String(), nil
+}
+
+func isAllowedDocumentHost(parsed *url.URL, host string) bool {
+	if !strings.EqualFold(parsed.Scheme, "https") || parsed.User != nil || parsed.Port() != "" {
+		return false
+	}
+	return host == "www.volcengine.com" || host == "docs.volcengine.com"
+}
+
+// strippedHTMLTags lists presentational and document HTML tags removed outside
+// Markdown code regions. Placeholder-prone words (such as id, name, type,
+// value, action, method, target, content, title, param, object, source,
+// header, input, output, command, data, time) are intentionally excluded.
+var strippedHTMLTags = map[string]struct{}{
+	"a": {}, "b": {}, "i": {}, "u": {}, "s": {}, "p": {},
+	"br": {}, "hr": {}, "em": {}, "strong": {}, "span": {}, "div": {},
+	"code": {}, "pre": {}, "sup": {}, "sub": {}, "small": {}, "big": {},
+	"del": {}, "ins": {}, "mark": {}, "font": {}, "center": {}, "blockquote": {},
+	"ul": {}, "ol": {}, "li": {}, "dl": {}, "dt": {}, "dd": {},
+	"table": {}, "thead": {}, "tbody": {}, "tfoot": {}, "tr": {}, "td": {}, "th": {},
+	"caption": {}, "colgroup": {}, "col": {},
+	"h1": {}, "h2": {}, "h3": {}, "h4": {}, "h5": {}, "h6": {},
+	"img": {}, "details": {}, "summary": {}, "figure": {}, "figcaption": {},
+	"section": {}, "article": {}, "script": {}, "style": {},
+}
+
+var strippedHTMLTagPrefixes = buildTagPrefixes(strippedHTMLTags)
+
+func buildTagPrefixes(tags map[string]struct{}) map[string]struct{} {
+	prefixes := make(map[string]struct{}, len(tags)*3)
+	for tag := range tags {
+		for i := 1; i <= len(tag); i++ {
+			prefixes[tag[:i]] = struct{}{}
+		}
+	}
+	return prefixes
+}
+
+func isWhitelistedTag(name string) bool {
+	_, ok := strippedHTMLTags[name]
+	return ok
+}
+
+func isWhitelistedTagOrPrefix(name string) bool {
+	_, ok := strippedHTMLTagPrefixes[name]
+	return ok
 }
 
 func cleanMarkdown(input string) string {
@@ -320,33 +413,43 @@ func cleanMarkdownPage(input string) string {
 // server-side pagination boundaries. When hasMore is true, incomplete trailing
 // HTML tags and entities are withheld so the next page emits them cleanly
 // without duplication or corruption, while unclosed inline code spans are
-// emitted provisionally as raw text so pagination keeps making forward progress.
+// emitted provisionally up to any incomplete trailing HTML boundary so
+// pagination keeps making forward progress without mangling tags.
 func cleanMarkdownPageWithPrefix(prefix, page string, hasMore bool) string {
+	return cleanMarkdownPageWithBacktickHint(prefix, page, hasMore, false)
+}
+
+func cleanMarkdownPageWithBacktickHint(prefix, page string, hasMore, unclosedBacktickIsLiteral bool) string {
 	if prefix == "" {
 		if page == "" {
 			return ""
 		}
-		cleaned, _ := cleanMarkdownSegmentsFrom(normalizeLineEndings(page), 0, hasMore)
+		cleaned, _ := cleanMarkdownSegmentsFrom(normalizeLineEndings(page), 0, hasMore, unclosedBacktickIsLiteral)
 		return cleaned
 	}
-	if strings.HasSuffix(prefix, "\r") && strings.HasPrefix(page, "\n") {
-		page = page[1:]
-	}
+	page = trimCrossPageCRLF(prefix, page)
 	if page == "" && hasMore {
 		return ""
 	}
 	normalizedPrefix := normalizeLineEndings(prefix)
 	normalizedPage := normalizeLineEndings(page)
-	_, emitStart := cleanMarkdownSegmentsFrom(normalizedPrefix, len(normalizedPrefix), true)
-	cleaned, _ := cleanMarkdownSegmentsFrom(normalizedPrefix+normalizedPage, emitStart, hasMore)
+	_, emitStart := cleanMarkdownSegmentsFrom(normalizedPrefix, len(normalizedPrefix), true, unclosedBacktickIsLiteral)
+	cleaned, _ := cleanMarkdownSegmentsFrom(normalizedPrefix+normalizedPage, emitStart, hasMore, unclosedBacktickIsLiteral)
 	return cleaned
+}
+
+func trimCrossPageCRLF(prefix, page string) string {
+	if strings.HasSuffix(prefix, "\r") && strings.HasPrefix(page, "\n") {
+		return page[1:]
+	}
+	return page
 }
 
 func cleanMarkdownText(input string, trimSpace bool) string {
 	if input == "" {
 		return ""
 	}
-	cleaned, _ := cleanMarkdownSegmentsFrom(normalizeLineEndings(input), 0, false)
+	cleaned, _ := cleanMarkdownSegmentsFrom(normalizeLineEndings(input), 0, false, false)
 	if trimSpace {
 		return strings.TrimSpace(cleaned)
 	}
@@ -358,78 +461,182 @@ func normalizeLineEndings(input string) string {
 	return strings.ReplaceAll(normalized, "\r", "\n")
 }
 
+type markdownCleaner struct {
+	input                     string
+	emitStart                 int
+	hasMore                   bool
+	unclosedBacktickIsLiteral bool
+
+	output          strings.Builder
+	fenceChar       byte
+	fenceLength     int
+	fenceQuoteDepth int
+	ordinaryStart   int
+	safeEnd         int
+}
+
 // cleanMarkdownSegmentsFrom keeps Markdown, code and unknown angle-bracket
-// literals intact while removing presentational HTML outside code regions.
-// Only output corresponding to bytes at or after emitStart is emitted. When
-// hasMore is true, incomplete trailing tokens are withheld and the returned
-// boundary marks the byte offset up to which output is finalized. v2 uses
-// <br> inside table cells; replacing those tags with a space keeps list items
-// readable without introducing a newline that breaks the table row.
-func cleanMarkdownSegmentsFrom(input string, emitStart int, hasMore bool) (string, int) {
-	var output strings.Builder
-	var fenceChar byte
-	var fenceLength int
-	var fenceQuoteDepth int
-	ordinaryStart := -1
-	safeEnd := len(input)
-
-	flushOrdinary := func(ordinaryEnd int, segmentHasMore bool) {
-		if ordinaryStart < 0 {
-			return
-		}
-		if ordinaryEnd > emitStart || segmentHasMore {
-			localEmit := 0
-			if emitStart > ordinaryStart {
-				localEmit = emitStart - ordinaryStart
-			}
-			cleaned, localSafeEnd := cleanInlineCodeAndHTMLFrom(input[ordinaryStart:ordinaryEnd], localEmit, segmentHasMore)
-			output.WriteString(cleaned)
-			if segmentHasMore {
-				safeEnd = ordinaryStart + localSafeEnd
-			}
-		}
-		ordinaryStart = -1
+// literals intact while removing whitelisted presentational HTML outside code
+// regions. Only output corresponding to bytes at or after emitStart is emitted.
+// When hasMore is true, incomplete trailing tokens are withheld and the
+// returned boundary marks the byte offset up to which output is finalized.
+func cleanMarkdownSegmentsFrom(input string, emitStart int, hasMore, unclosedBacktickIsLiteral bool) (string, int) {
+	cleaner := markdownCleaner{
+		input:                     input,
+		emitStart:                 emitStart,
+		hasMore:                   hasMore,
+		unclosedBacktickIsLiteral: unclosedBacktickIsLiteral,
+		ordinaryStart:             -1,
+		safeEnd:                   len(input),
 	}
+	cleaner.run()
+	return cleaner.output.String(), cleaner.safeEnd
+}
 
-	for lineStart := 0; lineStart < len(input); {
-		lineEnd := len(input)
-		hasNewline := false
-		if newline := strings.IndexByte(input[lineStart:], '\n'); newline >= 0 {
-			lineEnd = lineStart + newline + 1
-			hasNewline = true
-		}
-		line := input[lineStart:lineEnd]
-		content := strings.TrimSuffix(line, "\n")
-		if fenceChar != 0 {
-			writeSliceFrom(&output, line, lineStart, emitStart)
-			if isMarkdownFenceClosing(content, fenceChar, fenceLength, fenceQuoteDepth) {
-				fenceChar = 0
-				fenceQuoteDepth = 0
-			}
-			lineStart = lineEnd
-			continue
-		}
-		if char, length, quoteDepth, ok := markdownFenceOpening(content); ok && !(hasMore && !hasNewline && char == '`') {
-			flushOrdinary(lineStart, false)
-			fenceChar = char
-			fenceLength = length
-			fenceQuoteDepth = quoteDepth
-			writeSliceFrom(&output, line, lineStart, emitStart)
-			lineStart = lineEnd
-			continue
-		}
-		if ordinaryStart < 0 {
-			ordinaryStart = lineStart
-		}
-		// Flush at blank lines so inline code spans cannot cross paragraph
-		// boundaries and prefix paragraphs before emitStart are skipped cheaply.
-		if strings.TrimSpace(content) == "" && (hasNewline || !hasMore) {
-			flushOrdinary(lineEnd, false)
-		}
+func (c *markdownCleaner) run() {
+	for lineStart := 0; lineStart < len(c.input); {
+		lineEnd, hasNewline := nextLineEnd(c.input, lineStart)
+		c.processLine(lineStart, lineEnd, hasNewline)
 		lineStart = lineEnd
 	}
-	flushOrdinary(len(input), hasMore)
-	return output.String(), safeEnd
+	c.flushOrdinary(len(c.input), c.hasMore)
+}
+
+func (c *markdownCleaner) processLine(lineStart, lineEnd int, hasNewline bool) {
+	line := c.input[lineStart:lineEnd]
+	content := strings.TrimSuffix(line, "\n")
+	if c.fenceChar != 0 {
+		writeSliceFrom(&c.output, line, lineStart, c.emitStart)
+		if isMarkdownFenceClosing(content, c.fenceChar, c.fenceLength, c.fenceQuoteDepth) {
+			c.fenceChar = 0
+			c.fenceQuoteDepth = 0
+		}
+		return
+	}
+	if char, length, quoteDepth, ok := markdownFenceOpening(content); ok && !(c.hasMore && !hasNewline && char == '`') {
+		c.flushOrdinary(lineStart, false)
+		c.fenceChar = char
+		c.fenceLength = length
+		c.fenceQuoteDepth = quoteDepth
+		writeSliceFrom(&c.output, line, lineStart, c.emitStart)
+		return
+	}
+	if c.ordinaryStart < 0 {
+		c.ordinaryStart = lineStart
+	}
+	// Flush at blank lines so inline code spans cannot cross paragraph
+	// boundaries and prefix paragraphs before emitStart are skipped cheaply.
+	if strings.TrimSpace(content) == "" && (hasNewline || !c.hasMore) {
+		c.flushOrdinary(lineEnd, false)
+	}
+}
+
+func (c *markdownCleaner) flushOrdinary(ordinaryEnd int, segmentHasMore bool) {
+	if c.ordinaryStart < 0 {
+		return
+	}
+	if ordinaryEnd > c.emitStart || segmentHasMore {
+		localEmit := maxInt(0, c.emitStart-c.ordinaryStart)
+		cleaned, localSafeEnd := cleanInlineCodeAndHTMLFrom(
+			c.input[c.ordinaryStart:ordinaryEnd],
+			localEmit,
+			segmentHasMore,
+			c.unclosedBacktickIsLiteral,
+		)
+		c.output.WriteString(cleaned)
+		if segmentHasMore {
+			c.safeEnd = c.ordinaryStart + localSafeEnd
+		}
+	}
+	c.ordinaryStart = -1
+}
+
+func nextLineEnd(input string, lineStart int) (int, bool) {
+	if newline := strings.IndexByte(input[lineStart:], '\n'); newline >= 0 {
+		return lineStart + newline + 1, true
+	}
+	return len(input), false
+}
+
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
+}
+
+// trailingUnclosedBacktickSpan reports whether normalized prefix+page ends
+// inside an unclosed inline code span in its final non-fenced paragraph.
+// When true, it returns the final paragraph text, the byte offset of the
+// opening backtick run within that paragraph, and the run length.
+func trailingUnclosedBacktickSpan(prefix, page string) (string, int, int) {
+	combined := normalizeLineEndings(prefix) + normalizeLineEndings(trimCrossPageCRLF(prefix, page))
+	paragraph, ok := finalOrdinaryParagraph(combined)
+	if !ok || paragraph == "" {
+		return "", 0, 0
+	}
+	return findUnclosedBacktickInParagraph(paragraph)
+}
+
+type paragraphTracker struct {
+	fenceChar       byte
+	fenceLength     int
+	fenceQuoteDepth int
+	ordinaryStart   int
+}
+
+func finalOrdinaryParagraph(input string) (string, bool) {
+	tracker := paragraphTracker{ordinaryStart: -1}
+	for lineStart := 0; lineStart < len(input); {
+		lineEnd, hasNewline := nextLineEnd(input, lineStart)
+		tracker.advance(input[lineStart:lineEnd], lineStart, hasNewline)
+		lineStart = lineEnd
+	}
+	if tracker.fenceChar != 0 || tracker.ordinaryStart < 0 {
+		return "", false
+	}
+	return input[tracker.ordinaryStart:], true
+}
+
+func (t *paragraphTracker) advance(line string, lineStart int, hasNewline bool) {
+	content := strings.TrimSuffix(line, "\n")
+	if t.fenceChar != 0 {
+		if isMarkdownFenceClosing(content, t.fenceChar, t.fenceLength, t.fenceQuoteDepth) {
+			t.fenceChar = 0
+			t.fenceQuoteDepth = 0
+		}
+		return
+	}
+	if char, length, quoteDepth, ok := markdownFenceOpening(content); ok && !(char == '`' && !hasNewline) {
+		t.ordinaryStart = -1
+		t.fenceChar = char
+		t.fenceLength = length
+		t.fenceQuoteDepth = quoteDepth
+		return
+	}
+	if t.ordinaryStart < 0 {
+		t.ordinaryStart = lineStart
+	}
+	if strings.TrimSpace(content) == "" && hasNewline {
+		t.ordinaryStart = -1
+	}
+}
+
+func findUnclosedBacktickInParagraph(paragraph string) (string, int, int) {
+	for pos := 0; pos < len(paragraph); {
+		rel := strings.IndexByte(paragraph[pos:], '`')
+		if rel < 0 {
+			return "", 0, 0
+		}
+		pos += rel
+		runLen := countLeadingByte(paragraph[pos:], '`')
+		codeEnd := findInlineCodeSpanEnd(paragraph, pos+runLen, runLen)
+		if codeEnd < 0 {
+			return paragraph, pos, runLen
+		}
+		pos = codeEnd
+	}
+	return "", 0, 0
 }
 
 func writeSliceFrom(output *strings.Builder, segment string, segmentStart, emitStart int) {
@@ -450,10 +657,7 @@ func markdownFenceOpening(line string) (byte, int, int, bool) {
 		return 0, 0, 0, false
 	}
 	char := trimmed[0]
-	length := 0
-	for length < len(trimmed) && trimmed[length] == char {
-		length++
-	}
+	length := countLeadingByte(trimmed, char)
 	if length < 3 {
 		return 0, 0, 0, false
 	}
@@ -488,200 +692,539 @@ func stripMarkdownListMarker(line string) (string, bool) {
 	if len(line) < 2 {
 		return "", false
 	}
-	switch line[0] {
-	case '-', '+', '*':
-		if line[1] == ' ' || line[1] == '\t' {
-			return line[2:], true
-		}
-		return "", false
+	if isUnorderedListMarker(line[0]) && isSpaceOrTab(line[1]) {
+		return line[2:], true
 	}
-	digits := 0
-	for digits < len(line) && digits < 9 && line[digits] >= '0' && line[digits] <= '9' {
-		digits++
-	}
+	digits := countLeadingDigits(line, 9)
 	if digits == 0 || digits+1 >= len(line) {
 		return "", false
 	}
-	if (line[digits] == '.' || line[digits] == ')') && (line[digits+1] == ' ' || line[digits+1] == '\t') {
+	if (line[digits] == '.' || line[digits] == ')') && isSpaceOrTab(line[digits+1]) {
 		return line[digits+2:], true
 	}
 	return "", false
 }
 
+func isUnorderedListMarker(b byte) bool {
+	return b == '-' || b == '+' || b == '*'
+}
+
+func isSpaceOrTab(b byte) bool {
+	return b == ' ' || b == '\t'
+}
+
+func countLeadingDigits(s string, maxDigits int) int {
+	n := 0
+	for n < len(s) && n < maxDigits && s[n] >= '0' && s[n] <= '9' {
+		n++
+	}
+	return n
+}
+
 func isMarkdownFenceClosing(line string, char byte, minimumLength, quoteDepth int) bool {
+	rest, quotes := stripQuotePrefix(line)
+	if quotes != quoteDepth || len(rest) < minimumLength || rest[0] != char {
+		return false
+	}
+	length := countLeadingByte(rest, char)
+	return length >= minimumLength && strings.TrimSpace(rest[length:]) == ""
+}
+
+func stripQuotePrefix(line string) (string, int) {
 	rest := line
 	quotes := 0
 	for {
 		trimmed := strings.TrimLeft(rest, " \t")
 		if !strings.HasPrefix(trimmed, ">") {
-			rest = trimmed
-			break
+			return trimmed, quotes
 		}
 		quotes++
 		rest = trimmed[1:]
 	}
-	if quotes != quoteDepth {
-		return false
-	}
-	if len(rest) < minimumLength || rest[0] != char {
-		return false
-	}
-	length := 0
-	for length < len(rest) && rest[length] == char {
-		length++
-	}
-	return length >= minimumLength && strings.TrimSpace(rest[length:]) == ""
 }
 
-func cleanInlineCodeAndHTMLFrom(input string, emitStart int, hasMore bool) (string, int) {
+func countLeadingByte(s string, target byte) int {
+	n := 0
+	for n < len(s) && s[n] == target {
+		n++
+	}
+	return n
+}
+
+func cleanInlineCodeAndHTMLFrom(input string, emitStart int, hasMore, unclosedBacktickIsLiteral bool) (string, int) {
 	var output strings.Builder
 	safeEnd := len(input)
 	for position := 0; position < len(input); {
 		if input[position] != '`' {
-			nextBacktick := strings.IndexByte(input[position:], '`')
-			segmentEnd := len(input)
-			if nextBacktick >= 0 {
-				segmentEnd = position + nextBacktick
+			nextPos, nextSafe := cleanNonBacktickSegment(&output, input, position, emitStart, hasMore)
+			if nextSafe >= 0 {
+				safeEnd = nextSafe
 			}
-			segmentHasMore := hasMore && segmentEnd == len(input)
-			if segmentEnd > emitStart || segmentHasMore {
-				localEmit := 0
-				if emitStart > position {
-					localEmit = emitStart - position
-				}
-				cleaned, localSafeEnd := cleanHTMLSegmentFrom(input[position:segmentEnd], localEmit, segmentHasMore)
-				output.WriteString(cleaned)
-				if segmentHasMore {
-					safeEnd = position + localSafeEnd
-				}
-			}
-			position = segmentEnd
+			position = nextPos
 			continue
 		}
-
-		runLength := 0
-		for position+runLength < len(input) && input[position+runLength] == '`' {
-			runLength++
+		nextPos, provisionalEnd, done := cleanBacktickRun(&output, input, position, emitStart, hasMore && !unclosedBacktickIsLiteral)
+		if done {
+			return output.String(), provisionalEnd
 		}
-		codeEnd := findInlineCodeSpanEnd(input, position+runLength, runLength)
-		if codeEnd < 0 {
-			if hasMore {
-				// Emit unclosed inline code provisionally as raw text so a stray
-				// backtick does not stall subsequent pages or replay a long prefix
-				// on the final page; paired spans match byte-for-byte once closed.
-				writeSliceFrom(&output, input[position:], position, emitStart)
-				return output.String(), len(input)
-			}
-			writeSliceFrom(&output, input[position:position+runLength], position, emitStart)
-			position += runLength
-			continue
-		}
-		writeSliceFrom(&output, input[position:codeEnd], position, emitStart)
-		position = codeEnd
+		position = nextPos
 	}
 	return output.String(), safeEnd
+}
+
+func cleanNonBacktickSegment(output *strings.Builder, input string, position, emitStart int, hasMore bool) (int, int) {
+	segmentEnd := nextBacktickEnd(input, position)
+	segmentHasMore := hasMore && segmentEnd == len(input)
+	if segmentEnd <= emitStart && !segmentHasMore {
+		return segmentEnd, -1
+	}
+	localEmit := maxInt(0, emitStart-position)
+	cleaned, localSafeEnd := cleanHTMLSegmentFrom(input[position:segmentEnd], localEmit, segmentHasMore)
+	output.WriteString(cleaned)
+	if segmentHasMore {
+		return segmentEnd, position + localSafeEnd
+	}
+	return segmentEnd, -1
+}
+
+func cleanBacktickRun(output *strings.Builder, input string, position, emitStart int, provisional bool) (int, int, bool) {
+	runLength := countLeadingByte(input[position:], '`')
+	codeEnd := findInlineCodeSpanEnd(input, position+runLength, runLength)
+	if codeEnd >= 0 {
+		writeSliceFrom(output, input[position:codeEnd], position, emitStart)
+		return codeEnd, 0, false
+	}
+	if provisional {
+		// Protect trailing incomplete HTML tags/entities so the next page
+		// cannot receive a half-emitted tag (e.g. "<b" + ">bold").
+		safeTail := safeTrailingHTMLBoundary(input[position+runLength:])
+		provisionalEnd := position + runLength + safeTail
+		writeSliceFrom(output, input[position:provisionalEnd], position, emitStart)
+		return len(input), provisionalEnd, true
+	}
+	writeSliceFrom(output, input[position:position+runLength], position, emitStart)
+	return position + runLength, 0, false
+}
+
+func nextBacktickEnd(input string, position int) int {
+	if rel := strings.IndexByte(input[position:], '`'); rel >= 0 {
+		return position + rel
+	}
+	return len(input)
+}
+
+type tagParseStatus uint8
+
+const (
+	tagNone tagParseStatus = iota
+	tagIncomplete
+	tagMatched
+)
+
+type htmlTagKind uint8
+
+const (
+	tagKindStrip htmlTagKind = iota
+	tagKindBR
+	tagKindRawText
+	tagKindComment
+	tagKindDoctype
+)
+
+type parsedHTMLTag struct {
+	status  tagParseStatus
+	kind    htmlTagKind
+	name    string
+	end     int
+	isEnd   bool
+	selfEnd bool
 }
 
 func cleanHTMLSegmentFrom(input string, emitStart int, hasMore bool) (string, int) {
 	if input == "" || (emitStart >= len(input) && !hasMore) {
 		return "", len(input)
 	}
-	tokenizer := html.NewTokenizer(strings.NewReader(input))
 	var output strings.Builder
+	textStart := 0
 	pos := 0
-	safeEnd := len(input)
-	for {
-		tokenType := tokenizer.Next()
-		raw := append([]byte(nil), tokenizer.Raw()...)
-		if tokenType == html.ErrorToken {
-			if hasMore && len(raw) > 0 {
-				// Unfinished tag at EOF (such as "<b", "<bucket", "</b").
-				safeEnd = pos
-			}
+	for pos < len(input) {
+		rel := strings.IndexByte(input[pos:], '<')
+		if rel < 0 {
+			pos = len(input)
 			break
 		}
-		tokStart := pos
-		tokEnd := pos + len(raw)
-		pos = tokEnd
-		atEOF := tokEnd == len(input)
-
-		switch tokenType {
-		case html.TextToken:
-			data := tokenizer.Token().Data
-			effectiveEnd := tokEnd
-			if hasMore && atEOF {
-				effectiveEnd = tokStart + safeHTMLTextEnd(raw)
-				if effectiveEnd < tokEnd {
-					safeEnd = effectiveEnd
-				}
-			}
-			if effectiveEnd <= emitStart {
-				continue
-			}
-			localStart := 0
-			if emitStart > tokStart {
-				localStart = emitStart - tokStart
-			}
-			localEnd := effectiveEnd - tokStart
-			if localStart >= localEnd {
-				continue
-			}
-			if localStart == 0 && localEnd == len(raw) {
-				// Token.Data contains decoded entities such as &amp; and &lt;
-				// and preserves rawtext elements such as <script>/<style>.
-				output.WriteString(data)
-			} else if string(raw) == data {
-				// No entity decoding occurred in this token (including rawtext
-				// elements), so emit the finalized raw slice directly.
-				output.Write(raw[localStart:localEnd])
-			} else {
-				output.WriteString(html.UnescapeString(string(raw[localStart:localEnd])))
-			}
-		case html.StartTagToken, html.SelfClosingTagToken, html.EndTagToken:
-			if tokEnd <= emitStart {
-				continue
-			}
-			token := tokenizer.Token()
-			name := strings.ToLower(token.Data)
-			if token.DataAtom == 0 {
-				// Custom names and placeholders such as <bucket-name> are content,
-				// not known HTML elements. Preserve their original spelling.
-				if tokStart >= emitStart {
-					output.Write(raw)
-				} else {
-					output.Write(raw[emitStart-tokStart:])
-				}
-				continue
-			}
-			if name == "br" && tokenType != html.EndTagToken {
-				output.WriteByte(' ')
-			}
-		case html.CommentToken, html.DoctypeToken:
-			if hasMore && atEOF {
-				safeEnd = tokStart
-			}
+		ltPos := pos + rel
+		tag := parseHTMLTag(input, ltPos, hasMore)
+		if tag.status == tagNone {
+			pos = ltPos + 1
+			continue
 		}
+		emitDecodedPlainText(&output, input[textStart:ltPos], textStart, emitStart, false)
+		if tag.status == tagIncomplete {
+			return output.String(), ltPos
+		}
+		nextPos, stoppedAt, stopped := applyMatchedHTMLTag(&output, input, tag, emitStart, hasMore)
+		if stopped {
+			return output.String(), stoppedAt
+		}
+		pos = nextPos
+		textStart = nextPos
 	}
+	safeEnd := emitDecodedPlainText(&output, input[textStart:], textStart, emitStart, hasMore)
 	return output.String(), safeEnd
 }
 
-func safeHTMLTextEnd(raw []byte) int {
-	if len(raw) == 0 {
-		return 0
+func applyMatchedHTMLTag(output *strings.Builder, input string, tag parsedHTMLTag, emitStart int, hasMore bool) (int, int, bool) {
+	if tag.kind == tagKindBR && tag.end > emitStart {
+		output.WriteByte(' ')
+		return tag.end, 0, false
 	}
-	if lastLT := bytes.LastIndexByte(raw, '<'); lastLT >= 0 && bytes.IndexByte(raw[lastLT:], '>') < 0 {
-		tail := raw[lastLT:]
-		if len(tail) == 1 || (tail[1] == '/' && (len(tail) == 2 || isASCIIAlpha(tail[2]))) {
-			return lastLT
-		}
+	if tag.kind == tagKindRawText {
+		return handleRawTextElement(output, input, tag, emitStart, hasMore)
 	}
-	if lastAmp := bytes.LastIndexByte(raw, '&'); lastAmp >= 0 && isIncompleteHTMLEntity(raw[lastAmp:]) {
-		return lastAmp
-	}
-	return len(raw)
+	return tag.end, 0, false
 }
 
-func isIncompleteHTMLEntity(tail []byte) bool {
+func handleRawTextElement(output *strings.Builder, input string, tag parsedHTMLTag, emitStart int, hasMore bool) (int, int, bool) {
+	closeStart, closeEnd, status := findRawTextClose(input, tag.end, tag.name, hasMore)
+	if status == tagMatched {
+		writeSliceFrom(output, input[tag.end:closeStart], tag.end, emitStart)
+		return closeEnd, 0, false
+	}
+	if status == tagIncomplete {
+		writeSliceFrom(output, input[tag.end:closeStart], tag.end, emitStart)
+		return len(input), closeStart, true
+	}
+	// Unclosed <script>/<style> when !hasMore: strip the opening tag and emit
+	// the remaining paragraph text verbatim without swallowing it, matching
+	// streaming rawtext behavior across pagination splits.
+	writeSliceFrom(output, input[tag.end:], tag.end, emitStart)
+	return len(input), len(input), true
+}
+
+func emitDecodedPlainText(output *strings.Builder, text string, textStart, emitStart int, atEOF bool) int {
+	effectiveLen := len(text)
+	if atEOF {
+		effectiveLen = safePlainTextEnd(text)
+	}
+	effectiveEnd := textStart + effectiveLen
+	if effectiveEnd <= emitStart {
+		return effectiveEnd
+	}
+	localStart := maxInt(0, emitStart-textStart)
+	if localStart < effectiveLen {
+		output.WriteString(html.UnescapeString(text[localStart:effectiveLen]))
+	}
+	return effectiveEnd
+}
+
+func safePlainTextEnd(text string) int {
+	if lastAmp := strings.LastIndexByte(text, '&'); lastAmp >= 0 && isIncompleteHTMLEntity(text[lastAmp:]) {
+		return lastAmp
+	}
+	return len(text)
+}
+
+func safeTrailingHTMLBoundary(tail string) int {
+	textStart := 0
+	for pos := 0; pos < len(tail); {
+		rel := strings.IndexByte(tail[pos:], '<')
+		if rel < 0 {
+			break
+		}
+		ltPos := pos + rel
+		tag := parseHTMLTag(tail, ltPos, true)
+		if tag.status == tagNone {
+			pos = ltPos + 1
+			continue
+		}
+		if tag.status == tagIncomplete {
+			return ltPos
+		}
+		if tag.kind == tagKindRawText {
+			closeStart, closeEnd, status := findRawTextClose(tail, tag.end, tag.name, true)
+			if status == tagIncomplete {
+				return closeStart
+			}
+			pos = closeEnd
+			textStart = closeEnd
+			continue
+		}
+		pos = tag.end
+		textStart = tag.end
+	}
+	return textStart + safePlainTextEnd(tail[textStart:])
+}
+
+func parseHTMLTag(input string, pos int, hasMore bool) parsedHTMLTag {
+	if pos+1 >= len(input) {
+		if hasMore {
+			return parsedHTMLTag{status: tagIncomplete}
+		}
+		return parsedHTMLTag{status: tagNone}
+	}
+	next := input[pos+1]
+	if next == '!' {
+		return parseHTMLCommentOrDoctype(input, pos, hasMore)
+	}
+	if next == '/' {
+		return parseHTMLEndTag(input, pos, hasMore)
+	}
+	if isASCIIAlpha(next) {
+		return parseHTMLStartTag(input, pos, hasMore)
+	}
+	return parsedHTMLTag{status: tagNone}
+}
+
+func parseHTMLCommentOrDoctype(input string, pos int, hasMore bool) parsedHTMLTag {
+	rem := input[pos:]
+	if strings.HasPrefix(rem, "<!--") {
+		if rel := strings.Index(rem[4:], "-->"); rel >= 0 {
+			return parsedHTMLTag{status: tagMatched, kind: tagKindComment, end: pos + 4 + rel + 3}
+		}
+		return incompleteOrNone(hasMore)
+	}
+	if hasMore && strings.HasPrefix("<!--", rem) {
+		return parsedHTMLTag{status: tagIncomplete}
+	}
+	return parseHTMLDoctype(input, pos, hasMore)
+}
+
+func parseHTMLDoctype(input string, pos int, hasMore bool) parsedHTMLTag {
+	const prefix = "<!doctype"
+	rem := input[pos:]
+	if len(rem) < len(prefix) {
+		if hasMore && strings.EqualFold(rem, prefix[:len(rem)]) {
+			return parsedHTMLTag{status: tagIncomplete}
+		}
+		return parsedHTMLTag{status: tagNone}
+	}
+	if !strings.EqualFold(rem[:len(prefix)], prefix) {
+		return parsedHTMLTag{status: tagNone}
+	}
+	if len(rem) == len(prefix) {
+		return incompleteOrNone(hasMore)
+	}
+	if rem[len(prefix)] != '>' && !isASCIIWhitespace(rem[len(prefix)]) {
+		return parsedHTMLTag{status: tagNone}
+	}
+	if rel := strings.IndexByte(rem[len(prefix):], '>'); rel >= 0 {
+		return parsedHTMLTag{status: tagMatched, kind: tagKindDoctype, end: pos + len(prefix) + rel + 1}
+	}
+	return incompleteOrNone(hasMore)
+}
+
+func parseHTMLEndTag(input string, pos int, hasMore bool) parsedHTMLTag {
+	i := pos + 2
+	if i == len(input) {
+		return incompleteOrNone(hasMore)
+	}
+	if !isASCIIAlpha(input[i]) {
+		return parsedHTMLTag{status: tagNone}
+	}
+	name, nextIdx := scanASCIIAlnumLower(input, i)
+	if nextIdx == len(input) {
+		return incompleteOrNone(hasMore && isWhitelistedTagOrPrefix(name))
+	}
+	if !isWhitelistedTag(name) {
+		return parsedHTMLTag{status: tagNone}
+	}
+	nextIdx = skipASCIIWhitespace(input, nextIdx)
+	if nextIdx == len(input) {
+		return incompleteOrNone(hasMore)
+	}
+	if input[nextIdx] != '>' {
+		return parsedHTMLTag{status: tagNone}
+	}
+	return parsedHTMLTag{status: tagMatched, kind: tagKindStrip, name: name, end: nextIdx + 1, isEnd: true}
+}
+
+func parseHTMLStartTag(input string, pos int, hasMore bool) parsedHTMLTag {
+	name, i := scanASCIIAlnumLower(input, pos+1)
+	if i == len(input) {
+		return incompleteOrNone(hasMore && isWhitelistedTagOrPrefix(name))
+	}
+	if !isWhitelistedTag(name) {
+		return parsedHTMLTag{status: tagNone}
+	}
+	if input[i] != '>' && input[i] != '/' && !isASCIIWhitespace(input[i]) {
+		return parsedHTMLTag{status: tagNone}
+	}
+	end, selfClosing, status := scanHTMLTagAttributes(input, i, hasMore)
+	if status != tagMatched {
+		return parsedHTMLTag{status: status}
+	}
+	kind := classifyStartTagKind(name, selfClosing)
+	return parsedHTMLTag{status: tagMatched, kind: kind, name: name, end: end, selfEnd: selfClosing}
+}
+
+func classifyStartTagKind(name string, selfClosing bool) htmlTagKind {
+	if name == "br" {
+		return tagKindBR
+	}
+	if !selfClosing && (name == "script" || name == "style") {
+		return tagKindRawText
+	}
+	return tagKindStrip
+}
+
+func scanHTMLTagAttributes(input string, i int, hasMore bool) (int, bool, tagParseStatus) {
+	for {
+		i = skipASCIIWhitespace(input, i)
+		if i == len(input) {
+			return 0, false, incompleteStatus(hasMore)
+		}
+		if input[i] == '>' {
+			return i + 1, false, tagMatched
+		}
+		if input[i] == '/' {
+			return scanSelfClosingEnd(input, i, hasMore)
+		}
+		nextIdx, status := scanOneHTMLAttribute(input, i, hasMore)
+		if status != tagMatched {
+			return 0, false, status
+		}
+		i = nextIdx
+	}
+}
+
+func scanSelfClosingEnd(input string, i int, hasMore bool) (int, bool, tagParseStatus) {
+	if i+1 == len(input) {
+		return 0, false, incompleteStatus(hasMore)
+	}
+	if input[i+1] == '>' {
+		return i + 2, true, tagMatched
+	}
+	return 0, false, tagNone
+}
+
+func scanOneHTMLAttribute(input string, i int, hasMore bool) (int, tagParseStatus) {
+	if !isAttrNameStart(input[i]) {
+		return 0, tagNone
+	}
+	i++
+	for i < len(input) && isAttrNameChar(input[i]) {
+		i++
+	}
+	afterName := skipASCIIWhitespace(input, i)
+	if afterName == len(input) {
+		return 0, incompleteStatus(hasMore)
+	}
+	if input[afterName] != '=' {
+		if afterName == i && input[afterName] != '>' && input[afterName] != '/' {
+			return 0, tagNone
+		}
+		return afterName, tagMatched
+	}
+	return scanHTMLAttributeValue(input, afterName+1, hasMore)
+}
+
+func scanHTMLAttributeValue(input string, i int, hasMore bool) (int, tagParseStatus) {
+	i = skipASCIIWhitespace(input, i)
+	if i == len(input) {
+		return 0, incompleteStatus(hasMore)
+	}
+	if input[i] == '"' || input[i] == '\'' {
+		quote := input[i]
+		rel := strings.IndexByte(input[i+1:], quote)
+		if rel < 0 {
+			return 0, incompleteStatus(hasMore)
+		}
+		return i + 1 + rel + 1, tagMatched
+	}
+	valStart := i
+	for i < len(input) && isUnquotedAttrValueChar(input[i]) {
+		i++
+	}
+	if i == valStart {
+		return 0, tagNone
+	}
+	if i == len(input) {
+		return 0, incompleteStatus(hasMore)
+	}
+	if !isASCIIWhitespace(input[i]) && input[i] != '>' {
+		return 0, tagNone
+	}
+	return i, tagMatched
+}
+
+func findRawTextClose(input string, start int, tagName string, hasMore bool) (int, int, tagParseStatus) {
+	for pos := start; pos < len(input); {
+		rel := strings.IndexByte(input[pos:], '<')
+		if rel < 0 {
+			break
+		}
+		idx := pos + rel
+		end, status := matchRawTextCloseTag(input, idx, tagName, hasMore)
+		if status == tagMatched {
+			return idx, end, tagMatched
+		}
+		if status == tagIncomplete {
+			return idx, len(input), tagIncomplete
+		}
+		pos = idx + 1
+	}
+	if hasMore {
+		return len(input), len(input), tagIncomplete
+	}
+	return 0, 0, tagNone
+}
+
+func matchRawTextCloseTag(input string, pos int, tagName string, hasMore bool) (int, tagParseStatus) {
+	i := pos + 1
+	if i == len(input) {
+		return len(input), incompleteStatus(hasMore)
+	}
+	if input[i] != '/' {
+		return 0, tagNone
+	}
+	i++
+	for k := 0; k < len(tagName); k++ {
+		if i == len(input) {
+			return len(input), incompleteStatus(hasMore)
+		}
+		if asciiLower(input[i]) != tagName[k] {
+			return 0, tagNone
+		}
+		i++
+	}
+	i = skipASCIIWhitespace(input, i)
+	if i == len(input) {
+		return len(input), incompleteStatus(hasMore)
+	}
+	if input[i] == '>' {
+		return i + 1, tagMatched
+	}
+	return 0, tagNone
+}
+
+func incompleteOrNone(allowIncomplete bool) parsedHTMLTag {
+	return parsedHTMLTag{status: incompleteStatus(allowIncomplete)}
+}
+
+func incompleteStatus(allowIncomplete bool) tagParseStatus {
+	if allowIncomplete {
+		return tagIncomplete
+	}
+	return tagNone
+}
+
+func scanASCIIAlnumLower(input string, start int) (string, int) {
+	i := start
+	for i < len(input) && isASCIIAlnum(input[i]) {
+		i++
+	}
+	return strings.ToLower(input[start:i]), i
+}
+
+func skipASCIIWhitespace(input string, i int) int {
+	for i < len(input) && isASCIIWhitespace(input[i]) {
+		i++
+	}
+	return i
+}
+
+func isIncompleteHTMLEntity(tail string) bool {
 	if len(tail) == 0 || tail[0] != '&' {
 		return false
 	}
@@ -689,33 +1232,44 @@ func isIncompleteHTMLEntity(tail []byte) bool {
 		return true
 	}
 	if tail[1] == '#' {
-		if len(tail) == 2 {
-			return true
+		return isIncompleteNumericEntity(tail[2:])
+	}
+	if !isASCIIAlpha(tail[1]) || len(tail)-1 > 32 {
+		return false
+	}
+	for i := 1; i < len(tail); i++ {
+		if !isASCIIAlnum(tail[i]) {
+			return false
 		}
-		if tail[2] == 'x' || tail[2] == 'X' {
-			for _, b := range tail[3:] {
-				if !isASCIIHexDigit(b) {
-					return false
-				}
-			}
-			return true
-		}
-		for _, b := range tail[2:] {
-			if b < '0' || b > '9' {
+	}
+	return true
+}
+
+func isIncompleteNumericEntity(rest string) bool {
+	if len(rest) == 0 {
+		return true
+	}
+	if rest[0] == 'x' || rest[0] == 'X' {
+		for i := 1; i < len(rest); i++ {
+			if !isASCIIHexDigit(rest[i]) {
 				return false
 			}
 		}
 		return true
 	}
-	if !isASCIIAlpha(tail[1]) || len(tail)-1 > 32 {
-		return false
-	}
-	for _, b := range tail[1:] {
-		if !isASCIIAlnum(b) {
+	for i := 0; i < len(rest); i++ {
+		if rest[i] < '0' || rest[i] > '9' {
 			return false
 		}
 	}
 	return true
+}
+
+func asciiLower(b byte) byte {
+	if b >= 'A' && b <= 'Z' {
+		return b + ('a' - 'A')
+	}
+	return b
 }
 
 func isASCIIAlpha(b byte) bool {
@@ -730,6 +1284,22 @@ func isASCIIHexDigit(b byte) bool {
 	return (b >= '0' && b <= '9') || (b >= 'a' && b <= 'f') || (b >= 'A' && b <= 'F')
 }
 
+func isASCIIWhitespace(b byte) bool {
+	return b == ' ' || b == '\t' || b == '\n' || b == '\r' || b == '\f'
+}
+
+func isAttrNameStart(b byte) bool {
+	return isASCIIAlpha(b) || b == '_' || b == ':'
+}
+
+func isAttrNameChar(b byte) bool {
+	return isASCIIAlnum(b) || b == '_' || b == '.' || b == ':' || b == '-'
+}
+
+func isUnquotedAttrValueChar(b byte) bool {
+	return !isASCIIWhitespace(b) && b != '<' && b != '>' && b != '"' && b != '\'' && b != '`'
+}
+
 func findInlineCodeSpanEnd(input string, start, runLength int) int {
 	for position := start; position < len(input); {
 		nextBacktick := strings.IndexByte(input[position:], '`')
@@ -737,10 +1307,7 @@ func findInlineCodeSpanEnd(input string, start, runLength int) int {
 			return -1
 		}
 		position += nextBacktick
-		length := 0
-		for position+length < len(input) && input[position+length] == '`' {
-			length++
-		}
+		length := countLeadingByte(input[position:], '`')
 		if length == runLength {
 			return position + length
 		}

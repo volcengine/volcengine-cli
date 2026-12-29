@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/spf13/cobra"
 	"github.com/volcengine/volcengine-cli/internal/docs"
 )
 
@@ -145,6 +146,59 @@ func TestDocsFetchEmptyContentText(t *testing.T) {
 	}
 }
 
+func TestDocsFetchEmptyPageWithContinuationText(t *testing.T) {
+	next := 120
+	tests := []struct {
+		name   string
+		result docs.FetchResult
+		want   string
+	}{
+		{
+			name: "empty content with HasContent true",
+			result: docs.FetchResult{
+				Title:               "表格页",
+				URL:                 "https://docs.volcengine.com/docs/tos/table",
+				Content:             "   ",
+				StartIndex:          0,
+				NextStartIndex:      &next,
+				RemainingCharacters: 400,
+				HasMore:             true,
+				HasContent:          true,
+			},
+			want: "# 表格页\nhttps://docs.volcengine.com/docs/tos/table\n\n【续读】还有 400 字。重新调用 fetch 并加参数 --start-index 120 继续读。\n",
+		},
+		{
+			name: "empty content with HasContent false and continuation",
+			result: docs.FetchResult{
+				URL:                 "https://docs.volcengine.com/docs/tos/table",
+				Content:             "",
+				StartIndex:          0,
+				NextStartIndex:      &next,
+				RemainingCharacters: 400,
+				HasMore:             true,
+				HasContent:          false,
+			},
+			want: "https://docs.volcengine.com/docs/tos/table\n\n【续读】还有 400 字。重新调用 fetch 并加参数 --start-index 120 继续读。\n",
+		},
+	}
+	restore := setLanguageForTest(LanguageSimplifiedChinese)
+	defer restore()
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got := fetchTextOutput(test.result)
+			if got != test.want {
+				t.Fatalf("fetchTextOutput = %q, want %q", got, test.want)
+			}
+			if strings.Contains(got, "该链接没有具体文章正文") {
+				t.Fatalf("unexpected no-content message in %q", got)
+			}
+			if strings.Contains(got, "\n\n\n") {
+				t.Fatalf("unexpected extra blank line before continuation notice: %q", got)
+			}
+		})
+	}
+}
+
 func TestDocsFetchStructuredOutputPinsPaginationFields(t *testing.T) {
 	fake := &fakeDocsModule{fetchResult: docs.FetchResult{
 		RequestID:  "request-id",
@@ -256,6 +310,57 @@ func TestDocsModuleErrorsDoNotWriteStdout(t *testing.T) {
 
 func TestDocsHelpShowsInterfaceAndDefaults(t *testing.T) {
 	fake := &fakeDocsModule{}
+	for _, tc := range []struct {
+		name        string
+		args        []string
+		wantSection string
+	}{
+		{
+			name: "default EN",
+			args: []string{"docs", "--help"},
+			wantSection: "Available Commands:\n" +
+				"  fetch       Fetch a Volcengine documentation article\n" +
+				"  search      Search Volcengine documentation\n\n" +
+				"Flags:",
+		},
+		{
+			name: "ZH",
+			args: []string{"docs", "--help", "--lang", "ZH"},
+			wantSection: "可用命令：\n" +
+				"  fetch       获取火山引擎文档正文\n" +
+				"  search      检索火山引擎文档\n\n" +
+				"参数：",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			resolvedArgs, language, err := resolveLanguage(tc.args, func(string) (string, bool) { return "", false })
+			if err != nil {
+				t.Fatalf("resolveLanguage(%v): %v", tc.args, err)
+			}
+			restore := setLanguageForTest(language)
+			defer restore()
+
+			root := &cobra.Command{Use: "ve"}
+			root.AddCommand(newDocsCommand(fake))
+			localizeHelpFlags(root)
+			var stdoutBuffer, stderrBuffer bytes.Buffer
+			root.SetOut(&stdoutBuffer)
+			root.SetErr(&stderrBuffer)
+			root.SetArgs(resolvedArgs)
+			if err := root.Execute(); err != nil {
+				t.Fatalf("docs help (%s): %v; stderr=%s", tc.name, err, stderrBuffer.String())
+			}
+			stdout := stdoutBuffer.String()
+			if !strings.Contains(stdout, tc.wantSection) {
+				t.Errorf("docs help (%s) missing expected Available Commands block:\nwant substring:\n%s\ngot:\n%s", tc.name, tc.wantSection, stdout)
+			}
+			if strings.Contains(stdout, "\n\n\n") {
+				t.Errorf("docs help (%s) contains extra blank line:\n%q", tc.name, stdout)
+			}
+			assertDocsHelpHidesCompatibilityFlags(t, stdout)
+		})
+	}
+
 	stdout, _, err := executeDocsCommand(t, fake, "search", "--help")
 	if err != nil {
 		t.Fatalf("help: %v", err)

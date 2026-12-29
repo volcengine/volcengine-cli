@@ -1,9 +1,11 @@
 package docs
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -11,6 +13,8 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 	"unicode/utf8"
@@ -706,6 +710,794 @@ func TestCleanMarkdownUnclosedBacktickPaginationProgress(t *testing.T) {
 
 type countingDoer struct {
 	calls int
+}
+
+func TestSearchRejectsLimitAboveAPILimit(t *testing.T) {
+	doer := &countingDoer{}
+	idCalls := 0
+	module := newModule(doer, "https://example.com", "ua", func() (string, error) {
+		idCalls++
+		return fixedClientID()
+	})
+	_, err := module.Search(context.Background(), SearchOptions{
+		Query:         "tos",
+		Limit:         MaxSearchLimit + 1,
+		SnippetLength: 100,
+	})
+	if err == nil || !strings.Contains(err.Error(), "limit must be between 1 and 50") {
+		t.Fatalf("error = %v", err)
+	}
+	if doer.calls != 0 || idCalls != 0 {
+		t.Fatalf("calls: transport=%d clientID=%d, want 0/0", doer.calls, idCalls)
+	}
+}
+
+func TestNormalizeDocumentURLTrailingSlashesAndInvalidPaths(t *testing.T) {
+	valid := []struct {
+		raw  string
+		want string
+	}{
+		{
+			raw:  "https://docs.volcengine.com/docs/torch-object-storage/getting-started-with-tos-using-the-console/",
+			want: "https://docs.volcengine.com/docs/torch-object-storage/getting-started-with-tos-using-the-console",
+		},
+		{
+			raw:  "https://www.volcengine.com/docs/torch-object-storage/getting-started///?lang=zh#top",
+			want: "https://www.volcengine.com/docs/torch-object-storage/getting-started",
+		},
+		{
+			raw:  "https://www.volcengine.com/docs/6349/74830/",
+			want: "https://www.volcengine.com/docs/6349/74830",
+		},
+	}
+	for _, tc := range valid {
+		got, err := normalizeDocumentURL(tc.raw)
+		if err != nil {
+			t.Fatalf("normalizeDocumentURL(%q) error = %v", tc.raw, err)
+		}
+		if got != tc.want {
+			t.Fatalf("normalizeDocumentURL(%q) = %q, want %q", tc.raw, got, tc.want)
+		}
+	}
+
+	invalid := []string{
+		"https://docs.volcengine.com/docs/",
+		"https://docs.volcengine.com/docs///",
+		"https://www.volcengine.com/docs/?x=1",
+		"https://docs.volcengine.com/docs",
+		"https://docs.volcengine.com/other/slug",
+		"https://docs.volcengine.com:8443/docs/tos/a",
+		"https://user@docs.volcengine.com/docs/tos/a",
+	}
+	for _, raw := range invalid {
+		if got, err := normalizeDocumentURL(raw); err == nil {
+			t.Fatalf("normalizeDocumentURL(%q) = %q, want error", raw, got)
+		}
+	}
+}
+
+func TestIsNumericDocumentURL(t *testing.T) {
+	tests := []struct {
+		raw  string
+		want bool
+	}{
+		{raw: "https://www.volcengine.com/docs/6349/74830", want: true},
+		{raw: "https://docs.volcengine.com/docs/6349/74830/", want: true},
+		{raw: "https://docs.volcengine.com/docs/tos/12345", want: true},
+		{raw: "https://docs.volcengine.com/docs/torch-object-storage/getting-started", want: false},
+		{raw: "https://www.volcengine.com/docs/6349", want: false},
+		{raw: "https://www.volcengine.com/docs/6349/74830/extra", want: false},
+		{raw: "://bad-url", want: false},
+	}
+	for _, tc := range tests {
+		if got := isNumericDocumentURL(tc.raw); got != tc.want {
+			t.Errorf("isNumericDocumentURL(%q) = %v, want %v", tc.raw, got, tc.want)
+		}
+	}
+}
+
+func TestResolveNumericDocumentURL(t *testing.T) {
+	t.Run("relative and absolute redirects rewrite www to docs host and strip trailing slash", func(t *testing.T) {
+		tests := []struct {
+			name     string
+			input    string
+			location string
+			want     string
+		}{
+			{
+				name:     "relative 302",
+				input:    "https://www.volcengine.com/docs/6349/74830",
+				location: "/docs/torch-object-storage/getting-started/",
+				want:     "https://docs.volcengine.com/docs/torch-object-storage/getting-started",
+			},
+			{
+				name:     "absolute 301",
+				input:    "https://www.volcengine.com/docs/6349/74830/",
+				location: "https://www.volcengine.com/docs/torch-object-storage/overview/?lang=zh#s",
+				want:     "https://www.volcengine.com/docs/torch-object-storage/overview",
+			},
+			{
+				name:     "single hop stops without following second redirect",
+				input:    "https://www.volcengine.com/docs/6349/74830",
+				location: "/docs/6349/99999/",
+				want:     "https://docs.volcengine.com/docs/6349/99999",
+			},
+		}
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				calls := 0
+				var gotHost, gotPath, gotUA string
+				doer := doerFunc(func(req *http.Request) (*http.Response, error) {
+					calls++
+					gotHost = req.URL.Host
+					gotPath = req.URL.Path
+					gotUA = req.Header.Get("User-Agent")
+					return &http.Response{
+						StatusCode: http.StatusFound,
+						Header:     http.Header{"Location": []string{tc.location}},
+						Body:       io.NopCloser(strings.NewReader("")),
+					}, nil
+				})
+				m := newModule(doer, "https://api.example.com", "test-ua", fixedClientID)
+				got, err := m.resolveNumericDocumentURL(context.Background(), tc.input)
+				if err != nil {
+					t.Fatalf("resolveNumericDocumentURL error = %v", err)
+				}
+				if got != tc.want {
+					t.Fatalf("resolved = %q, want %q", got, tc.want)
+				}
+				if calls != 1 {
+					t.Fatalf("redirect calls = %d, want 1", calls)
+				}
+				if gotHost != "docs.volcengine.com" || gotUA != "test-ua" || !strings.HasPrefix(gotPath, "/docs/6349/74830") {
+					t.Fatalf("request host=%q path=%q ua=%q", gotHost, gotPath, gotUA)
+				}
+			})
+		}
+	})
+
+	t.Run("rejects non-redirect, missing location, and invalid redirect targets", func(t *testing.T) {
+		tests := []struct {
+			name     string
+			status   int
+			location string
+			wantErr  string
+		}{
+			{name: "200 OK", status: http.StatusOK, wantErr: "expected redirect, got HTTP 200"},
+			{name: "404 Not Found", status: http.StatusNotFound, wantErr: "expected redirect, got HTTP 404"},
+			{name: "missing location", status: http.StatusFound, location: "", wantErr: "no Location header"},
+			{name: "disallowed host", status: http.StatusFound, location: "https://evil.example.com/docs/tos/a", wantErr: "document URL must use"},
+			{name: "disallowed path", status: http.StatusFound, location: "https://docs.volcengine.com/other/page", wantErr: "must contain a /docs/... path"},
+			{name: "empty docs path", status: http.StatusFound, location: "/docs///", wantErr: "must contain a /docs/... path"},
+		}
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				doer := doerFunc(func(*http.Request) (*http.Response, error) {
+					hdr := http.Header{}
+					if tc.location != "" {
+						hdr.Set("Location", tc.location)
+					}
+					return &http.Response{
+						StatusCode: tc.status,
+						Header:     hdr,
+						Body:       io.NopCloser(strings.NewReader("")),
+					}, nil
+				})
+				m := newModule(doer, "https://api.example.com", "ua", fixedClientID)
+				_, err := m.resolveNumericDocumentURL(context.Background(), "https://www.volcengine.com/docs/6349/74830")
+				if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
+					t.Fatalf("error = %v, want substring %q", err, tc.wantErr)
+				}
+			})
+		}
+	})
+
+	t.Run("withoutRedirects enforces single hop on real http.Client", func(t *testing.T) {
+		var redirectRequests int32
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			atomic.AddInt32(&redirectRequests, 1)
+			http.Redirect(w, r, "/docs/second-hop", http.StatusFound)
+		}))
+		defer server.Close()
+
+		client := withoutRedirects(server.Client())
+		req, _ := http.NewRequest(http.MethodGet, server.URL+"/docs/6349/74830", nil)
+		resp, err := client.Do(req)
+		if err != nil {
+			t.Fatalf("Do: %v", err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusFound || atomic.LoadInt32(&redirectRequests) != 1 {
+			t.Fatalf("status=%d requests=%d, want 302 and 1", resp.StatusCode, redirectRequests)
+		}
+	})
+
+	t.Run("Fetch resolves numeric URL then calls v2 fetch with normalized slug", func(t *testing.T) {
+		var fetchedURL string
+		doer := doerFunc(func(req *http.Request) (*http.Response, error) {
+			if req.Method == http.MethodGet {
+				if req.URL.Host != "docs.volcengine.com" || req.URL.Path != "/docs/6349/74830" {
+					t.Fatalf("unexpected redirect request %s", req.URL)
+				}
+				return &http.Response{
+					StatusCode: http.StatusFound,
+					Header:     http.Header{"Location": []string{"/docs/torch-object-storage/getting-started/"}},
+					Body:       io.NopCloser(strings.NewReader("")),
+				}, nil
+			}
+			var payload struct {
+				URL string `json:"url"`
+			}
+			if err := json.NewDecoder(req.Body).Decode(&payload); err != nil {
+				t.Fatal(err)
+			}
+			fetchedURL = payload.URL
+			body := `{"request_id":"req-1","url":"https://docs.volcengine.com/docs/torch-object-storage/getting-started/","title":"TOS","content":"hello","total_length":5,"start_index":0,"end_index":5,"truncated":false}`
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header:     http.Header{"Content-Type": []string{"application/json"}},
+				Body:       io.NopCloser(strings.NewReader(body)),
+			}, nil
+		})
+		m := newModule(doer, "https://api.example.com", "ua", fixedClientID)
+		res, err := m.Fetch(context.Background(), FetchOptions{
+			URL:       "https://www.volcengine.com/docs/6349/74830/",
+			MaxLength: 100,
+		})
+		if err != nil {
+			t.Fatalf("Fetch: %v", err)
+		}
+		wantURL := "https://docs.volcengine.com/docs/torch-object-storage/getting-started"
+		if fetchedURL != wantURL || res.URL != wantURL || res.Content != "hello" {
+			t.Fatalf("fetchedURL=%q res=%#v", fetchedURL, res)
+		}
+	})
+}
+
+func TestFetchNotFoundPreservesStartIndexAndDistinguishesOtherErrors(t *testing.T) {
+	t.Run("404 not_found returns empty success preserving StartIndex", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			w.WriteHeader(http.StatusNotFound)
+			io.WriteString(w, `{"request_id":"req-404","error":{"code":"not_found","message":"article missing"}}`)
+		}))
+		defer server.Close()
+
+		res, err := newModule(server.Client(), server.URL, "ua", fixedClientID).Fetch(context.Background(), FetchOptions{
+			URL:        "https://docs.volcengine.com/docs/tos/missing/",
+			StartIndex: 120,
+			MaxLength:  500,
+		})
+		if err != nil {
+			t.Fatalf("Fetch error = %v, want nil", err)
+		}
+		if res.HasContent || res.Content != "" || res.HasMore || res.NextStartIndex != nil ||
+			res.RequestID != "req-404" || res.StartIndex != 120 ||
+			res.URL != "https://docs.volcengine.com/docs/tos/missing" {
+			t.Fatalf("not_found result = %#v", res)
+		}
+	})
+
+	t.Run("other 404 and 4xx error codes return UpstreamError", func(t *testing.T) {
+		cases := []struct {
+			name   string
+			status int
+			code   string
+		}{
+			{name: "404 route_not_found", status: http.StatusNotFound, code: "route_not_found"},
+			{name: "400 invalid_request", status: http.StatusBadRequest, code: "invalid_request"},
+			{name: "429 rate_limited", status: http.StatusTooManyRequests, code: "rate_limited"},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+					w.WriteHeader(tc.status)
+					fmt.Fprintf(w, `{"request_id":"req-err","error":{"code":%q,"message":"failed"}}`, tc.code)
+				}))
+				defer server.Close()
+
+				_, err := newModule(server.Client(), server.URL, "ua", fixedClientID).Fetch(context.Background(), FetchOptions{
+					URL:       "https://docs.volcengine.com/docs/tos/article",
+					MaxLength: 100,
+				})
+				var upstream *UpstreamError
+				if !errors.As(err, &upstream) {
+					t.Fatalf("error = %v, want *UpstreamError", err)
+				}
+				if upstream.Code != tc.code || upstream.HTTPStatus != tc.status {
+					t.Fatalf("upstream = %#v, want status=%d code=%q", upstream, tc.status, tc.code)
+				}
+			})
+		}
+	})
+}
+
+func TestFetchDocumentPageProtocolValidation(t *testing.T) {
+	tests := []struct {
+		name    string
+		body    string
+		wantErr string
+	}{
+		{name: "missing content", body: `{"total_length":5,"start_index":0,"end_index":5,"truncated":false}`, wantErr: "missing required fields"},
+		{name: "missing total_length", body: `{"content":"a","start_index":0,"end_index":1,"truncated":false}`, wantErr: "missing required fields"},
+		{name: "missing start_index", body: `{"content":"a","total_length":1,"end_index":1,"truncated":false}`, wantErr: "missing required fields"},
+		{name: "missing end_index", body: `{"content":"a","total_length":1,"start_index":0,"truncated":false}`, wantErr: "missing required fields"},
+		{name: "missing truncated", body: `{"content":"a","total_length":1,"start_index":0,"end_index":1}`, wantErr: "missing required fields"},
+		{name: "negative start", body: `{"content":"a","total_length":5,"start_index":-1,"end_index":1,"truncated":true}`, wantErr: "invalid fetch range"},
+		{name: "start greater than total", body: `{"content":"","total_length":5,"start_index":6,"end_index":6,"truncated":false}`, wantErr: "invalid fetch range"},
+		{name: "end less than start", body: `{"content":"","total_length":5,"start_index":3,"end_index":2,"truncated":false}`, wantErr: "invalid fetch range"},
+		{name: "end greater than total", body: `{"content":"abc","total_length":5,"start_index":0,"end_index":6,"truncated":false}`, wantErr: "invalid fetch range"},
+		{name: "truncated with zero progress", body: `{"content":"","total_length":5,"start_index":2,"end_index":2,"truncated":true}`, wantErr: "invalid continuation range"},
+		{name: "truncated at total", body: `{"content":"abcde","total_length":5,"start_index":0,"end_index":5,"truncated":true}`, wantErr: "invalid continuation range"},
+		{name: "not truncated before total", body: `{"content":"ab","total_length":5,"start_index":0,"end_index":2,"truncated":false}`, wantErr: "truncated=false but end=2 total=5"},
+		{name: "invalid response URL", body: `{"url":"https://evil.example.com/docs/a","content":"a","total_length":1,"start_index":0,"end_index":1,"truncated":false}`, wantErr: "invalid response URL"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				io.WriteString(w, tc.body)
+			}))
+			defer server.Close()
+
+			m := newModule(server.Client(), server.URL, "ua", fixedClientID)
+			_, _, err := m.fetchDocumentPage(context.Background(), fetchPageRequest{
+				url:        "https://docs.volcengine.com/docs/tos/article",
+				startIndex: 0,
+				maxLength:  10,
+				clientID:   "cid",
+			})
+			if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
+				t.Fatalf("error = %v, want substring %q", err, tc.wantErr)
+			}
+		})
+	}
+}
+
+func TestFetchDocumentPrefixCacheInvalidationAndTimeout(t *testing.T) {
+	t.Run("sequential pagination reuses cached prefix with O(N) requests", func(t *testing.T) {
+		article := "```html\n<b>inside</b>\n```\n正文 <b>加粗</b> &amp; <id> 结束"
+		runes := []rune(article)
+		total := len(runes)
+		var requestCount int32
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			atomic.AddInt32(&requestCount, 1)
+			var payload struct {
+				URL        string `json:"url"`
+				StartIndex int    `json:"start_index"`
+				MaxLength  int    `json:"max_length"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+				t.Fatal(err)
+			}
+			end := payload.StartIndex + payload.MaxLength
+			if end > total {
+				end = total
+			}
+			_ = json.NewEncoder(w).Encode(map[string]interface{}{
+				"request_id":   "req",
+				"url":          payload.URL,
+				"title":        "缓存测试",
+				"content":      string(runes[payload.StartIndex:end]),
+				"total_length": total,
+				"start_index":  payload.StartIndex,
+				"end_index":    end,
+				"truncated":    end < total,
+			})
+		}))
+		defer server.Close()
+
+		m := newModule(server.Client(), server.URL, "ua", fixedClientID)
+		var combined strings.Builder
+		pages := 0
+		for start := 0; ; {
+			res, err := m.Fetch(context.Background(), FetchOptions{
+				URL:        "https://docs.volcengine.com/docs/tos/cached",
+				StartIndex: start,
+				MaxLength:  7,
+			})
+			if err != nil {
+				t.Fatalf("Fetch(start=%d): %v", start, err)
+			}
+			pages++
+			combined.WriteString(res.Content)
+			if !res.HasMore {
+				break
+			}
+			start = *res.NextStartIndex
+		}
+		if int(atomic.LoadInt32(&requestCount)) != pages {
+			t.Fatalf("upstream requests = %d, want %d (1 per page with prefix cache)", requestCount, pages)
+		}
+		if got, want := combined.String(), cleanMarkdownPage(article); got != want {
+			t.Fatalf("combined = %q, want %q", got, want)
+		}
+	})
+
+	t.Run("partial cache hit fetches only missing gap", func(t *testing.T) {
+		article := "0123456789abcdefghijKLMNO"
+		runes := []rune(article)
+		total := len(runes)
+		var starts []int
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			var payload struct {
+				URL        string `json:"url"`
+				StartIndex int    `json:"start_index"`
+				MaxLength  int    `json:"max_length"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&payload)
+			starts = append(starts, payload.StartIndex)
+			end := payload.StartIndex + payload.MaxLength
+			if end > total {
+				end = total
+			}
+			_ = json.NewEncoder(w).Encode(map[string]interface{}{
+				"request_id":   "req",
+				"url":          payload.URL,
+				"content":      string(runes[payload.StartIndex:end]),
+				"total_length": total,
+				"start_index":  payload.StartIndex,
+				"end_index":    end,
+				"truncated":    end < total,
+			})
+		}))
+		defer server.Close()
+
+		m := newModule(server.Client(), server.URL, "ua", fixedClientID)
+		if _, err := m.Fetch(context.Background(), FetchOptions{
+			URL: "https://docs.volcengine.com/docs/tos/gap", StartIndex: 0, MaxLength: 10,
+		}); err != nil {
+			t.Fatal(err)
+		}
+		// Jump to start=20: prefix [0,10) is cached, so only [10,20) should be fetched.
+		if _, err := m.Fetch(context.Background(), FetchOptions{
+			URL: "https://docs.volcengine.com/docs/tos/gap", StartIndex: 20, MaxLength: 5,
+		}); err != nil {
+			t.Fatal(err)
+		}
+		wantStarts := []int{0, 20, 10}
+		if !reflect.DeepEqual(starts, wantStarts) {
+			t.Fatalf("fetched start indices = %v, want %v", starts, wantStarts)
+		}
+	})
+
+	t.Run("totalLength change invalidates cache and reports protocol error on mismatch", func(t *testing.T) {
+		articleURL := "https://docs.volcengine.com/docs/tos/changing"
+		mode := "initial"
+		var prefixRequests int32
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			var payload struct {
+				StartIndex int `json:"start_index"`
+				MaxLength  int `json:"max_length"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&payload)
+			switch mode {
+			case "initial":
+				_ = json.NewEncoder(w).Encode(map[string]interface{}{
+					"url": articleURL, "content": "0123456789", "total_length": 20,
+					"start_index": 0, "end_index": 10, "truncated": true,
+				})
+			case "changed_consistent":
+				if payload.StartIndex == 0 {
+					atomic.AddInt32(&prefixRequests, 1)
+					_ = json.NewEncoder(w).Encode(map[string]interface{}{
+						"url": articleURL, "content": "ABCDEFGHIJ", "total_length": 25,
+						"start_index": 0, "end_index": 10, "truncated": true,
+					})
+					return
+				}
+				_ = json.NewEncoder(w).Encode(map[string]interface{}{
+					"url": articleURL, "content": "KLMNO", "total_length": 25,
+					"start_index": 10, "end_index": 15, "truncated": true,
+				})
+			case "changed_mid_prefix":
+				if payload.StartIndex == 0 {
+					_ = json.NewEncoder(w).Encode(map[string]interface{}{
+						"url": articleURL, "content": "0123456789", "total_length": 20,
+						"start_index": 0, "end_index": 10, "truncated": true,
+					})
+					return
+				}
+				_ = json.NewEncoder(w).Encode(map[string]interface{}{
+					"url": articleURL, "content": "KLMNO", "total_length": 30,
+					"start_index": 10, "end_index": 15, "truncated": true,
+				})
+			}
+		}))
+		defer server.Close()
+
+		m := newModule(server.Client(), server.URL, "ua", fixedClientID)
+		if _, err := m.Fetch(context.Background(), FetchOptions{URL: articleURL, StartIndex: 0, MaxLength: 10}); err != nil {
+			t.Fatal(err)
+		}
+
+		// Total length changed from 20 -> 25: cache entry invalidated and prefix refetched.
+		mode = "changed_consistent"
+		res, err := m.Fetch(context.Background(), FetchOptions{URL: articleURL, StartIndex: 10, MaxLength: 5})
+		if err != nil {
+			t.Fatalf("Fetch after consistent resize: %v", err)
+		}
+		if res.Content != "KLMNO" || atomic.LoadInt32(&prefixRequests) != 1 {
+			t.Fatalf("res=%#v prefixRequests=%d, want 1", res, prefixRequests)
+		}
+
+		// Prefix disagrees with page's total_length (20 != 30): invalidate cache & return protocol error.
+		mode = "changed_mid_prefix"
+		_, err = m.Fetch(context.Background(), FetchOptions{URL: articleURL, StartIndex: 10, MaxLength: 5})
+		if err == nil || !strings.Contains(err.Error(), "document length changed during pagination") {
+			t.Fatalf("error = %v, want document length changed", err)
+		}
+		if _, _, hit := m.prefixCache.getPrefix(articleURL, 10, 25); hit {
+			t.Fatalf("stale cache entry was not invalidated after length mismatch")
+		}
+	})
+
+	t.Run("prefix protocol range errors and total timeout budget", func(t *testing.T) {
+		articleURL := "https://docs.volcengine.com/docs/tos/prefix-err"
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			var payload struct {
+				StartIndex int `json:"start_index"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&payload)
+			if payload.StartIndex == 0 {
+				// Invalid prefix range: returns start_index=1 when 0 was requested.
+				_ = json.NewEncoder(w).Encode(map[string]interface{}{
+					"url": articleURL, "content": "abc", "total_length": 20,
+					"start_index": 1, "end_index": 4, "truncated": true,
+				})
+				return
+			}
+		}))
+		defer server.Close()
+
+		m := newModule(server.Client(), server.URL, "ua", fixedClientID)
+		_, err := m.fetchDocumentPrefix(context.Background(), prefixFetchRequest{
+			url: articleURL, targetEnd: 10, expectedTotal: 20, clientID: "cid",
+		})
+		if err == nil || !strings.Contains(err.Error(), "invalid prefix range") {
+			t.Fatalf("error = %v, want invalid prefix range", err)
+		}
+
+		slowServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			select {
+			case <-time.After(150 * time.Millisecond):
+			case <-r.Context().Done():
+				return
+			}
+			_ = json.NewEncoder(w).Encode(map[string]interface{}{
+				"url": articleURL, "content": "a", "total_length": 100,
+				"start_index": 0, "end_index": 1, "truncated": true,
+			})
+		}))
+		defer slowServer.Close()
+
+		slowModule := newModule(slowServer.Client(), slowServer.URL, "ua", fixedClientID)
+		slowModule.prefixTimeout = 40 * time.Millisecond
+		_, err = slowModule.fetchDocumentPrefix(context.Background(), prefixFetchRequest{
+			url: articleURL, targetEnd: 50, expectedTotal: 100, clientID: "cid",
+		})
+		if !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("error = %v, want context.DeadlineExceeded", err)
+		}
+	})
+
+	t.Run("prefix cache bounds, TTL expiration, and concurrency", func(t *testing.T) {
+		now := time.Date(2026, 12, 29, 10, 0, 0, 0, time.UTC)
+		cache := newDocPrefixCache(2, 10, 5*time.Minute, func() time.Time { return now })
+
+		cache.store(prefixCacheChunk{url: "u1", start: 0, end: 4, total: 20, content: "aaaa"})
+		now = now.Add(time.Second)
+		cache.store(prefixCacheChunk{url: "u2", start: 0, end: 4, total: 20, content: "bbbb"})
+		now = now.Add(time.Second)
+		cache.store(prefixCacheChunk{url: "u3", start: 0, end: 4, total: 20, content: "cccc"}) // exceeds maxEntries=2 and maxBytes=10 -> evicts u1
+
+		if _, _, ok := cache.getPrefix("u1", 4, 20); ok {
+			t.Fatal("expected oldest entry u1 to be evicted")
+		}
+		if got, end, ok := cache.getPrefix("u3", 4, 20); !ok || got != "cccc" || end != 4 {
+			t.Fatalf("u3 = (%q, %d, %v)", got, end, ok)
+		}
+
+		now = now.Add(6 * time.Minute)
+		if _, _, ok := cache.getPrefix("u3", 4, 20); ok {
+			t.Fatal("expected expired entry u3 to be evicted after TTL")
+		}
+
+		// Oversized single entry is not retained.
+		cache.store(prefixCacheChunk{url: "big", start: 0, end: 12, total: 12, content: "123456789012"})
+		if _, _, ok := cache.getPrefix("big", 12, 12); ok {
+			t.Fatal("expected oversized entry not to be cached")
+		}
+
+		// Concurrent access must remain race-free and bounded.
+		concurrentCache := newDocPrefixCache(16, 4<<20, 5*time.Minute, time.Now)
+		var wg sync.WaitGroup
+		for i := 0; i < 8; i++ {
+			wg.Add(1)
+			go func(id int) {
+				defer wg.Done()
+				key := fmt.Sprintf("https://docs.volcengine.com/docs/tos/doc-%d", id)
+				concurrentCache.store(prefixCacheChunk{url: key, start: 0, end: 5, total: 20, content: "hello"})
+				concurrentCache.store(prefixCacheChunk{url: key, start: 5, end: 10, total: 20, content: "world"})
+				_, _, _ = concurrentCache.getPrefix(key, 10, 20)
+				_, _, _ = concurrentCache.getRange(key, 5, 5, 20)
+			}(i)
+		}
+		wg.Wait()
+	})
+}
+
+func TestCleanMarkdownPreservesUnclosedAnglesAndPlaceholders(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		want  string
+	}{
+		{name: "unclosed less-than comparison", input: "if a<b then ok", want: "if a<b then ok"},
+		{name: "chinese comparisons", input: "当 x<y 且 y<z 时执行", want: "当 x<y 且 y<z 时执行"},
+		{name: "unclosed comparison before blank line", input: "if a<b then ok\n\nnext", want: "if a<b then ok\n\nnext"},
+		{name: "unclosed comparison before inline code", input: "if a<b then `ok`", want: "if a<b then `ok`"},
+		{name: "unclosed placeholder tag", input: "use <bucket-name", want: "use <bucket-name"},
+		{name: "chinese boolean comparison not treated as b tag", input: "当 a<b 且 c>d 时执行", want: "当 a<b 且 c>d 时执行"},
+		{name: "logical and comparison not treated as b tag", input: "a<b && c>d", want: "a<b && c>d"},
+		{name: "title placeholder does not trigger RCDATA", input: "设置 <title> 字段后，<b>加粗</b> 文本", want: "设置 <title> 字段后，加粗 文本"},
+		{
+			name:  "placeholder tags excluded from whitelist are preserved",
+			input: "<id> <name> <type> <value> <action> <method> <target> <content> <size> <list> <pattern> <default> <min> <max> <lang> <scope> <kind> <start> <step> <open> <src> <href> <rel> <width> <height> <title> <param> <object> <source> <header> <input> <output> <command> <data> <time>",
+			want:  "<id> <name> <type> <value> <action> <method> <target> <content> <size> <list> <pattern> <default> <min> <max> <lang> <scope> <kind> <start> <step> <open> <src> <href> <rel> <width> <height> <title> <param> <object> <source> <header> <input> <output> <command> <data> <time>",
+		},
+		{name: "br variants and closing br", input: "a<br>b<br/>c<br />d</br>e", want: "a b c de"},
+		{name: "unclosed comment preserved", input: "before <!-- unclosed comment", want: "before <!-- unclosed comment"},
+		{name: "unclosed doctype preserved", input: "before <!DOCTYPE html", want: "before <!DOCTYPE html"},
+		{name: "unclosed script does not swallow body", input: "before <script><b>bold</b> tail\n\n<i>after</i>", want: "before <b>bold</b> tail\n\nafter"},
+		{name: "paired style preserves rawtext", input: "a <style>.c { content: '&amp;'; }</style> b", want: "a .c { content: '&amp;'; } b"},
+		{name: "valid whitelisted tag with attributes stripped", input: `<a href="https://example.com?x=1&y=2" data-id="a>b">link</a>`, want: "link"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := cleanMarkdown(tc.input); got != tc.want {
+				t.Fatalf("cleanMarkdown(%q) = %q, want %q", tc.input, got, tc.want)
+			}
+			// Verify all 2-page split boundaries and 1-rune streaming match cleanMarkdownPage.
+			wantPage := cleanMarkdownPage(tc.input)
+			runes := []rune(tc.input)
+			for split := 0; split <= len(runes); split++ {
+				firstRaw := string(runes[:split])
+				secondRaw := string(runes[split:])
+				got := cleanMarkdownPageWithPrefix("", firstRaw, true) + cleanMarkdownPageWithPrefix(firstRaw, secondRaw, false)
+				if got != wantPage {
+					t.Fatalf("split=%d (%q | %q): got %q, want %q", split, firstRaw, secondRaw, got, wantPage)
+				}
+			}
+			var streamed strings.Builder
+			for i := 0; i < len(runes); i++ {
+				streamed.WriteString(cleanMarkdownPageWithPrefix(string(runes[:i]), string(runes[i:i+1]), i+1 < len(runes)))
+			}
+			if got := streamed.String(); got != wantPage {
+				t.Fatalf("1-rune streamed = %q, want %q", got, wantPage)
+			}
+		})
+	}
+}
+
+func TestCleanMarkdownUnclosedBacktickWithHTMLPagination(t *testing.T) {
+	t.Run("pure cleaner never emits mangled tags across split boundaries", func(t *testing.T) {
+		cases := []struct {
+			name      string
+			input     string
+			forbidden []string
+		}{
+			{
+				name:      "bold tag after unclosed backtick",
+				input:     "before ` unmatched <b>bold</b> &amp; tail",
+				forbidden: []string{"<bbold", "bold</b ", "&am;"},
+			},
+			{
+				name:      "br tag after unclosed backtick",
+				input:     "before ` unmatched first<br>second",
+				forbidden: []string{"<br second", "<b second"},
+			},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				runes := []rune(tc.input)
+				for split := 0; split <= len(runes); split++ {
+					firstRaw := string(runes[:split])
+					secondRaw := string(runes[split:])
+					got := cleanMarkdownPageWithPrefix("", firstRaw, true) + cleanMarkdownPageWithPrefix(firstRaw, secondRaw, false)
+					for _, bad := range tc.forbidden {
+						if strings.Contains(got, bad) {
+							t.Fatalf("split=%d (%q | %q): output %q contains mangled fragment %q", split, firstRaw, secondRaw, got, bad)
+						}
+					}
+					if !strings.Contains(got, "before ` unmatched ") {
+						t.Fatalf("split=%d: lost leading text in %q", split, got)
+					}
+				}
+			})
+		}
+		// Specific boundary regression assertions.
+		gotBold := cleanMarkdownPageWithPrefix("", "before ` unmatched <b", true) +
+			cleanMarkdownPageWithPrefix("before ` unmatched <b", ">bold</b> &amp; tail", false)
+		if gotBold != "before ` unmatched bold & tail" {
+			t.Fatalf("split at <b = %q, want %q", gotBold, "before ` unmatched bold & tail")
+		}
+		gotBR := cleanMarkdownPageWithPrefix("", "before ` unmatched first<br", true) +
+			cleanMarkdownPageWithPrefix("before ` unmatched first<br", ">second", false)
+		if gotBR != "before ` unmatched first second" {
+			t.Fatalf("split at <br = %q, want %q", gotBR, "before ` unmatched first second")
+		}
+	})
+
+	t.Run("Fetch lookahead resolves unclosed backticks vs paired inline code cleanly", func(t *testing.T) {
+		articles := []struct {
+			name    string
+			content string
+		}{
+			{name: "unclosed backtick with bold br and entity", content: "before ` unmatched <b>bold</b> first<br>second &amp; tail"},
+			{name: "unclosed backtick followed by blank line", content: "before ` unmatched <b>bold</b>\n\n<i>next</i> &amp; <id>"},
+			{name: "paired cross-page inline code with HTML", content: "before `code <b>keep</b> first<br>second` after <b>strip</b> &amp;"},
+		}
+		for _, tc := range articles {
+			t.Run(tc.name, func(t *testing.T) {
+				runes := []rune(tc.content)
+				total := len(runes)
+				want := cleanMarkdownPage(tc.content)
+				server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					var payload struct {
+						URL        string `json:"url"`
+						StartIndex int    `json:"start_index"`
+						MaxLength  int    `json:"max_length"`
+					}
+					if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+						t.Fatal(err)
+					}
+					start := payload.StartIndex
+					if start > total {
+						start = total
+					}
+					end := start + payload.MaxLength
+					if end > total {
+						end = total
+					}
+					_ = json.NewEncoder(w).Encode(map[string]interface{}{
+						"request_id":   "req",
+						"url":          payload.URL,
+						"title":        "doc",
+						"content":      string(runes[start:end]),
+						"total_length": total,
+						"start_index":  start,
+						"end_index":    end,
+						"truncated":    end < total,
+					})
+				}))
+				defer server.Close()
+
+				for _, chunkSize := range []int{1, 2, 3, 5, 11, 29} {
+					m := newModule(server.Client(), server.URL, "ua", fixedClientID)
+					var combined bytes.Buffer
+					for start := 0; ; {
+						res, err := m.Fetch(context.Background(), FetchOptions{
+							URL:        "https://docs.volcengine.com/docs/tos/backtick",
+							StartIndex: start,
+							MaxLength:  chunkSize,
+						})
+						if err != nil {
+							t.Fatalf("chunkSize=%d start=%d: %v", chunkSize, start, err)
+						}
+						combined.WriteString(res.Content)
+						if !res.HasMore {
+							break
+						}
+						start = *res.NextStartIndex
+					}
+					if got := combined.String(); got != want {
+						t.Fatalf("chunkSize=%d combined=%q, want %q", chunkSize, got, want)
+					}
+				}
+			})
+		}
+	})
 }
 
 func (d *countingDoer) Do(*http.Request) (*http.Response, error) {

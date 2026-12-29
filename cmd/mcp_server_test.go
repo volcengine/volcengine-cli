@@ -241,6 +241,18 @@ func TestMCPSearchDocsDefaultsSchemaAndAnnotations(t *testing.T) {
 			t.Errorf("search_docs schema missing %q: %s", name, tool.RawInputSchema)
 		}
 	}
+	if _, exists := schema.Properties["service_codes"]; exists {
+		t.Fatalf("search_docs schema must not expose service_codes: %s", tool.RawInputSchema)
+	}
+	var limitProp struct {
+		Maximum float64 `json:"maximum"`
+	}
+	if err := json.Unmarshal(schema.Properties["limit"], &limitProp); err != nil {
+		t.Fatalf("decode search_docs limit schema: %v", err)
+	}
+	if limitProp.Maximum != 50 {
+		t.Fatalf("search_docs limit.maximum = %v, want 50", limitProp.Maximum)
+	}
 	if fmt.Sprint(schema.Required) != "[query]" {
 		t.Fatalf("search_docs required fields = %v, want [query]", schema.Required)
 	}
@@ -295,17 +307,22 @@ func TestMCPSearchDocsForwardsOptionsAndReturnsToolErrors(t *testing.T) {
 		want      string
 	}{
 		{name: "missing query", arguments: map[string]interface{}{}, want: "query is required"},
+		{name: "unsupported service_codes", arguments: map[string]interface{}{"query": "q", "service_codes": []interface{}{"tos"}}, want: "service_codes is no longer supported"},
 		{name: "fractional limit", arguments: map[string]interface{}{"query": "q", "limit": 1.5}, want: "limit must be an integer"},
 		{name: "non-positive limit", arguments: map[string]interface{}{"query": "q", "limit": float64(0)}, want: "limit must be a positive integer"},
 		{name: "non-positive snippet length", arguments: map[string]interface{}{"query": "q", "snippet_length": float64(-1)}, want: "snippet_length must be a positive integer"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
+			beforeCalls := docsModule.searchCalls
 			result, err := handler(context.Background(), &protocol.CallToolRequest{Arguments: test.arguments})
 			if err != nil || !result.IsError {
 				t.Fatalf("result = %#v, error = %v", result, err)
 			}
 			if len(result.Content) != 1 || !strings.Contains(result.Content[0].(*protocol.TextContent).Text, test.want) {
 				t.Fatalf("content = %#v, want error containing %q", result.Content, test.want)
+			}
+			if docsModule.searchCalls != beforeCalls {
+				t.Fatalf("invalid arguments still called Search: %d -> %d", beforeCalls, docsModule.searchCalls)
 			}
 		})
 	}
@@ -348,6 +365,15 @@ func TestMCPFetchDocsDefaultsSchemaAndAnnotations(t *testing.T) {
 		if _, ok := schema.Properties[name]; !ok {
 			t.Errorf("fetch_docs schema missing %q: %s", name, tool.RawInputSchema)
 		}
+	}
+	var maxLengthProp struct {
+		Maximum float64 `json:"maximum"`
+	}
+	if err := json.Unmarshal(schema.Properties["max_length"], &maxLengthProp); err != nil {
+		t.Fatalf("decode fetch_docs max_length schema: %v", err)
+	}
+	if maxLengthProp.Maximum != 30000 {
+		t.Fatalf("fetch_docs max_length.maximum = %v, want 30000", maxLengthProp.Maximum)
 	}
 	if fmt.Sprint(schema.Required) != "[url]" {
 		t.Fatalf("fetch_docs required fields = %v, want [url]", schema.Required)
