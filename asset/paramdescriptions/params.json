@@ -7530,13 +7530,15 @@
         },
         "AddOrganizationMember": {
           "Role": {
-            "description_cn": "默认参数描述",
+            "description_cn": "企业角色标识，取值为 organization_admin，表示企业管理员。",
             "description_en": "Default parameter description",
+            "example_cn": "organization_admin",
             "requirement": "required"
           },
           "UserId": {
-            "description_cn": "默认参数描述",
+            "description_cn": "当前企业用户池中的用户 ID。",
             "description_en": "Default parameter description",
+            "example_cn": "uid-98765****",
             "requirement": "required"
           }
         },
@@ -7624,51 +7626,51 @@
         },
         "AddUsersToGroup": {
           "GroupId": {
-            "description_cn": "目标组织ID",
+            "description_cn": "目标用户组 ID。",
             "description_en": "Target organization ID",
-            "example_cn": "test-group-uid",
+            "example_cn": "grp-4837****",
             "example_en": "test-group-uid",
             "requirement": "required"
           },
           "UserIds": {
-            "description_cn": "要添加到组织的用户ID列表，单次请求支持1-100个用户",
+            "description_cn": "本批处理的用户 ID，支持 1～100 个。Query 参数按 UserIds.1、UserIds.2 顺序编号。",
             "description_en": "List of user IDs to add to the organization; each request supports 1–100 users",
-            "example_cn": "[\"test-user-uid\"]",
+            "example_cn": "[\"uid-98765****\"]",
             "requirement": "required"
           },
           "UserIds.N": {
-            "description_cn": "要添加到组织的用户ID列表，单次请求支持1-100个用户",
+            "description_cn": "本批处理的用户 ID，支持 1～100 个。Query 参数按 UserIds.1、UserIds.2 顺序编号。",
             "description_en": "List of user IDs to add to the organization; each request supports 1–100 users",
-            "example_cn": "[\"test-user-uid\"]",
+            "example_cn": "[\"uid-98765****\"]",
             "requirement": "required"
           },
           "UserPoolId": {
-            "description_cn": "用户池唯一标识符",
+            "description_cn": "用户池 ID。省略时使用当前账号的默认用户池。",
             "description_en": "User pool unique identifier",
             "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
             "example_en": "test-userpool-uid",
-            "requirement": "required"
+            "requirement": "optional"
           }
         },
         "AddWorkspaceMember": {
           "Role": {
-            "description_cn": "Workspace 预置角色 Key",
+            "description_cn": "工作空间角色标识，取值如下。\n- global_admin：全局管理员。\n- system_admin：系统管理员。\n- workspace_admin：工作空间管理员。\n- workspace_developer：工作空间开发者。\n- workspace_user：工作空间普通用户。",
             "description_en": "Workspace preset role key",
             "example_cn": "workspace_developer",
             "example_en": "workspace_developer",
             "requirement": "required"
           },
           "UserId": {
-            "description_cn": "标准 User ID",
+            "description_cn": "用户在身份认证用户池中的唯一 ID。",
             "description_en": "Standard User ID",
-            "example_cn": "user_01HX7Y2Z",
+            "example_cn": "uid-98765****",
             "example_en": "user_01HX7Y2Z",
             "requirement": "required"
           },
           "WorkspaceId": {
-            "description_cn": "Workspace ID",
+            "description_cn": "工作空间 ID。",
             "description_en": "Workspace ID",
-            "example_cn": "ws_01HX7Y2Z",
+            "example_cn": "ws-73480012****",
             "example_en": "ws_01HX7Y2Z",
             "requirement": "required"
           }
@@ -8188,35 +8190,36 @@
         },
         "BatchUpdateWorkspaceMembers": {
           "Operations": {
-            "description_cn": "批量操作；同一批内 UserId 不得重复",
+            "description_cn": "要执行的成员操作列表，每批 1～1000 项，同一用户 ID 只能出现一次。",
             "description_en": "Batch operation; UserId must not be duplicated within the same batch",
+            "example_cn": "[{\"Operation\":\"create\",\"Role\":\"workspace_developer\",\"UserId\":\"uid-98765****\"}]",
             "requirement": "required"
           },
           "Operations.Operation": {
-            "description_cn": "操作类型：create、update 或 delete",
+            "description_cn": "成员操作类型，取值如下。\n- create：创建新绑定，已有绑定时返回冲突。\n- update：修改已有绑定的角色。\n- delete：移除已有绑定。",
             "description_en": "Operation type: create, update, or delete",
             "example_cn": "create",
             "example_en": "create",
             "requirement": "required"
           },
           "Operations.Role": {
-            "description_cn": "create、update 时必填；delete 时忽略",
+            "description_cn": "操作为 create 或 update 时必须指定角色；操作为 delete 时忽略此字段。\n工作空间角色标识，取值如下。\n- global_admin：全局管理员。\n- system_admin：系统管理员。\n- workspace_admin：工作空间管理员。\n- workspace_developer：工作空间开发者。\n- workspace_user：工作空间普通用户。",
             "description_en": "Required for create and update; ignored for delete",
             "example_cn": "workspace_developer",
             "example_en": "workspace_developer",
             "requirement": "optional"
           },
           "Operations.UserId": {
-            "description_cn": "标准 User ID；同一批内不得重复",
+            "description_cn": "用户在身份认证用户池中的唯一 ID。",
             "description_en": "Standard User ID; must not be duplicated within the same batch",
-            "example_cn": "user_01HX7Y2Z",
+            "example_cn": "uid-98765****",
             "example_en": "user_01HX7Y2Z",
             "requirement": "required"
           },
           "WorkspaceId": {
-            "description_cn": "Workspace ID",
+            "description_cn": "工作空间 ID。",
             "description_en": "Workspace ID",
-            "example_cn": "ws_01HX7Y2Z",
+            "example_cn": "ws-73480012****",
             "example_en": "ws_01HX7Y2Z",
             "requirement": "required"
           }
@@ -8595,37 +8598,37 @@
         },
         "ChangeUsersGroup": {
           "OriginGroupId": {
-            "description_cn": "原组织ID，仅用于归属校验",
+            "description_cn": "成员变更前所属的用户组 ID。",
             "description_en": "Original organization ID, used only for affiliation verification",
-            "example_cn": "test-group-uid",
+            "example_cn": "grp-4837****",
             "example_en": "test-group-uid",
             "requirement": "required"
           },
           "TargetGroupId": {
-            "description_cn": "目标组织ID",
+            "description_cn": "变更后的目标用户组 ID。",
             "description_en": "Target organization ID",
-            "example_cn": "test-group-uid-2",
+            "example_cn": "grp-6521****",
             "example_en": "test-group-uid-2",
             "requirement": "required"
           },
           "UserIds": {
-            "description_cn": "要变更组织的用户ID列表，单次请求支持1-100个用户",
+            "description_cn": "本批处理的用户 ID，支持 1～100 个。Query 参数按 UserIds.1、UserIds.2 顺序编号。",
             "description_en": "List of user IDs whose organization is to be changed; each request supports 1–100 users",
-            "example_cn": "[\"test-user-uid\"]",
+            "example_cn": "[\"uid-98765****\"]",
             "requirement": "required"
           },
           "UserIds.N": {
-            "description_cn": "要变更组织的用户ID列表，单次请求支持1-100个用户",
+            "description_cn": "本批处理的用户 ID，支持 1～100 个。Query 参数按 UserIds.1、UserIds.2 顺序编号。",
             "description_en": "List of user IDs whose organization is to be changed; each request supports 1–100 users",
-            "example_cn": "[\"test-user-uid\"]",
+            "example_cn": "[\"uid-98765****\"]",
             "requirement": "required"
           },
           "UserPoolId": {
-            "description_cn": "用户池唯一标识符",
+            "description_cn": "用户池 ID。省略时使用当前账号的默认用户池。",
             "description_en": "User pool unique identifier",
             "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
             "example_en": "test-userpool-uid",
-            "requirement": "required"
+            "requirement": "optional"
           }
         },
         "CheckAuthzAccess": {
@@ -8789,15 +8792,15 @@
         },
         "CountWorkspaceResource": {
           "ProjectName": {
-            "description_cn": "项目名称，未填写工作空间 ID 时按项目统计资源。",
+            "description_cn": "工作空间关联的 IAM 项目名称。未提供 WorkspaceId 时，可通过项目名称指定要统计的工作空间。",
             "description_en": "Project name; if both parameters are omitted, count all ACTIVE Workspaces under the current account",
-            "example_cn": "demo_project",
+            "example_cn": "support-project",
             "requirement": "optional"
           },
           "WorkspaceId": {
             "description_cn": "工作空间 ID，优先按工作空间统计资源。",
             "description_en": "Workspace ID, takes precedence over ProjectName",
-            "example_cn": "ws-1a2b***",
+            "example_cn": "ws-73480012****",
             "example_en": "ws_01HX7Y2Z",
             "requirement": "optional"
           }
@@ -11579,21 +11582,21 @@
         },
         "CreateGroup": {
           "Description": {
-            "description_cn": "用户组描述。",
+            "description_cn": "用户组的用途说明。",
             "description_en": "Organization description",
-            "example_cn": "Engineering user group",
+            "example_cn": "客户支持团队成员",
             "example_en": "Group description",
             "requirement": "optional"
           },
           "Name": {
-            "description_cn": "用户组名称。",
+            "description_cn": "用户组名称，不能为空。",
             "description_en": "Organization name",
-            "example_cn": "Engineering",
+            "example_cn": "客户支持组",
             "example_en": "group name",
             "requirement": "required"
           },
           "UserPoolId": {
-            "description_cn": "要创建用户组的用户池唯一标识符；不传时使用当前账号的默认用户池",
+            "description_cn": "用户池 ID。省略时使用当前账号的默认用户池。",
             "description_en": "User pool unique identifier required to create a user group",
             "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
             "example_en": "test-userpool-uid",
@@ -14363,94 +14366,94 @@
         },
         "CreateOrgService": {
           "ApigConfig": {
-            "description_cn": "网关配置。",
+            "description_cn": "网关开通配置，仅用于 APIG。开通尚未绑定的网关时，指定已有实例或提供新建网关的网络配置。",
             "requirement": "optional"
           },
           "ApigConfig.EnablePrivateNetwork": {
-            "description_cn": "是否开启私网访问。",
+            "description_cn": "是否启用私网访问。true 表示开启，false 表示关闭。新建网关时公网、私网至少启用一种。启用私网时必须传 VpcId 和 SubnetIds。",
             "example_cn": "true",
             "requirement": "optional"
           },
           "ApigConfig.EnablePublicNetwork": {
-            "description_cn": "是否开启公网访问。",
+            "description_cn": "是否启用公网访问。true 表示开启，false 表示关闭。新建网关时公网、私网至少启用一种。",
             "example_cn": "false",
             "requirement": "optional"
           },
           "ApigConfig.InstanceId": {
-            "description_cn": "已有网关实例 ID，填写后直接复用该实例。",
-            "example_cn": "ins-1k2l***",
+            "description_cn": "要复用的已有网关实例 ID。指定后不要再传可用区、网络或日志配置。",
+            "example_cn": "ins-1k2l****",
             "requirement": "optional"
           },
           "ApigConfig.LogSpec": {
-            "description_cn": "网关日志配置。",
+            "description_cn": "新建网关的日志配置。省略时不开启网关日志。",
             "requirement": "optional"
           },
           "ApigConfig.LogSpec.Enable": {
-            "description_cn": "是否开启日志。",
-            "example_cn": "false",
+            "description_cn": "是否启用网关日志。true 表示开启，false 表示关闭。",
+            "example_cn": "true",
             "requirement": "optional"
           },
           "ApigConfig.LogSpec.ProjectId": {
-            "description_cn": "日志项目 ID。",
-            "example_cn": "prj-5e6f***",
+            "description_cn": "日志项目 ID，开启网关日志时必须填写。",
+            "example_cn": "5d7ad9b7-54b3-488f-a144-b32b74af****",
             "requirement": "optional"
           },
           "ApigConfig.LogSpec.TopicId": {
             "description_cn": "日志主题 ID。",
-            "example_cn": "topic-7g8h***",
+            "example_cn": "718dc6ca-3949-412a-a70b-be0b25d4****",
             "requirement": "optional"
           },
           "ApigConfig.SubnetIds": {
-            "description_cn": "子网 ID，开启私网访问时可填写 1 至 32 个。",
-            "example_cn": "[\"subnet-1a2b***\"]",
+            "description_cn": "新建网关并启用私网访问时必须提供 1～32 个不重复且非空的子网 ID。",
+            "example_cn": "[\"subnet-82bf41****\"]",
             "requirement": "optional"
           },
           "ApigConfig.VpcId": {
-            "description_cn": "私网访问使用的 VPC ID。",
-            "example_cn": "vpc-3c4d***",
+            "description_cn": "新建网关并启用私网访问时必须指定的 VPC ID。",
+            "example_cn": "vpc-3c4d89****",
             "requirement": "optional"
           },
           "ApigConfig.ZoneIds": {
-            "description_cn": "可用区 ID，可填写 1 至 32 个。",
+            "description_cn": "新建网关时必须提供 1～32 个不重复且非空的可用区 ID。",
             "example_cn": "[\"cn-beijing-a\"]",
             "requirement": "optional"
           },
           "OrgId": {
             "description_cn": "企业 ID，与企业所属的火山引擎账号 ID 相同。",
-            "example_cn": "2100000***",
+            "example_cn": "2100000****",
             "requirement": "required"
           },
           "RegistryConfig": {
-            "description_cn": "资产中心配置。",
+            "description_cn": "资产中心开通配置，仅用于 REGISTRY。",
             "requirement": "optional"
           },
           "RegistryConfig.Name": {
             "description_cn": "资产中心名称，默认使用 rg- 加企业 ID。",
-            "example_cn": "rg-3c4d***",
+            "example_cn": "support-registry",
             "requirement": "optional"
           },
           "RegistryConfig.Replicas": {
-            "description_cn": "资产中心副本数，默认 2。",
+            "description_cn": "新建资产中心的副本数，单位为个，不可为负数。省略或传 0 时取 2。",
             "example_cn": "2",
             "requirement": "optional"
           },
           "ServiceType": {
-            "description_cn": "要开通的服务类型：USER_POOL 表示用户池，REGISTRY 表示资产中心，APIG 表示网关。",
+            "description_cn": "企业服务类型。\n- USER_POOL：用户池。\n- REGISTRY：资产中心。\n- APIG：网关。",
             "example_cn": "APIG",
             "requirement": "required"
           },
           "UserPoolConfig": {
-            "description_cn": "用户池配置。",
+            "description_cn": "用户池开通配置，仅用于 USER_POOL。已有用户池 ID 和新建用户池名称不能同时填写。",
             "requirement": "optional"
           },
           "UserPoolConfig.UserPoolId": {
-            "description_cn": "已有用户池 ID，填写后直接复用该用户池。",
-            "example_cn": "up-3c4d***",
+            "description_cn": "要复用的已有用户池 ID。与 UserPoolName 互斥。",
+            "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
             "requirement": "optional"
           },
           "UserPoolConfig.UserPoolName": {
-            "description_cn": "用户池名称，默认使用账号 ID 加 -default。",
-            "example_cn": "2100000***-default",
+            "description_cn": "新建用户池的名称，不能与 UserPoolId 同时填写。新建时未指定名称，默认使用账号 ID 加 -default。指定 UserPoolId 时复用该用户池，不创建新池。",
+            "example_cn": "support-pool",
             "requirement": "optional"
           }
         },
@@ -14550,109 +14553,126 @@
         },
         "CreateOrganizationStudio": {
           "Command": {
-            "description_cn": "Function 启动命令；省略时从固定镜像配置解析",
+            "description_cn": "函数启动命令。省略时从本次选用的镜像配置中解析。",
             "example_cn": "./server",
             "requirement": "optional"
           },
           "CpuMilli": {
-            "description_cn": "CPU 规格，单位毫核；至少 8000（8 vCPU）；支持 8000、16000；必须与 MemoryMb 组成服务支持的配对",
+            "description_cn": "函数 CPU 规格，单位为毫核。支持 8000 和 16000；内存必须与 CPU 规格配对。",
             "example_cn": "8000",
             "requirement": "required"
           },
           "Description": {
-            "description_cn": "Studio 描述；最多 1000 个 Unicode 字符",
-            "example_cn": "Organization studio",
+            "description_cn": "Studio 的用途说明，最多 1000 个字符。",
+            "example_cn": "客户支持团队的 Studio",
             "requirement": "optional"
           },
           "Envs": {
-            "description_cn": "调用方 ENV，保存并用于 Function；必须包含 Identity UserPool/Client、TOS Bucket/Region；Key 不重复；必须包含 IDENTITY_USERPOOL_ID、IDENTITY_CLIENT_ID、VEADK_STUDIO_TOS_BUCKET、VEADK_STUDIO_TOS_REGION；VEADK_STUDIO_TOS_PROJECT 可选。除这些配置键外不得覆盖受管 ENV，合并平台变量后最多 50 项",
-            "example_cn": "[{\"Key\":\"IDENTITY_USERPOOL_ID\",\"Value\":\"up-example\"},{\"Key\":\"IDENTITY_CLIENT_ID\",\"Value\":\"client-example\"},{\"Key\":\"VEADK_STUDIO_TOS_BUCKET\",\"Value\":\"org-studio-bucket\"},{\"Key\":\"VEADK_STUDIO_TOS_REGION\",\"Value\":\"cn-beijing\"}]",
+            "description_cn": "创建 Studio 所需的环境变量。必须提供 IDENTITY_USERPOOL_ID（用户池 ID）、IDENTITY_CLIENT_ID（客户端 ID）、VEADK_STUDIO_TOS_BUCKET（桶名）和 VEADK_STUDIO_TOS_REGION（桶所在地域）；可通过 VEADK_STUDIO_TOS_PROJECT 指定桶所属项目。不得覆盖系统保留变量，合并后的变量总数不超过 50。字段示例仅展示前两项，完整请求示例包含全部四项必需配置。",
+            "example_cn": "[{\"Key\":\"IDENTITY_USERPOOL_ID\",\"Value\":\"2ed72c28-66a0-4267-bd1d-5ff5558f****\"},{\"Key\":\"IDENTITY_CLIENT_ID\",\"Value\":\"client-92af****\"}]",
             "requirement": "required"
           },
+          "Envs.Key": {
+            "description_cn": "环境变量名。须以字母或下划线开头，后续可包含字母、数字或下划线；同一请求中不得重名。",
+            "example_cn": "IDENTITY_USERPOOL_ID",
+            "requirement": "required"
+          },
+          "Envs.Value": {
+            "description_cn": "环境变量的值。四个必需配置项须分别填写有效的用户池 ID、客户端 ID、桶名和地域；普通变量省略此字段时取空字符串。",
+            "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
+            "requirement": "optional"
+          },
           "MaximumConcurrency": {
-            "description_cn": "最大并发数；10～1000；省略时为 100",
+            "description_cn": "函数最大并发请求数，取值范围为 10～1000。默认值为 100。",
             "example_cn": "100",
             "requirement": "optional"
           },
           "MemoryMb": {
-            "description_cn": "内存规格，单位 MiB；至少 16384（16 GiB）；8000 毫核支持 16384、32768、65536 MiB，16000 毫核支持 32768、65536、131072 MiB",
+            "description_cn": "函数内存，单位为 MiB。CPU 为 8000 毫核时支持 16384、32768、65536；为 16000 毫核时支持 32768、65536、131072。",
             "example_cn": "16384",
             "requirement": "required"
           },
           "Name": {
-            "description_cn": "Studio 业务名称；1～128 位字母、数字、下划线或连字符",
-            "example_cn": "demo-studio",
+            "description_cn": "Studio 名称。长度为 1～128 个字符，仅支持字母、数字、下划线和连字符。",
+            "example_cn": "support-studio",
             "requirement": "required"
           },
           "OrganizationId": {
-            "description_cn": "Amon 传入的真实 Organization 标识；1～64 位字母、数字、下划线或连字符；同账号、地域最多一个未软删除 Studio",
-            "example_cn": "org-123",
+            "description_cn": "Studio 归属的企业 ID。长度为 1～64 个字符，仅支持字母、数字、下划线和连字符。",
+            "example_cn": "2100000****",
             "requirement": "required"
           },
           "Port": {
-            "description_cn": "Function 监听端口；1～65535",
+            "description_cn": "函数监听端口。取值范围为 1～65535。",
             "example_cn": "8000",
             "requirement": "required"
           },
           "ProjectName": {
-            "description_cn": "Function 项目；省略或为空时为 default，也作为 TOS Project 缺省值",
+            "description_cn": "Studio 函数所属的 IAM 项目名称。默认值为 default。未设置 VEADK_STUDIO_TOS_PROJECT 时，存储桶使用同一项目名称。",
             "example_cn": "default",
             "requirement": "optional"
           },
           "RequestTimeoutSeconds": {
-            "description_cn": "Function 请求超时时间，单位秒；1～1800；省略时为 1800",
+            "description_cn": "函数单次请求的超时时间，单位为秒，取值范围为 1～1800。默认值为 1800。",
             "example_cn": "1800",
             "requirement": "optional"
           },
           "Role": {
-            "description_cn": "用户账号下已存在的 Function Runtime Role；省略或为空时不绑定 Runtime Role；不是控制面的 STS 角色",
-            "example_cn": "StudioRuntimeRole",
+            "description_cn": "用于运行函数的已有 IAM 角色。可使用角色名或当前账号的角色资源标识；省略或为空时不绑定角色。",
+            "example_cn": "SupportStudioRole",
             "requirement": "optional"
           },
           "Tags": {
-            "description_cn": "调用方自定义标签，保存并透传 Function；最多 20 项；Key trim 后不得重复，拒绝 sys:/volc: 系统前缀；Key/Value 格式按标签 SDK 校验，不主动添加平台标签",
-            "example_cn": "[{\"Key\":\"team\",\"Value\":\"agentkit\"}]",
+            "description_cn": "自定义标签列表，最多 20 项。省略时不添加自定义标签。",
+            "example_cn": "[{\"Key\":\"team\",\"Value\":\"support\"}]",
             "requirement": "optional"
           },
+          "Tags.Key": {
+            "description_cn": "标签键，去除首尾空格后非空且不得重复，最多 128 个字符；不能使用 sys: 或 volc: 系统前缀。",
+            "example_cn": "team",
+            "requirement": "conditional"
+          },
           "Tags.Value": {
-            "description_cn": "自定义标签值，可为空字符串；最多 256 个 Unicode 字符，格式按 SDK 校验；缺省为空字符串",
-            "example_cn": "agentkit",
+            "description_cn": "标签值，最多 256 个字符。省略时为空字符串。",
+            "example_cn": "support",
             "requirement": "optional"
           },
           "TlsConfiguration": {
-            "description_cn": "Function 运行日志配置；省略或 EnableLog=false 时不开启日志",
+            "description_cn": "函数的日志采集配置。省略时不开启日志采集。",
             "requirement": "optional"
           },
           "TlsConfiguration.EnableLog": {
-            "description_cn": "是否开启 veFaaS TLS 日志；false",
-            "example_cn": "false",
+            "description_cn": "是否开启函数日志采集。true 表示开启，false 表示关闭；默认值为 false。",
+            "example_cn": "true",
             "requirement": "optional"
           },
           "TlsConfiguration.TlsProjectId": {
-            "description_cn": "TLS 日志项目 ID；EnableLog=true 时必填；最多 128 字节且不含空白；须与 Topic 所属项目一致",
+            "description_cn": "日志项目 ID。开启日志采集时必须填写，须与日志主题所属项目一致。最长 128 字节，不得含空白字符。",
+            "example_cn": "5d7ad9b7-54b3-488f-a144-b32b74af****",
             "requirement": "optional"
           },
           "TlsConfiguration.TlsTopicId": {
-            "description_cn": "TLS 日志主题 ID；EnableLog=true 时必填；最多 128 字节且不含空白；须在用户账号和服务地域下可访问",
+            "description_cn": "日志主题 ID。开启日志采集时必须填写，主题须位于当前服务地域且可供当前账号访问。最长 128 字节，不得含空白字符。",
+            "example_cn": "718dc6ca-3949-412a-a70b-be0b25d4****",
             "requirement": "optional"
           },
           "VpcConfiguration": {
-            "description_cn": "可选函数出站 VPC 配置；不改变 Studio 入口访问方式，省略保持原行为",
+            "description_cn": "函数的出站私有网络配置，不改变 Studio 的访问入口。省略时不指定用户私有网络。",
             "requirement": "optional"
           },
           "VpcConfiguration.EnableSharedInternetAccess": {
-            "description_cn": "函数是否使用 VeFaaS 共享公网出口；默认 false，与 Runtime 一致",
+            "description_cn": "是否使用共享公网出口。true 表示使用，false 表示不使用；默认值为 false。",
             "example_cn": "false",
             "requirement": "optional"
           },
           "VpcConfiguration.SubnetIds": {
-            "description_cn": "同 VPC 子网，1～10 项，不同可用区每区最多一个",
-            "example_cn": "[\"subnet-example\"]",
+            "description_cn": "同一私有网络中的子网 ID 列表。传入 VpcConfiguration 时须提供 1～10 项，不得重复，每个可用区最多一个子网。",
+            "example_cn": "[\"subnet-82bf41****\"]",
             "requirement": "conditional"
           },
           "VpcConfiguration.VpcId": {
-            "description_cn": "函数出站访问的用户 VPC ID",
-            "example_cn": "vpc-example",
+            "description_cn": "函数出站使用的私有网络 ID。传入 VpcConfiguration 时必须填写，最长 128 字节，不得含空白字符。",
+            "example_cn": "vpc-3c4d89****",
             "requirement": "conditional"
           }
         },
@@ -15510,7 +15530,8 @@
             "requirement": "optional"
           },
           "NetworkRules.AllowEgressAccess": {
-            "description_cn": "是否允许未命中规则的出向访问。true 表示允许；false 表示拒绝。默认值为 true。",
+            "description_cn": "是否允许未命中规则的出向访问。true 表示允许；false 表示拒绝。不传时默认允许。JSON 中直接传布尔值。",
+            "example_cn": "false",
             "requirement": "optional"
           },
           "NetworkRules.AllowEgressAccess.Value": {
@@ -15552,18 +15573,18 @@
             "requirement": "optional"
           },
           "NetworkRules.EgressIPRules.Allow": {
-            "description_cn": "IPv4 地址或 CIDR 列表。",
-            "example_cn": "[\"192.XX.XX.10/32\"]",
+            "description_cn": "IPv4 地址或 CIDR 列表。每条 IP 规则须填 1～16 项。",
+            "example_cn": "[\"192.0.2.10/32\"]",
             "requirement": "optional"
           },
           "NetworkRules.EgressIPRules.Allow.N.Cidrs": {
-            "description_cn": "IPv4 地址或 CIDR 列表。",
-            "example_cn": "[\"192.XX.XX.10/32\"]",
+            "description_cn": "IPv4 地址或 CIDR 列表。每条 IP 规则须填 1～16 项。",
+            "example_cn": "[\"192.0.2.10/32\"]",
             "requirement": "optional"
           },
           "NetworkRules.EgressIPRules.Allow.N.Cidrs.N": {
-            "description_cn": "IPv4 地址或 CIDR 列表。",
-            "example_cn": "[\"192.XX.XX.10/32\"]",
+            "description_cn": "IPv4 地址或 CIDR 列表。每条 IP 规则须填 1～16 项。",
+            "example_cn": "[\"192.0.2.10/32\"]",
             "requirement": "optional"
           },
           "NetworkRules.EgressIPRules.Allow.N.Ports": {
@@ -15587,18 +15608,18 @@
             "requirement": "optional"
           },
           "NetworkRules.EgressIPRules.Deny": {
-            "description_cn": "IPv4 地址或 CIDR 列表。",
-            "example_cn": "[\"198.XX.XX.20/32\"]",
+            "description_cn": "IPv4 地址或 CIDR 列表。每条 IP 规则须填 1～16 项。",
+            "example_cn": "[\"198.51.100.20/32\"]",
             "requirement": "optional"
           },
           "NetworkRules.EgressIPRules.Deny.N.Cidrs": {
-            "description_cn": "IPv4 地址或 CIDR 列表。",
-            "example_cn": "[\"198.XX.XX.20/32\"]",
+            "description_cn": "IPv4 地址或 CIDR 列表。每条 IP 规则须填 1～16 项。",
+            "example_cn": "[\"198.51.100.20/32\"]",
             "requirement": "optional"
           },
           "NetworkRules.EgressIPRules.Deny.N.Cidrs.N": {
-            "description_cn": "IPv4 地址或 CIDR 列表。",
-            "example_cn": "[\"198.XX.XX.20/32\"]",
+            "description_cn": "IPv4 地址或 CIDR 列表。每条 IP 规则须填 1～16 项。",
+            "example_cn": "[\"198.51.100.20/32\"]",
             "requirement": "optional"
           },
           "NetworkRules.EgressIPRules.Deny.N.Ports": {
@@ -15636,8 +15657,8 @@
             "requirement": "optional"
           },
           "NetworkRules.HttpProxy.Headers": {
-            "description_cn": "代理请求头名称。用于向 HTTP 代理发送附加请求头。",
-            "example_cn": "[\"Proxy-Authorization\"]",
+            "description_cn": "代理请求头。HTTP JSON 中传字符串到字符串的对象，键为请求头名称，值为请求头内容；不传键值对数组。值可能包含敏感认证信息。",
+            "example_cn": "{\"X-Example-Header\":\"sample-value\"}",
             "requirement": "optional"
           },
           "NetworkRules.HttpProxy.Headers.N.Key": {
@@ -16704,49 +16725,50 @@
         },
         "CreateUsers": {
           "UserPoolId": {
-            "description_cn": "用户池唯一标识",
+            "description_cn": "用户池 ID。省略时使用当前账号的默认用户池。",
             "description_en": "User pool unique identifier",
             "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
             "example_en": "pool-123",
-            "requirement": "required"
+            "requirement": "optional"
           },
           "Users": {
-            "description_cn": "默认参数描述",
+            "description_cn": "要创建的用户列表，每次 1～500 人；每个用户须提供登录名。",
             "description_en": "Default parameter description",
+            "example_cn": "[{\"Email\":\"zhangsan@example.com\",\"Name\":\"张三\",\"PreferredUsername\":\"zhangsan\"}]",
             "requirement": "required"
           },
           "Users.Email": {
-            "description_cn": "用户邮箱地址",
+            "description_cn": "用户邮箱地址，最长 255 个字符。",
             "description_en": "User email address",
-            "example_cn": "zhangsan@gmail.com",
+            "example_cn": "zhangsan@example.com",
             "example_en": "zhangsan@gmail.com",
             "requirement": "optional"
           },
           "Users.ExternalProviderId": {
-            "description_cn": "外部身份提供商用户标识ID",
+            "description_cn": "用户在外部身份提供方的标识，最长 255 个字符。",
             "description_en": "External identity provider user ID",
-            "example_cn": "external-provider-1",
+            "example_cn": "external-01HX****",
             "example_en": "external-provider-1",
             "requirement": "optional"
           },
           "Users.Name": {
-            "description_cn": "真实姓名",
+            "description_cn": "用户的显示姓名，不同于登录名。",
             "description_en": "Real name",
-            "example_cn": "Zhang San",
+            "example_cn": "张三",
             "example_en": "Zhang San",
             "requirement": "optional"
           },
           "Users.Phone": {
-            "description_cn": "用户手机号（E.164 格式）",
+            "description_cn": "用户手机号码，采用带国际区号的 E.164 格式。",
             "description_en": "User phone number (E.164 format)",
-            "example_cn": "+8613211111111",
+            "example_cn": "+86138****0000",
             "example_en": "+8613211111111",
             "requirement": "optional"
           },
           "Users.PreferredUsername": {
-            "description_cn": "自定义用户名",
+            "description_cn": "登录名。长度为 2～64 个字符，支持字母、数字、点、下划线和连字符；不能以数字开头，不能包含连续的点。",
             "description_en": "Custom username",
-            "example_cn": "nick name",
+            "example_cn": "zhangsan",
             "example_en": "nick name",
             "requirement": "required"
           }
@@ -16819,31 +16841,31 @@
         },
         "CreateWorkspace": {
           "CreateSpaceNetwork": {
-            "description_cn": "是否同时创建空间网络。",
-            "example_cn": "true",
+            "description_cn": "是否同时创建空间网络。true 表示创建，false 表示不创建；默认值为 false。",
+            "example_cn": "false",
             "requirement": "optional"
           },
           "Description": {
             "description_cn": "工作空间描述。",
-            "example_cn": "研发协作空间",
+            "example_cn": "客户支持团队的协作工作空间",
             "requirement": "optional"
           },
           "Name": {
             "description_cn": "工作空间名称。",
             "description_en": "Default parameter description",
-            "example_cn": "demo-workspace",
+            "example_cn": "support-workspace",
             "requirement": "required"
           },
           "OrgId": {
             "description_cn": "企业 ID，工作空间将创建在该企业下。",
             "description_en": "Default parameter description",
-            "example_cn": "2100000***",
+            "example_cn": "2100000****",
             "requirement": "required"
           },
           "ProjectName": {
-            "description_cn": "项目名称，同一企业、同一地域下的项目名称不可重复。",
+            "description_cn": "工作空间关联的 IAM 项目名称，必填。名称为 1～64 个字符，支持英文字母、数字、下划线和连字符。同一企业、同一地域内，不能与其他自建工作空间关联的 IAM 项目同名。",
             "description_en": "Default parameter description",
-            "example_cn": "demo_project",
+            "example_cn": "support-project",
             "requirement": "required"
           }
         },
@@ -16851,7 +16873,7 @@
           "WorkspaceId": {
             "description_cn": "工作空间 ID，仅可正常使用且未关联空间网络的工作空间可创建空间网络。",
             "description_en": "Only ACTIVE Workspaces that have not yet been associated with SpaceNetwork are allowed",
-            "example_cn": "ws-1a2b***",
+            "example_cn": "ws-73480012****",
             "requirement": "required"
           }
         },
@@ -17172,14 +17194,14 @@
         },
         "DeleteGroup": {
           "GroupId": {
-            "description_cn": "要删除的用户组 ID。",
+            "description_cn": "用户组 ID。",
             "description_en": "Organization ID",
-            "example_cn": "test-group****",
+            "example_cn": "grp-4837****",
             "example_en": "test-group-uid",
             "requirement": "required"
           },
           "UserPoolId": {
-            "description_cn": "要删除用户组的用户池唯一标识符；不传时使用当前账号的默认用户池",
+            "description_cn": "用户池 ID。省略时使用当前账号的默认用户池。",
             "description_en": "Unique identifier of the user pool for the user group to be deleted",
             "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
             "example_en": "test-userpool-uid",
@@ -17298,12 +17320,12 @@
           "OrgId": {
             "description_cn": "企业 ID，与企业所属的火山引擎账号 ID 相同。",
             "description_en": "Organization ID",
-            "example_cn": "2100000***",
+            "example_cn": "2100000****",
             "example_en": "org-example",
             "requirement": "required"
           },
           "ServiceType": {
-            "description_cn": "要删除的服务类型：USER_POOL 表示用户池，REGISTRY 表示资产中心，APIG 表示网关。",
+            "description_cn": "企业服务类型。\n- USER_POOL：用户池。\n- REGISTRY：资产中心。\n- APIG：网关。",
             "description_en": "Required; USER_POOL, REGISTRY, or APIG; REGISTRY is account-level deletion",
             "example_cn": "APIG",
             "example_en": "APIG",
@@ -17314,16 +17336,16 @@
           "OrgId": {
             "description_cn": "企业 ID。",
             "description_en": "Organization ID",
-            "example_cn": "2100000***",
+            "example_cn": "2100000****",
             "example_en": "2100000000",
             "requirement": "required"
           }
         },
         "DeleteOrganizationStudio": {
           "StudioId": {
-            "description_cn": "待删除的 Studio 实例标识；osc- 后接 20 位字母或数字；删除范围由可信账号与服务地域确定",
+            "description_cn": "要删除的 Studio 实例 ID，格式为 osc- 后接 20 位字母或数字。",
             "description_en": "Studio instance identifier to be deleted; osc- followed by 20 letters or digits; deletion scope determined by trusted account and service region",
-            "example_cn": "osc-00000000000000000001",
+            "example_cn": "osc-0m7cq3f8ns4v6h2p****",
             "example_en": "osc-00000000000000000001",
             "requirement": "required"
           }
@@ -17471,14 +17493,14 @@
         },
         "DeleteUser": {
           "UserId": {
-            "description_cn": "用户 ID",
+            "description_cn": "用户在身份认证用户池中的唯一 ID。",
             "description_en": "User ID",
-            "example_cn": "uid-xxx",
+            "example_cn": "uid-98765****",
             "example_en": "uid-xxx",
             "requirement": "required"
           },
           "UserPoolId": {
-            "description_cn": "用户池唯一标识；不传时使用当前账号的默认用户池",
+            "description_cn": "用户池 ID。省略时使用当前账号的默认用户池。",
             "description_en": "Unique identifier for user pool",
             "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
             "example_en": "pool-123",
@@ -17498,7 +17520,7 @@
           "WorkspaceId": {
             "description_cn": "工作空间 ID，格式为 ws- 加数字。",
             "description_en": "Default parameter description",
-            "example_cn": "ws-1a2b***",
+            "example_cn": "ws-73480012****",
             "requirement": "required"
           }
         },
@@ -18325,14 +18347,14 @@
           "OrgId": {
             "description_cn": "企业 ID。",
             "description_en": "Organization ID returned by createOrg; The server verifies the current account's organization access permissions",
-            "example_cn": "2100000***",
+            "example_cn": "2100000****",
             "example_en": "org-example",
             "requirement": "required"
           },
           "ServiceType": {
-            "description_cn": "要查询的服务类型：USER_POOL 表示用户池，REGISTRY 表示资产中心，APIG 表示网关，不填时同时查询三类服务。",
+            "description_cn": "企业服务类型。\n- USER_POOL：用户池。\n- REGISTRY：资产中心。\n- APIG：网关。\n省略时按用户池、资产中心、网关的顺序返回三类服务。",
             "description_en": "USER_POOL, REGISTRY, APIG; Query the current status of the specified service",
-            "example_cn": "USER_POOL",
+            "example_cn": "APIG",
             "example_en": "REGISTRY",
             "requirement": "optional"
           }
@@ -18341,21 +18363,21 @@
           "OrgId": {
             "description_cn": "企业 ID，不填时查询当前账号已开通的企业。",
             "description_en": "Organization ID",
-            "example_cn": "2100000***",
+            "example_cn": "2100000****",
             "example_en": "2100000000",
             "requirement": "optional"
           }
         },
         "GetOrganizationStudioStatus": {
           "OrganizationId": {
-            "description_cn": "查询的组织标识；1～64 位字母、数字、下划线或连字符；与 StudioId 至少提供一个；单独传入只查询未删除实例，同时提供时必须匹配同一实例",
-            "example_cn": "org-123",
+            "description_cn": "企业 ID，支持 1～64 位字母、数字、下划线或连字符。仅填写此项时查询该企业未删除的实例；与 StudioId 同传时须匹配。",
+            "example_cn": "2100000****",
             "requirement": "optional"
           },
           "StudioId": {
-            "description_cn": "查询的 Studio 实例标识；osc- 后接 20 位字母或数字；与 OrganizationId 至少提供一个，同时提供时必须匹配同一实例；查询范围由可信账号与服务地域确定",
+            "description_cn": "要查询的 Studio ID，格式为 osc- 后接 20 位字母或数字。与 OrganizationId 至少填写一个；按 Studio ID 可查询已删除实例。两者同时传入时必须对应同一实例。",
             "description_en": "Studio instance identifier for query; 'osc-' followed by 20 letters or digits; query scope determined by trusted account and service region",
-            "example_cn": "osc-00000000000000000001",
+            "example_cn": "osc-0m7cq3f8ns4v6h2p****",
             "example_en": "osc-00000000000000000001",
             "requirement": "optional"
           }
@@ -18935,14 +18957,14 @@
         },
         "GetUser": {
           "UserId": {
-            "description_cn": "Identity User UID，必须为非空且 UTF-8 字节长度不超过 64",
+            "description_cn": "要查询的用户 ID，不能为空且不超过 64 个 UTF-8 字节。",
             "description_en": "Identity User UID; must be non-empty and no more than 64 bytes in UTF-8",
-            "example_cn": "uid-001",
+            "example_cn": "uid-98765****",
             "example_en": "uid-001",
             "requirement": "required"
           },
           "UserPoolId": {
-            "description_cn": "用户池 ID；未提供或为空时使用当前账号默认用户池",
+            "description_cn": "用户池 ID。省略时使用当前账号的默认用户池。",
             "description_en": "User pool ID; if not provided or empty, the default user pool of the current account is used",
             "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
             "example_en": "pool-123",
@@ -19092,33 +19114,35 @@
         },
         "GetWorkspace": {
           "CountMember": {
-            "description_cn": "是否统计各角色人数。",
+            "description_cn": "是否统计各角色人数。true 表示统计，false 表示不统计；默认值为 false。",
             "description_en": "Enable User Count Query",
             "example_cn": "true",
             "example_en": "true",
             "requirement": "optional"
           },
           "ProjectName": {
-            "description_cn": "项目名称，未填写工作空间 ID 时按项目名称查询。",
+            "description_cn": "工作空间关联的 IAM 项目名称。未提供 WorkspaceId 时必填；按项目名称查询无匹配的未删除工作空间时，不返回 Workspace。",
             "description_en": "projectName",
-            "example_cn": "demo_project",
+            "example_cn": "support-project",
             "requirement": "optional"
           },
           "WorkspaceId": {
-            "description_cn": "工作空间 ID，与项目名称同时填写时以此为准。",
+            "description_cn": "工作空间 ID。与 ProjectName 至少提供一项；同时提供时以工作空间 ID 为准。",
             "description_en": "Workspace ID",
-            "example_cn": "ws-1a2b***",
+            "example_cn": "ws-73480012****",
             "example_en": "ws_01HX7Y2Z",
             "requirement": "optional"
           }
         },
         "GetWorkspaceMember": {
           "UserId": {
-            "description_cn": "默认参数描述",
+            "description_cn": "用户在身份认证用户池中的唯一 ID。",
+            "example_cn": "uid-98765****",
             "requirement": "required"
           },
           "WorkspaceId": {
-            "description_cn": "默认参数描述",
+            "description_cn": "工作空间 ID。",
+            "example_cn": "ws-73480012****",
             "requirement": "required"
           }
         },
@@ -19240,37 +19264,37 @@
           "IamUserIdList": {
             "description_cn": "IAM 用户 ID 列表，可填写多个用户。",
             "description_en": "List of IAM User IDs Pending Authorization",
-            "example_cn": "[\"iam-5y6z***\"]",
+            "example_cn": "[\"iam-5y6z****\"]",
             "example_en": "[\"2100000000\"]",
             "requirement": "required"
           },
           "WorkspaceId": {
             "description_cn": "工作空间 ID，格式为 ws- 加数字。",
             "description_en": "Workspace ID",
-            "example_cn": "ws-1a2b***",
+            "example_cn": "ws-73480012****",
             "example_en": "ws_01HX7Y2Z",
             "requirement": "required"
           }
         },
         "ImportUsers": {
           "ContentType": {
-            "description_cn": "导入用户数据格式，当前仅支持 CSV",
+            "description_cn": "导入文件的格式，取值为 CSV。",
             "description_en": "User import data format; currently only CSV is supported",
             "example_cn": "CSV",
             "example_en": "CSV",
             "requirement": "required"
           },
           "UserPoolId": {
-            "description_cn": "用户池唯一标识",
+            "description_cn": "用户池 ID。省略时使用当前账号的默认用户池。",
             "description_en": "User pool unique identifier",
             "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
             "example_en": "test-userpool-id",
-            "requirement": "required"
+            "requirement": "optional"
           },
           "UsersBase64": {
-            "description_cn": "Base64 编码后的 CSV 内容，用于批量导入用户",
+            "description_cn": "UTF-8 编码的 CSV 文件内容经标准 Base64 编码后的字符串。表头须含 preferred_username、email、phone_number、name；每次导入 1～500 条数据记录，不计表头。",
             "description_en": "Base64-encoded CSV content for batch user import",
-            "example_cn": "cHJlZmVycmVkX3VzZXJuYW1lLGVtYWls...",
+            "example_cn": "cHJlZmVycmVkX3VzZXJuYW1lLGVtYWlsLHBob25lX251bWJlcixuYW1lCnpoYW5nc2FuLHpoYW5nc2FuQGV4YW1wbGUuY29tLCzlvKDkuIkK",
             "example_en": "cHJlZmVycmVkX3VzZXJuYW1lLGVtYWls...",
             "requirement": "required"
           }
@@ -19870,23 +19894,23 @@
         },
         "ListAuthConfigs": {
           "MaxResults": {
-            "description_cn": "NextToken 分页模式每页结果数量，默认 10，最大 100",
+            "description_cn": "单次最多返回的记录数。取值范围为 1～100；省略或传 0 时使用默认值 10。",
             "description_en": "Number of results per page in NextToken pagination mode, default is 10, maximum is 100",
-            "example_cn": "10",
+            "example_cn": "2",
             "example_en": "10",
             "requirement": "optional"
           },
           "NextToken": {
-            "description_cn": "NextToken 分页模式的不透明游标；首次调用不传",
+            "description_cn": "分页凭证。首次查询不传；查询下一页时传入上一页返回的 NextToken。",
             "description_en": "Opaque cursor for NextToken pagination mode; omit on first call",
-            "example_cn": "opaque-token",
+            "example_cn": "Y2kteHh0YzVrM2R4****",
             "example_en": "opaque-token",
             "requirement": "optional"
           },
           "UserPoolId": {
-            "description_cn": "用户池唯一标识；不传时使用当前账号的默认用户池",
+            "description_cn": "用户池 ID。省略时使用当前账号的默认用户池。",
             "description_en": "Unique identifier for user pool; if omitted, uses the default user pool for the current account",
-            "example_cn": "test-userpool-uid",
+            "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
             "example_en": "test-userpool-uid",
             "requirement": "optional"
           }
@@ -20708,14 +20732,14 @@
         },
         "ListGroups": {
           "GroupId": {
-            "description_cn": "按用户组 ID 精确过滤。",
+            "description_cn": "用户组 ID。",
             "description_en": "Exact filter by user group ID",
-            "example_cn": "test-group****",
+            "example_cn": "grp-4837****",
             "example_en": "group-id",
             "requirement": "optional"
           },
           "MaxResults": {
-            "description_cn": "每页最多返回的用户组数量，取值范围为 1～100。默认值：10；不传或传 0 时使用默认值。",
+            "description_cn": "单页记录数。取值范围为 1～100，省略或传 0 时使用默认值 10。",
             "description_en": "Results per page, maximum 100 (default if not specified: 10)",
             "example_cn": "10",
             "example_en": "10",
@@ -20724,19 +20748,19 @@
           "Name": {
             "description_cn": "按用户组名称精确过滤。",
             "description_en": "Filter by department name",
-            "example_cn": "Engineering",
+            "example_cn": "客户支持组",
             "example_en": "Engineering",
             "requirement": "optional"
           },
           "NextToken": {
-            "description_cn": "分页凭证。首次查询无需传入；查询下一页时传入上一次响应返回的 NextToken。",
+            "description_cn": "分页凭证。首次查询不传；查询下一页时使用上一次响应返回的 NextToken。",
             "description_en": "Pagination token, used to mark the position for pagination. No need to set this when calling the API for the first time. For subsequent queries, use the NextToken value returned from the previous API call.",
-            "example_cn": "Y2kteWVqMXJreTVma3F0YzM4e****",
+            "example_cn": "Y2kteWVqMXJreTVm****",
             "example_en": "Y2kteWVqMXJreTVma3F0YzM4e******",
             "requirement": "optional"
           },
           "UserPoolId": {
-            "description_cn": "用户池Id；不传时使用当前账号的默认用户池",
+            "description_cn": "用户池 ID。省略时使用当前账号的默认用户池。",
             "description_en": "UserPool ID",
             "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
             "example_en": "root",
@@ -21631,13 +21655,15 @@
         },
         "ListOrganizationMembers": {
           "MaxResults": {
-            "description_cn": "每页数量，默认 10，最大 100",
+            "description_cn": "单页记录数。取值范围为 1～100，省略或传 0 时使用默认值 10。",
             "description_en": "Items per page, default 10, maximum 100",
+            "example_cn": "1",
             "requirement": "optional"
           },
           "NextToken": {
-            "description_cn": "不透明分页游标，为空表示第一页",
+            "description_cn": "分页凭证。首次查询不传；查询下一页时使用上一次响应返回的 NextToken。",
             "description_en": "Opaque pagination cursor. Empty indicates the first page",
+            "example_cn": "Y2kteWVqMXJreTVm****",
             "requirement": "optional"
           },
           "PageNumber": {
@@ -21651,13 +21677,15 @@
             "requirement": "optional"
           },
           "Role": {
-            "description_cn": "默认参数描述",
+            "description_cn": "按企业角色精确筛选，支持 organization_admin（企业管理员）；省略时不按角色筛选。",
             "description_en": "Default parameter description",
+            "example_cn": "organization_admin",
             "requirement": "optional"
           },
           "UserId": {
-            "description_cn": "默认参数描述",
+            "description_cn": "按用户 ID 精确筛选；省略时不按用户筛选。",
             "description_en": "Default parameter description",
+            "example_cn": "uid-98765****",
             "requirement": "optional"
           }
         },
@@ -23138,42 +23166,47 @@
         },
         "ListUsers": {
           "Email": {
-            "description_cn": "用户邮箱地址过滤",
+            "description_cn": "按邮箱地址精确筛选。省略时不按邮箱筛选。",
             "description_en": "User email address filter",
-            "example_cn": "zhangsan@gmail.com",
+            "example_cn": "zhangsan@example.com",
             "example_en": "zhangsan@gmail.com",
             "requirement": "optional"
           },
+          "GroupId": {
+            "description_cn": "按用户组 ID 筛选，只返回属于该组的用户。省略时不按用户组筛选。",
+            "example_cn": "grp-4837****",
+            "requirement": "optional"
+          },
           "MaxResults": {
-            "description_cn": "每页结果数量，最大 100，默认 10",
+            "description_cn": "单次最多返回的记录数。取值范围为 1～100；省略或传 0 时使用默认值 10。",
             "description_en": "Results per page, maximum 100, default 10",
-            "example_cn": "10",
+            "example_cn": "1",
             "example_en": "10",
             "requirement": "optional"
           },
           "Name": {
-            "description_cn": "用户姓名过滤",
+            "description_cn": "按显示姓名精确筛选，不等同于登录名。省略时不按姓名筛选。",
             "description_en": "User name filter",
-            "example_cn": "zhangsan",
+            "example_cn": "张三",
             "example_en": "zhangsan",
             "requirement": "optional"
           },
           "NextToken": {
-            "description_cn": "分页查询凭证，初次调用无需设置；下次查询取上一次响应中的 next_token",
+            "description_cn": "分页凭证。首次查询不传；查询下一页时传入上一页返回的 NextToken。",
             "description_en": "Pagination token; not required for the first call. For subsequent queries, use the next_token from the previous response",
-            "example_cn": "Y2kteWVqMXJreTVma3F0YzM4e",
+            "example_cn": "Y2kteWVqMXJreTVm****",
             "example_en": "Y2kteWVqMXJreTVma3F0YzM4e",
             "requirement": "optional"
           },
           "PreferredUsername": {
-            "description_cn": "用户自定义名称过滤",
+            "description_cn": "按登录名精确筛选。省略时不按登录名筛选。",
             "description_en": "User custom name filter",
-            "example_cn": "Nick Name",
+            "example_cn": "zhangsan",
             "example_en": "Nick Name",
             "requirement": "optional"
           },
           "UserPoolId": {
-            "description_cn": "用户池 ID；不传时使用当前账号的默认用户池",
+            "description_cn": "用户池 ID。省略时使用当前账号的默认用户池。",
             "description_en": "User pool ID; if not provided, uses the default user pool for the current account",
             "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
             "example_en": "pool-123",
@@ -23215,15 +23248,18 @@
         },
         "ListWorkspaceMembers": {
           "Email": {
-            "description_cn": "默认参数描述",
+            "description_cn": "按成员邮箱精确筛选。省略时不按邮箱筛选。",
+            "example_cn": "zhangsan@example.com",
             "requirement": "optional"
           },
           "MaxResults": {
-            "description_cn": "默认参数描述",
+            "description_cn": "单次最多返回的记录数。取值范围为 1～100；省略或传 0 时使用默认值 10。",
+            "example_cn": "1",
             "requirement": "optional"
           },
           "NextToken": {
-            "description_cn": "默认参数描述",
+            "description_cn": "分页凭证。首次查询不传；查询下一页时传入上一页返回的 NextToken。",
+            "example_cn": "Y2kteGJqNmVyM2xw****",
             "requirement": "optional"
           },
           "PageNumber": {
@@ -23235,38 +23271,43 @@
             "requirement": "optional"
           },
           "Role": {
-            "description_cn": "默认参数描述",
+            "description_cn": "按工作空间角色精确筛选，省略时不按角色筛选。\n工作空间角色标识，取值如下。\n- global_admin：全局管理员。\n- system_admin：系统管理员。\n- workspace_admin：工作空间管理员。\n- workspace_developer：工作空间开发者。\n- workspace_user：工作空间普通用户。",
+            "example_cn": "workspace_developer",
             "requirement": "optional"
           },
           "UserId": {
-            "description_cn": "默认参数描述",
+            "description_cn": "按成员的用户 ID 精确筛选。省略时不按用户 ID 筛选。",
+            "example_cn": "uid-98765****",
             "requirement": "optional"
           },
           "Username": {
-            "description_cn": "默认参数描述",
+            "description_cn": "按成员显示姓名精确筛选，不是按登录名筛选。省略时不按姓名筛选。",
+            "example_cn": "张三",
             "requirement": "optional"
           },
           "WorkspaceId": {
-            "description_cn": "默认参数描述",
+            "description_cn": "工作空间 ID。",
+            "example_cn": "ws-73480012****",
             "requirement": "required"
           }
         },
         "ListWorkspaces": {
           "MaxResults": {
-            "description_cn": "单次返回条数，最大 100，默认 10。",
+            "description_cn": "单页记录数。取值范围为 1～100，省略或传 0 时使用默认值 10。",
             "description_en": "Default parameter description",
-            "example_cn": "10",
+            "example_cn": "1",
             "requirement": "optional"
           },
           "NextToken": {
-            "description_cn": "分页游标，首次请求不填，下一页传入上一次返回的游标。",
+            "description_cn": "分页凭证。首次查询不传；查询下一页时使用上一次响应返回的 NextToken。",
             "description_en": "Default parameter description",
+            "example_cn": "Y2kteWVqMXJreTVm****",
             "requirement": "optional"
           },
           "OrgId": {
             "description_cn": "企业 ID，需与当前账号所属的企业一致。",
             "description_en": "Default parameter description",
-            "example_cn": "2100000***",
+            "example_cn": "2100000****",
             "requirement": "required"
           },
           "PageNumber": {
@@ -23280,18 +23321,18 @@
             "requirement": "optional"
           },
           "ProjectName": {
-            "description_cn": "项目名称，按名称精确筛选。",
-            "example_cn": "demo_project",
+            "description_cn": "按工作空间关联的 IAM 项目名称精确筛选。",
+            "example_cn": "support-project",
             "requirement": "optional"
           },
           "Status": {
-            "description_cn": "按工作空间状态筛选：CREATING 表示创建中，PENDING 表示等待初始化，INITIALIZING 表示初始化中，PENDING_ADMIN 表示等待设置管理员，ACTIVE 表示可正常使用，DELETING 表示删除中，INIT_FAILED 表示初始化失败，DELETED 表示已删除。",
+            "description_cn": "按工作空间状态筛选；省略时不按状态筛选。\n工作空间生命周期状态。\n- CREATING：创建中。\n- PENDING：待初始化。\n- INITIALIZING：初始化中。\n- PENDING_ADMIN：待设置管理员。\n- ACTIVE：可正常使用。\n- DELETING：删除中。\n- INIT_FAILED：初始化失败。\n- DELETED：已删除。",
             "description_en": "Default parameter description",
             "example_cn": "ACTIVE",
             "requirement": "optional"
           },
           "WorkspaceType": {
-            "description_cn": "按工作空间类型筛选：DEFAULT 表示默认工作空间，CUSTOM 表示自建工作空间。",
+            "description_cn": "按工作空间类型筛选；省略时不按类型筛选。\n工作空间类型。\n- DEFAULT：默认工作空间。\n- CUSTOM：自建工作空间。",
             "description_en": "Default parameter description",
             "example_cn": "CUSTOM",
             "requirement": "optional"
@@ -23647,13 +23688,15 @@
         },
         "RemoveOrganizationMember": {
           "Role": {
-            "description_cn": "默认参数描述",
+            "description_cn": "企业角色标识，取值为 organization_admin，表示企业管理员。",
             "description_en": "Default parameter description",
+            "example_cn": "organization_admin",
             "requirement": "required"
           },
           "UserId": {
-            "description_cn": "默认参数描述",
+            "description_cn": "当前企业用户池中的用户 ID。",
             "description_en": "Default parameter description",
+            "example_cn": "uid-98765****",
             "requirement": "required"
           }
         },
@@ -23675,39 +23718,41 @@
         },
         "RemoveUsersFromGroup": {
           "GroupId": {
-            "description_cn": "目标组织ID",
+            "description_cn": "目标用户组 ID。",
             "description_en": "Target organization ID",
-            "example_cn": "test-group-uid",
+            "example_cn": "grp-4837****",
             "example_en": "test-group-uid",
             "requirement": "required"
           },
           "UserIds": {
-            "description_cn": "要从组织移除的用户ID列表，单次请求支持1-100个用户",
+            "description_cn": "本批处理的用户 ID，支持 1～100 个。Query 参数按 UserIds.1、UserIds.2 顺序编号。",
             "description_en": "List of user IDs to remove from the organization; each request supports 1–100 users",
-            "example_cn": "[\"test-user-uid\"]",
+            "example_cn": "[\"uid-98765****\"]",
             "requirement": "required"
           },
           "UserIds.N": {
-            "description_cn": "要从组织移除的用户ID列表，单次请求支持1-100个用户",
+            "description_cn": "本批处理的用户 ID，支持 1～100 个。Query 参数按 UserIds.1、UserIds.2 顺序编号。",
             "description_en": "List of user IDs to remove from the organization; each request supports 1–100 users",
-            "example_cn": "[\"test-user-uid\"]",
+            "example_cn": "[\"uid-98765****\"]",
             "requirement": "required"
           },
           "UserPoolId": {
-            "description_cn": "用户池唯一标识符",
+            "description_cn": "用户池 ID。省略时使用当前账号的默认用户池。",
             "description_en": "User pool unique identifier",
             "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
             "example_en": "test-userpool-uid",
-            "requirement": "required"
+            "requirement": "optional"
           }
         },
         "RemoveWorkspaceMember": {
           "UserId": {
-            "description_cn": "默认参数描述",
+            "description_cn": "用户在身份认证用户池中的唯一 ID。",
+            "example_cn": "uid-98765****",
             "requirement": "required"
           },
           "WorkspaceId": {
-            "description_cn": "默认参数描述",
+            "description_cn": "工作空间 ID。",
+            "example_cn": "ws-73480012****",
             "requirement": "required"
           }
         },
@@ -24548,21 +24593,21 @@
         },
         "SyncUser": {
           "UnionId": {
-            "description_cn": "本次 SSO 登录用户在外部身份源中的用户标识",
+            "description_cn": "用户在外部身份源的标识。传入时须已绑定到指定用户；省略或为空时保留已有标识，首次同步时为空。",
             "description_en": "The identifier of the current SSO login user in the external identity source",
-            "example_cn": "external-user-xxx",
+            "example_cn": "external-01HX****",
             "example_en": "external-user-xxx",
             "requirement": "optional"
           },
           "UserId": {
-            "description_cn": "Identity User UID",
+            "description_cn": "用户在身份认证用户池中的唯一 ID。",
             "description_en": "Identity User UID",
-            "example_cn": "uid-xxx",
+            "example_cn": "uid-98765****",
             "example_en": "uid-xxx",
             "requirement": "required"
           },
           "UserPoolId": {
-            "description_cn": "本次 SSO 用户所属的 Identity User Pool UID；不传时使用当前账号的默认用户池",
+            "description_cn": "用户池 ID。省略时使用当前账号的默认用户池。",
             "description_en": "The Identity User Pool UID to which the current SSO user belongs; if not provided, the default user pool of the current account is used",
             "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
             "example_en": "pool-123",
@@ -25266,23 +25311,23 @@
         },
         "UpdateAuthConfig": {
           "ConnectionId": {
-            "description_cn": "OAuth 类型必填；Password 类型必须为空",
+            "description_cn": "要启用的 OAuth 连接 ID。Type 为 AUTH_CONFIG_TYPE_OAUTH 时必须填写；Type 为 AUTH_CONFIG_TYPE_PASSWORD 时不传或传空字符串。",
             "description_en": "Required for OAuth type; must be empty for Password type",
-            "example_cn": "conn_xxx",
+            "example_cn": "conn_82af****",
             "example_en": "conn_xxx",
             "requirement": "optional"
           },
           "Type": {
-            "description_cn": "要设为唯一生效项的认证配置类型；枚举与跨字段约束由 OpenAPI validator 校验",
+            "description_cn": "认证类型，取值如下。\n- AUTH_CONFIG_TYPE_PASSWORD：密码认证。\n- AUTH_CONFIG_TYPE_OAUTH：OAuth 认证。",
             "description_en": "Authentication configuration type to set as the only effective item; the OpenAPI validator validates enumeration and cross-field constraints",
             "example_cn": "AUTH_CONFIG_TYPE_OAUTH",
             "example_en": "AUTH_CONFIG_TYPE_OAUTH",
             "requirement": "required"
           },
           "UserPoolId": {
-            "description_cn": "用户池唯一标识；不传时使用当前账号的默认用户池",
+            "description_cn": "用户池 ID。省略时使用当前账号的默认用户池。",
             "description_en": "Unique identifier for the user pool; if not provided, uses the default user pool for the current account",
-            "example_cn": "test-userpool-uid",
+            "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
             "example_en": "test-userpool-uid",
             "requirement": "optional"
           }
@@ -27039,21 +27084,21 @@
         },
         "UpdateGroup": {
           "Description": {
-            "description_cn": "新的用户组描述，不能为空。",
+            "description_cn": "用户组的新描述，不能为空字符串。",
             "description_en": "Organization description",
-            "example_cn": "Updated Engineering user group",
+            "example_cn": "客户支持团队成员",
             "example_en": "new description",
             "requirement": "required"
           },
           "GroupId": {
-            "description_cn": "要更新的用户组 ID。",
+            "description_cn": "用户组 ID。",
             "description_en": "UID of the organization to be updated",
-            "example_cn": "test-group****",
+            "example_cn": "grp-4837****",
             "example_en": "test-group-uid",
             "requirement": "required"
           },
           "UserPoolId": {
-            "description_cn": "要更新用户组的用户池唯一标识符；不传时使用当前账号的默认用户池",
+            "description_cn": "用户池 ID。省略时使用当前账号的默认用户池。",
             "description_en": "User pool unique identifier of the user group to be updated",
             "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
             "example_en": "test-userpool-uid",
@@ -29224,92 +29269,92 @@
         },
         "UpdateOrgService": {
           "Endpoint": {
-            "description_cn": "企业访问端点，端点 ID 与访问地址需同时填写。",
+            "description_cn": "要绑定的网关访问端点，仅用于 APIG。传入时须同时指定 Id 和 BaseUrl；单独更新端点须已有网关实例。",
             "description_en": "Optional when ServiceType=APIG. Both Id and BaseUrl are required. If the instance is not bound, you must provide InstanceId",
             "requirement": "optional"
           },
           "Endpoint.BaseUrl": {
             "description_cn": "端点访问地址。",
             "description_en": "Complete Endpoint address",
-            "example_cn": "https://example.apig.volces.com",
+            "example_cn": "https://gateway.example.com",
             "example_en": "https://route.example.com",
             "requirement": "conditional"
           },
           "Endpoint.Id": {
             "description_cn": "端点 ID。",
             "description_en": "Endpoint ID",
-            "example_cn": "ep-7q8r***",
+            "example_cn": "ep-7q8r****",
             "example_en": "endpoint-example",
             "requirement": "conditional"
           },
           "InstanceId": {
-            "description_cn": "企业要绑定的网关实例 ID。",
+            "description_cn": "要绑定的网关实例 ID，仅用于 APIG。尚未绑定实例且需更新端点时，须与 Endpoint 一起提供。",
             "description_en": "Optional when ServiceType=APIG. Provide at least one of Endpoint or InstanceId; only updates DB",
-            "example_cn": "ins-1k2l***",
+            "example_cn": "ins-1k2l****",
             "example_en": "instance-example",
             "requirement": "optional"
           },
           "OrgId": {
             "description_cn": "企业 ID，与企业所属的火山引擎账号 ID 相同。",
             "description_en": "Organization ID",
-            "example_cn": "2100000***",
+            "example_cn": "2100000****",
             "example_en": "org-example",
             "requirement": "required"
           },
           "RegistryId": {
-            "description_cn": "企业要绑定的资产中心 ID。",
+            "description_cn": "新的资产中心 ID。ServiceType 为 REGISTRY 时必须提供。",
             "description_en": "Required when ServiceType=REGISTRY; target asset center ID within the account",
-            "example_cn": "rgm-9s0t***",
+            "example_cn": "rgm-9s0t****",
             "example_en": "registry-example",
             "requirement": "optional"
           },
           "ServiceType": {
-            "description_cn": "要更新的服务类型：USER_POOL 表示用户池，REGISTRY 表示资产中心，APIG 表示网关。",
+            "description_cn": "企业服务类型。\n- USER_POOL：用户池。\n- REGISTRY：资产中心。\n- APIG：网关。",
             "description_en": "Required; USER_POOL, REGISTRY, or APIG. Only provide binding fields for the corresponding service",
             "example_cn": "APIG",
             "example_en": "APIG",
             "requirement": "required"
           },
           "UserPoolId": {
-            "description_cn": "企业要绑定的用户池 ID。",
+            "description_cn": "新的用户池 ID。ServiceType 为 USER_POOL 时必须提供。",
             "description_en": "Required when ServiceType=USER_POOL; target user pool ID within the account",
-            "example_cn": "up-3c4d***",
+            "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
             "example_en": "userpool-example",
             "requirement": "optional"
           }
         },
         "UpdateOrganization": {
           "Endpoint": {
-            "description_cn": "企业访问端点，端点 ID 与访问地址需同时填写。",
+            "description_cn": "要绑定的企业访问端点，须同时提供 Id 和 BaseUrl；已有端点不能替换为不同端点。",
             "requirement": "optional"
           },
           "Endpoint.BaseUrl": {
             "description_cn": "端点访问地址。",
-            "example_cn": "https://example.apig.volces.com",
+            "example_cn": "https://gateway.example.com",
             "requirement": "conditional"
           },
           "Endpoint.Id": {
             "description_cn": "端点 ID。",
-            "example_cn": "ep-7q8r***",
+            "example_cn": "ep-7q8r****",
             "requirement": "conditional"
           },
           "ExtInfo": {
-            "description_cn": "企业扩展信息，最长 65535 字节。",
-            "example_cn": "demo",
+            "description_cn": "企业扩展信息，最多 65535 字节。省略或传 null 时不修改；传空字符串时清空可编辑内容。建议传入 JSON 对象形式的文本，不覆盖服务管理的状态信息。",
+            "example_cn": "{\"team\":\"support\"}",
             "requirement": "optional"
           },
           "IdpId": {
-            "description_cn": "企业身份提供方（SSO）ID，传入空字符串表示解绑。",
-            "example_cn": "idp-9i0j***",
+            "description_cn": "企业身份提供方 ID。省略或传空字符串时不修改。",
+            "example_cn": "idp_01HX****",
             "requirement": "optional"
           },
           "Name": {
-            "description_cn": "企业名称。",
+            "description_cn": "企业的新名称；省略或为空时不修改。",
             "example_cn": "demo-enterprise",
             "requirement": "optional"
           },
           "OrgGatewayConfig": {
-            "description_cn": "企业网关配置。",
+            "description_cn": "企业网关绑定及网络配置。至少提供 InstanceId、GatewayId、ServiceId 中的一项；已绑定的 ID 不能改为其他值。仅补充绑定 ID 时保留原网络和日志配置；同时更新网络或日志时，需提交完整的网络配置。",
             "requirement": "optional"
           },
           "OrgGatewayConfig.ConfigRecorded": {
@@ -29318,47 +29363,47 @@
             "requirement": "optional"
           },
           "OrgGatewayConfig.EnablePrivateNetwork": {
-            "description_cn": "是否开启私网访问。",
-            "example_cn": "false",
+            "description_cn": "是否启用私网访问。true 表示开启，必须同时提供 VpcId 和 SubnetIds；false 表示关闭，不传这两项。更新网络或日志配置时，公网和私网至少开启一种。",
+            "example_cn": "true",
             "requirement": "optional"
           },
           "OrgGatewayConfig.EnablePublicNetwork": {
-            "description_cn": "是否开启公网访问。",
-            "example_cn": "true",
+            "description_cn": "是否启用公网访问。true 表示开启，false 表示关闭。更新网络或日志配置时，公网和私网至少开启一种。",
+            "example_cn": "false",
             "requirement": "optional"
           },
           "OrgGatewayConfig.GatewayId": {
             "description_cn": "网关 ID。",
-            "example_cn": "gw-3m4n***",
+            "example_cn": "gw-3m4n****",
             "requirement": "optional"
           },
           "OrgGatewayConfig.InstanceId": {
             "description_cn": "网关实例 ID。",
-            "example_cn": "ins-1k2l***",
+            "example_cn": "ins-1k2l****",
             "requirement": "optional"
           },
           "OrgGatewayConfig.LogSpec": {
-            "description_cn": "网关日志配置。",
+            "description_cn": "网关日志配置。仅补充绑定 ID 时保留已有日志配置；提交完整网络配置时，若需保留日志，应一并填写日志配置。",
             "requirement": "optional"
           },
           "OrgGatewayConfig.LogSpec.Enable": {
-            "description_cn": "是否开启日志。",
-            "example_cn": "false",
+            "description_cn": "是否启用网关日志。true 表示开启，必须填写 ProjectId，可选填 TopicId；false 表示关闭，不传 ProjectId 或 TopicId。",
+            "example_cn": "true",
             "requirement": "optional"
           },
           "OrgGatewayConfig.LogSpec.ProjectId": {
-            "description_cn": "日志项目 ID。",
-            "example_cn": "prj-5e6f***",
+            "description_cn": "日志项目 ID。LogSpec.Enable 为 true 时必填，为 false 时不传。",
+            "example_cn": "5d7ad9b7-54b3-488f-a144-b32b74af****",
             "requirement": "optional"
           },
           "OrgGatewayConfig.LogSpec.TopicId": {
-            "description_cn": "日志主题 ID。",
-            "example_cn": "topic-7g8h***",
+            "description_cn": "日志主题 ID。LogSpec.Enable 为 true 时可选填，为 false 时不传。",
+            "example_cn": "718dc6ca-3949-412a-a70b-be0b25d4****",
             "requirement": "optional"
           },
           "OrgGatewayConfig.ServiceId": {
             "description_cn": "网关服务 ID。",
-            "example_cn": "svc-5o6p***",
+            "example_cn": "svc-5o6p****",
             "requirement": "optional"
           },
           "OrgGatewayConfig.SubnetIds": {
@@ -29367,13 +29412,13 @@
             "requirement": "optional"
           },
           "OrgGatewayConfig.SubnetIds.N": {
-            "description_cn": "子网 ID，开启私网访问时可填写 1 至 32 个。",
-            "example_cn": "[\"subnet-1a2b***\"]",
+            "description_cn": "网关私网使用的子网 ID。EnablePrivateNetwork 为 true 时，必须同时提供 VpcId 和 1～32 个子网 ID，各项不能为空、不能重复，且首尾不能有空白字符。未开启私网时不传。",
+            "example_cn": "[\"subnet-82bf41****\"]",
             "requirement": "optional"
           },
           "OrgGatewayConfig.VpcId": {
-            "description_cn": "私网访问使用的 VPC ID。",
-            "example_cn": "vpc-3c4d***",
+            "description_cn": "网关私网使用的 VPC ID。EnablePrivateNetwork 为 true 时必须与 SubnetIds 一起填写；未开启私网时不传。",
+            "example_cn": "vpc-3c4d89****",
             "requirement": "optional"
           },
           "OrgGatewayConfig.ZoneIds": {
@@ -29382,33 +29427,33 @@
             "requirement": "optional"
           },
           "OrgGatewayConfig.ZoneIds.N": {
-            "description_cn": "可用区 ID，可填写 1 至 32 个。",
+            "description_cn": "更新网关网络或日志配置时必填。填写 1～32 个可用区 ID，各项不能为空、不能重复，且首尾不能有空白字符。仅补充绑定 ID 时无需填写。",
             "example_cn": "[\"cn-beijing-a\"]",
             "requirement": "optional"
           },
           "OrgId": {
             "description_cn": "企业 ID。",
-            "example_cn": "2100000***",
+            "example_cn": "2100000****",
             "requirement": "required"
           },
           "UserPoolCliClientId": {
-            "description_cn": "默认用户池命令行客户端 ID。",
-            "example_cn": "cli-7g8h***",
+            "description_cn": "命令行客户端 ID。首次绑定或替换身份配置时，须同时提供 UserPoolId、UserPoolClientId、UserPoolClientSecret 和 UserPoolCliClientId。",
+            "example_cn": "cli-7g8h****",
             "requirement": "optional"
           },
           "UserPoolClientId": {
-            "description_cn": "默认用户池网页客户端 ID。",
-            "example_cn": "client-5e6f***",
+            "description_cn": "网页客户端 ID。首次绑定或替换身份配置时，须同时提供 UserPoolId、UserPoolClientId、UserPoolClientSecret 和 UserPoolCliClientId。",
+            "example_cn": "client-5e6f****",
             "requirement": "optional"
           },
           "UserPoolClientSecret": {
-            "description_cn": "默认用户池网页客户端密钥，保存时加密。",
-            "example_cn": "secret",
+            "description_cn": "网页客户端密钥。首次绑定或替换身份配置时，须同时提供 UserPoolId、UserPoolClientId、UserPoolClientSecret 和 UserPoolCliClientId。",
+            "example_cn": "****",
             "requirement": "optional"
           },
           "UserPoolId": {
-            "description_cn": "默认用户池 ID。",
-            "example_cn": "up-3c4d***",
+            "description_cn": "默认用户池 ID。首次绑定或替换身份配置时，须同时提供 UserPoolId、UserPoolClientId、UserPoolClientSecret 和 UserPoolCliClientId。",
+            "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
             "requirement": "optional"
           }
         },
@@ -30386,10 +30431,20 @@
           }
         },
         "UpdateUser": {
+          "Email": {
+            "description_cn": "新的邮箱地址，最多 255 个字符；省略或传空字符串时不修改。",
+            "example_cn": "zhangsan@example.com",
+            "requirement": "optional"
+          },
           "Email.Value": {
             "description_cn": "用户邮箱地址",
             "description_en": "Default parameter description",
             "example_cn": "zhangsan@example.com",
+            "requirement": "optional"
+          },
+          "Name": {
+            "description_cn": "新的显示姓名，最多 255 个字符；省略或传空字符串时不修改。",
+            "example_cn": "张三",
             "requirement": "optional"
           },
           "Name.Value": {
@@ -30398,10 +30453,20 @@
             "example_cn": "zhangsan",
             "requirement": "optional"
           },
+          "Phone": {
+            "description_cn": "新的手机号码，采用 E.164 格式；省略或传空字符串时不修改。",
+            "example_cn": "+86138****0000",
+            "requirement": "optional"
+          },
           "Phone.Value": {
             "description_cn": "用户手机号码",
             "description_en": "Default parameter description",
             "example_cn": "+8613800138000",
+            "requirement": "optional"
+          },
+          "PreferredUsername": {
+            "description_cn": "登录名。长度为 2～64 个字符，支持字母、数字、点、下划线和连字符；不能以数字开头，不能包含连续的点。省略或传空字符串时不修改。",
+            "example_cn": "zhangsan",
             "requirement": "optional"
           },
           "PreferredUsername.Value": {
@@ -30411,14 +30476,14 @@
             "requirement": "optional"
           },
           "UserId": {
-            "description_cn": "用户 ID",
+            "description_cn": "用户在身份认证用户池中的唯一 ID。",
             "description_en": "User ID",
-            "example_cn": "uid-xxx",
+            "example_cn": "uid-98765****",
             "example_en": "uid-xxx",
             "requirement": "required"
           },
           "UserPoolId": {
-            "description_cn": "要更新用户的用户池唯一标识符；不传时使用当前账号的默认用户池",
+            "description_cn": "用户池 ID。省略时使用当前账号的默认用户池。",
             "description_en": "The unique user pool identifier of the user to be updated",
             "example_cn": "2ed72c28-66a0-4267-bd1d-5ff5558f****",
             "example_en": "pool-123",
@@ -30440,38 +30505,38 @@
             "requirement": "optional"
           },
           "DefaultCloudResourceConfig.EnvironmentId": {
-            "description_cn": "默认运行环境 ID。",
-            "example_cn": "env-3c4d***",
+            "description_cn": "默认执行环境（Environment）ID。省略此子项时保留现有配置。",
+            "example_cn": "env-3c4d****",
             "requirement": "optional"
           },
           "DefaultCloudResourceConfig.McpSetId": {
-            "description_cn": "默认 MCP 集合 ID。",
-            "example_cn": "mcpset-7g8h***",
+            "description_cn": "默认 MCP 集合 ID。省略此子项时保留现有配置。",
+            "example_cn": "mcpset-7g8h****",
             "requirement": "optional"
           },
           "DefaultCloudResourceConfig.ModelKeyId": {
-            "description_cn": "默认模型密钥 ID。",
-            "example_cn": "modelkey-1k2l***",
+            "description_cn": "默认模型密钥 ID。省略此子项时保留现有配置。",
+            "example_cn": "modelkey-1k2l****",
             "requirement": "optional"
           },
           "DefaultCloudResourceConfig.RuntimeId": {
-            "description_cn": "默认运行时 ID。",
-            "example_cn": "runtime-1a2b***",
+            "description_cn": "默认运行时（Runtime）ID。省略此子项时保留现有配置。",
+            "example_cn": "runtime-1a2b****",
             "requirement": "optional"
           },
           "DefaultCloudResourceConfig.SessionStoreId": {
-            "description_cn": "默认会话存储 ID。",
-            "example_cn": "sessionstore-9i0j***",
+            "description_cn": "默认会话存储 ID。省略此子项时保留现有配置。",
+            "example_cn": "sessionstore-9i0j****",
             "requirement": "optional"
           },
           "DefaultCloudResourceConfig.SkillsSpaceId": {
-            "description_cn": "默认技能空间 ID。",
-            "example_cn": "skillspace-5e6f***",
+            "description_cn": "默认技能空间 ID。省略此子项时保留现有配置。",
+            "example_cn": "skillspace-5e6f****",
             "requirement": "optional"
           },
           "Description": {
-            "description_cn": "工作空间描述。",
-            "example_cn": "研发协作空间",
+            "description_cn": "工作空间的新描述。省略或为空时不修改。",
+            "example_cn": "客户支持团队的协作工作空间",
             "requirement": "optional"
           },
           "GatewayConfig": {
@@ -30480,51 +30545,51 @@
           },
           "GatewayConfig.AgentGatewayInstanceId": {
             "description_cn": "智能体网关实例 ID。",
-            "example_cn": "agent-gw-5y6z***",
+            "example_cn": "ins-1k2l****",
             "requirement": "optional"
           },
           "GatewayConfig.McpGatewayInstanceId": {
             "description_cn": "MCP 网关实例 ID。",
-            "example_cn": "mcp-gw-1u2v***",
+            "example_cn": "ins-1k2l****",
             "requirement": "optional"
           },
           "GatewayConfig.ModelGatewayInstanceId": {
             "description_cn": "模型网关实例 ID。",
-            "example_cn": "model-gw-3w4x***",
+            "example_cn": "ins-1k2l****",
             "requirement": "optional"
           },
           "Name": {
-            "description_cn": "工作空间名称。",
+            "description_cn": "工作空间的新名称。省略或为空时不修改。",
             "description_en": "Default parameter description",
-            "example_cn": "demo-workspace",
+            "example_cn": "support-workspace",
             "requirement": "optional"
           },
           "WorkspaceId": {
             "description_cn": "工作空间 ID，格式为 ws- 加数字。",
             "description_en": "Default parameter description",
-            "example_cn": "ws-1a2b***",
+            "example_cn": "ws-73480012****",
             "requirement": "required"
           }
         },
         "UpdateWorkspaceMemberRole": {
           "Role": {
-            "description_cn": "Workspace 预置角色 Key",
+            "description_cn": "工作空间角色标识，取值如下。\n- global_admin：全局管理员。\n- system_admin：系统管理员。\n- workspace_admin：工作空间管理员。\n- workspace_developer：工作空间开发者。\n- workspace_user：工作空间普通用户。",
             "description_en": "Workspace preset role key",
             "example_cn": "workspace_developer",
             "example_en": "workspace_developer",
             "requirement": "required"
           },
           "UserId": {
-            "description_cn": "标准 User ID",
+            "description_cn": "用户在身份认证用户池中的唯一 ID。",
             "description_en": "Standard user ID",
-            "example_cn": "user_01HX7Y2Z",
+            "example_cn": "uid-98765****",
             "example_en": "user_01HX7Y2Z",
             "requirement": "required"
           },
           "WorkspaceId": {
-            "description_cn": "Workspace ID",
+            "description_cn": "工作空间 ID。",
             "description_en": "Workspace ID",
-            "example_cn": "ws_01HX7Y2Z",
+            "example_cn": "ws-73480012****",
             "example_en": "ws_01HX7Y2Z",
             "requirement": "required"
           }
@@ -130384,15 +130449,18 @@
         },
         "ActivityInstanceBatchRerun": {
           "InstanceId": {
-            "description_cn": "123456",
+            "description_cn": "工作流实例 ID",
+            "example_cn": "5001",
             "requirement": "required"
           },
           "JobIds": {
             "description_cn": "批量操作的jobId集合",
+            "example_cn": "[7001,7002]",
             "requirement": "required"
           },
           "Params": {
             "description_cn": "参数名-值映射",
+            "example_cn": "[{\"Name\":\"dt\",\"Value\":\"2026-05-09\"}]",
             "requirement": "required"
           },
           "Params.Name": {
@@ -130405,6 +130473,7 @@
           },
           "Reason": {
             "description_cn": "重跑操作理由",
+            "example_cn": "重跑指定节点以更新结果",
             "requirement": "required"
           }
         },
@@ -140068,6 +140137,75 @@
             "requirement": "required"
           }
         },
+        "DebugFile": {
+          "FilePath": {
+            "description_cn": "工作区已保存的 脚本（.sql、.sh、.py）或 Jar 描述（.resource.yaml） 文件路径，可带前导斜杠",
+            "example_cn": "Workspace/Public/daily.sql",
+            "requirement": "required"
+          },
+          "ProjectId": {
+            "description_cn": "项目 ID",
+            "example_cn": "75205",
+            "requirement": "required"
+          },
+          "RunOptions": {
+            "description_cn": "可选运行参数。仅处理首个 taskTimes，忽略其他 Key。Value 为 JSON 字符串数组的序列化文本，含 1 至 100 个非空时间字符串。",
+            "example_cn": "[{\"Key\":\"taskTimes\",\"Value\":\"[\\\"2026-10-11 00:00:00\\\"]\"}]",
+            "requirement": "optional"
+          },
+          "RunOptions.Key": {
+            "description_cn": "运行选项名称，目前仅 taskTimes 生效，其他名称会被忽略。",
+            "example_cn": "taskTimes",
+            "requirement": "conditional"
+          },
+          "RunOptions.Value": {
+            "description_cn": "运行选项值。taskTimes 使用序列化的 JSON 字符串数组。",
+            "example_cn": "[\"2026-10-11 00:00:00\"]",
+            "requirement": "conditional"
+          }
+        },
+        "DebugPipeline": {
+          "FilePath": {
+            "description_cn": "工作区已保存的 .pipeline.yaml 文件路径，可带前导斜杠",
+            "example_cn": "Workspace/Public/daily.pipeline.yaml",
+            "requirement": "required"
+          },
+          "Parameters": {
+            "description_cn": "工作流参数，名称不可重复",
+            "example_cn": "[{\"Name\":\"biz_date\",\"Value\":\"2026-10-11\"}]",
+            "requirement": "optional"
+          },
+          "Parameters.Name": {
+            "description_cn": "名称",
+            "example_cn": "biz_date",
+            "requirement": "conditional"
+          },
+          "Parameters.Value": {
+            "description_cn": "参数值",
+            "example_cn": "2026-10-11",
+            "requirement": "conditional"
+          },
+          "ProfileName": {
+            "description_cn": "部署参数环境名称",
+            "example_cn": "default",
+            "requirement": "optional"
+          },
+          "ProjectId": {
+            "description_cn": "项目 ID",
+            "example_cn": "75205",
+            "requirement": "required"
+          },
+          "SelectedActivities": {
+            "description_cn": "选中节点名称列表，不传表示全部节点",
+            "example_cn": "[\"sql_step\"]",
+            "requirement": "optional"
+          },
+          "TaskTimes": {
+            "description_cn": "调试业务时间列表，最多100个，不传使用当前时间",
+            "example_cn": "[\"2026-10-11 00:00:00\"]",
+            "requirement": "optional"
+          }
+        },
         "DebugTask": {
           "CommitId": {
             "description_cn": "当前草稿前置条件；`C[A-Za-z0-9]{16}`；提供时与当前草稿比较",
@@ -140508,6 +140646,13 @@
             "requirement": "required"
           }
         },
+        "GetActivityRunDetail": {
+          "ActivityRunId": {
+            "description_cn": "目标节点的一次实际执行 ID（activity_run.id），正整数，不是 InstanceId 或 JobId。",
+            "example_cn": "30002",
+            "requirement": "required"
+          }
+        },
         "GetAdHocRunResult": {
           "AdhocInstanceId": {
             "description_cn": "临时查询实例 ID；运行成功后返回的实例 ID。",
@@ -140709,6 +140854,69 @@
             "requirement": "optional"
           }
         },
+        "GetFileDebugRecord": {
+          "DebugId": {
+            "description_cn": "调试记录 ID",
+            "example_cn": "7",
+            "requirement": "optional"
+          },
+          "FilePath": {
+            "description_cn": "工作区已保存的 脚本（.sql、.sh、.py）或 Jar 描述（.resource.yaml） 文件路径，可带前导斜杠",
+            "example_cn": "Workspace/Public/daily.sql",
+            "requirement": "required"
+          },
+          "ProjectId": {
+            "description_cn": "项目 ID",
+            "example_cn": "75205",
+            "requirement": "required"
+          }
+        },
+        "GetFileDebugResult": {
+          "DebugId": {
+            "description_cn": "调试记录 ID",
+            "example_cn": "7",
+            "requirement": "required"
+          },
+          "Limit": {
+            "description_cn": "读取行数，默认 1000，最大 1000",
+            "example_cn": "1000",
+            "requirement": "optional"
+          },
+          "Offset": {
+            "description_cn": "读取起始行号，从 0 开始",
+            "example_cn": "0",
+            "requirement": "optional"
+          },
+          "ProjectId": {
+            "description_cn": "项目 ID",
+            "example_cn": "75205",
+            "requirement": "required"
+          }
+        },
+        "GetFileDebugResultDownloadUrl": {
+          "DebugId": {
+            "description_cn": "调试记录 ID",
+            "example_cn": "7",
+            "requirement": "required"
+          },
+          "ProjectId": {
+            "description_cn": "项目 ID",
+            "example_cn": "75205",
+            "requirement": "required"
+          }
+        },
+        "GetFileDebugStatus": {
+          "DebugId": {
+            "description_cn": "调试记录 ID",
+            "example_cn": "7",
+            "requirement": "required"
+          },
+          "ProjectId": {
+            "description_cn": "项目 ID",
+            "example_cn": "75205",
+            "requirement": "required"
+          }
+        },
         "GetFolder": {
           "FolderId": {
             "description_cn": "正整数定位具体文件夹，并从目录事实解析项目和所属树，可单独传入；省略/null 或 0 时通过 ProjectId + FolderType 查询根目录。",
@@ -140816,6 +141024,35 @@
           "ProjectId": {
             "description_cn": "项目 ID。必填，正整数；规则和绑定对象须属于该项目，调用者须具备相应的项目权限。",
             "example_cn": "10390",
+            "requirement": "required"
+          }
+        },
+        "GetPipelineDebugRecord": {
+          "DebugId": {
+            "description_cn": "调试记录 ID",
+            "example_cn": "7",
+            "requirement": "optional"
+          },
+          "FilePath": {
+            "description_cn": "工作区已保存的 .pipeline.yaml 文件路径，可带前导斜杠",
+            "example_cn": "Workspace/Public/daily.pipeline.yaml",
+            "requirement": "required"
+          },
+          "ProjectId": {
+            "description_cn": "项目 ID",
+            "example_cn": "75205",
+            "requirement": "required"
+          }
+        },
+        "GetPipelineDebugStatus": {
+          "DebugId": {
+            "description_cn": "调试记录 ID",
+            "example_cn": "7",
+            "requirement": "required"
+          },
+          "ProjectId": {
+            "description_cn": "项目 ID",
+            "example_cn": "75205",
             "requirement": "required"
           }
         },
@@ -141056,6 +141293,18 @@
             "requirement": "required"
           }
         },
+        "GetWorkspaceDownloadUrl": {
+          "FilePath": {
+            "description_cn": "工作区内单个文件的完整路径，以 Workspace/ 或 /Workspace/ 开头，不支持目录或 TOS URL。",
+            "example_cn": "Workspace/Public/pipelines/daily_sales.yaml",
+            "requirement": "required"
+          },
+          "ProjectId": {
+            "description_cn": "项目 ID",
+            "example_cn": "75205",
+            "requirement": "required"
+          }
+        },
         "GrantSecurityPermission": {
           "GrantReason": {
             "description_cn": "授权原因",
@@ -141138,11 +141387,13 @@
         },
         "KillActivityInstance": {
           "InstanceId": {
-            "description_cn": "InstanceId",
+            "description_cn": "工作流实例 ID",
+            "example_cn": "5001",
             "requirement": "required"
           },
           "JobId": {
-            "description_cn": "JobId",
+            "description_cn": "需要停止的 Activity 作业 ID",
+            "example_cn": "7001",
             "requirement": "required"
           }
         },
@@ -141227,6 +141478,30 @@
           "TriggerType": {
             "description_cn": "回溯触发类型，如 backfill。",
             "example_cn": "rerun: 回溯当前任务；backfill：回溯当前任务及其下游；",
+            "requirement": "required"
+          }
+        },
+        "ListActivityLogComponents": {
+          "ActivityRunId": {
+            "description_cn": "节点执行记录activity_run.id；日志使用该条记录自己的jobId，不能传JobId或按节点名称取最新执行",
+            "example_cn": "3605199",
+            "requirement": "required"
+          }
+        },
+        "ListActivityLogFilterConditions": {
+          "ActivityRunId": {
+            "description_cn": "节点执行记录activity_run.id；日志使用该条记录自己的jobId，不能传JobId或按节点名称取最新执行",
+            "example_cn": "3605199",
+            "requirement": "required"
+          },
+          "Component": {
+            "description_cn": "取自当前执行的组件列表；不设置默认值",
+            "example_cn": "jobmanager",
+            "requirement": "required"
+          },
+          "EngineType": {
+            "description_cn": "取自当前执行的组件列表；不设置默认值",
+            "example_cn": "JM",
             "requirement": "required"
           }
         },
@@ -142564,6 +142839,72 @@
             "requirement": "conditional"
           }
         },
+        "ListFileDebugLogComponents": {
+          "DebugId": {
+            "description_cn": "调试记录 ID",
+            "example_cn": "7",
+            "requirement": "required"
+          },
+          "ProjectId": {
+            "description_cn": "项目 ID",
+            "example_cn": "75205",
+            "requirement": "required"
+          }
+        },
+        "ListFileDebugLogFilterConditions": {
+          "Component": {
+            "description_cn": "取自当前执行的组件列表；不设置默认值",
+            "example_cn": "jobmanager",
+            "requirement": "required"
+          },
+          "DebugId": {
+            "description_cn": "调试记录 ID",
+            "example_cn": "7",
+            "requirement": "required"
+          },
+          "EngineType": {
+            "description_cn": "取自当前执行的组件列表；不设置默认值",
+            "example_cn": "JM",
+            "requirement": "required"
+          },
+          "ProjectId": {
+            "description_cn": "项目 ID",
+            "example_cn": "75205",
+            "requirement": "required"
+          }
+        },
+        "ListFileDebugRecords": {
+          "FilePath": {
+            "description_cn": "工作区已保存的 脚本（.sql、.sh、.py）或 Jar 描述（.resource.yaml） 文件路径，可带前导斜杠",
+            "example_cn": "Workspace/Public/daily.sql",
+            "requirement": "required"
+          },
+          "IsMine": {
+            "description_cn": "只查询本人，默认 true",
+            "example_cn": "true",
+            "requirement": "optional"
+          },
+          "PageNumber": {
+            "description_cn": "页码，从 1 开始，默认 1",
+            "example_cn": "1",
+            "requirement": "optional"
+          },
+          "PageSize": {
+            "description_cn": "每页记录数，默认 20，最大 100",
+            "example_cn": "20",
+            "requirement": "optional"
+          },
+          "ProjectId": {
+            "description_cn": "项目 ID",
+            "example_cn": "75205",
+            "requirement": "required"
+          },
+          "Status": {
+            "description_cn": "执行状态",
+            "example_cn": "running",
+            "requirement": "optional"
+          }
+        },
         "ListFolders": {
           "FolderType": {
             "description_cn": "Task、AdHocTask；根目录选择时省略/null 默认 Task；ParentFolderId 为正整数时可省略并由父目录事实确定，显式提供须与所属树一致。",
@@ -142604,6 +142945,13 @@
             "description_cn": "页面大小",
             "example_cn": "10",
             "requirement": "optional"
+          }
+        },
+        "ListPipelineActivityRuns": {
+          "InstanceId": {
+            "description_cn": "要查询的调度实例 ID，正整数；项目和租户从实际实例反查，不接受客户端切换授权项目。",
+            "example_cn": "99001",
+            "requirement": "required"
           }
         },
         "ListPipelineAlarmInstances": {
@@ -142700,6 +143048,69 @@
             "description_cn": "规则状态筛选。可选值：open（开启）、close（关闭）；省略时查询两种状态。",
             "example_cn": "open",
             "requirement": "optional"
+          }
+        },
+        "ListPipelineDebugActivityRuns": {
+          "DebugId": {
+            "description_cn": "工作流调试记录 ID，取自 DebugPipeline 返回的 Items[].DebugId。",
+            "example_cn": "7",
+            "requirement": "required"
+          }
+        },
+        "ListPipelineDebugRecords": {
+          "FilePath": {
+            "description_cn": "工作区已保存的 .pipeline.yaml 文件路径，可带前导斜杠",
+            "example_cn": "Workspace/Public/daily.pipeline.yaml",
+            "requirement": "required"
+          },
+          "IsMine": {
+            "description_cn": "只查询本人，默认 true",
+            "example_cn": "true",
+            "requirement": "optional"
+          },
+          "PageNumber": {
+            "description_cn": "页码，从 1 开始，默认 1",
+            "example_cn": "1",
+            "requirement": "optional"
+          },
+          "PageSize": {
+            "description_cn": "每页记录数，默认 20，最大 100",
+            "example_cn": "20",
+            "requirement": "optional"
+          },
+          "ProjectId": {
+            "description_cn": "项目 ID",
+            "example_cn": "75205",
+            "requirement": "required"
+          },
+          "Status": {
+            "description_cn": "执行状态",
+            "example_cn": "running",
+            "requirement": "optional"
+          }
+        },
+        "ListPipelineLogComponents": {
+          "InstanceId": {
+            "description_cn": "调度实例instance.id；Pipeline日志上游jobId使用实例ID",
+            "example_cn": "159290585",
+            "requirement": "required"
+          }
+        },
+        "ListPipelineLogFilterConditions": {
+          "Component": {
+            "description_cn": "取自当前执行的组件列表；不设置默认值",
+            "example_cn": "schedule",
+            "requirement": "required"
+          },
+          "EngineType": {
+            "description_cn": "取自当前执行的组件列表；不设置默认值",
+            "example_cn": "DORADO",
+            "requirement": "required"
+          },
+          "InstanceId": {
+            "description_cn": "调度实例instance.id；Pipeline日志上游jobId使用实例ID",
+            "example_cn": "159290585",
+            "requirement": "required"
           }
         },
         "ListPipelines": {
@@ -144129,6 +144540,33 @@
             "requirement": "required"
           }
         },
+        "PreCheckFileDebug": {
+          "FilePath": {
+            "description_cn": "工作区已保存的 脚本（.sql、.sh、.py）或 Jar 描述（.resource.yaml） 文件路径，可带前导斜杠",
+            "example_cn": "Workspace/Public/daily.sql",
+            "requirement": "required"
+          },
+          "ProjectId": {
+            "description_cn": "项目 ID",
+            "example_cn": "75205",
+            "requirement": "required"
+          },
+          "RunOptions": {
+            "description_cn": "可选运行参数。仅处理首个 taskTimes，忽略其他 Key。Value 为 JSON 字符串数组的序列化文本，含 1 至 100 个非空时间字符串。",
+            "example_cn": "[{\"Key\":\"taskTimes\",\"Value\":\"[\\\"2026-10-11 00:00:00\\\"]\"}]",
+            "requirement": "optional"
+          },
+          "RunOptions.Key": {
+            "description_cn": "运行选项名称，目前仅 taskTimes 生效，其他名称会被忽略。",
+            "example_cn": "taskTimes",
+            "requirement": "conditional"
+          },
+          "RunOptions.Value": {
+            "description_cn": "运行选项值。taskTimes 使用序列化的 JSON 字符串数组。",
+            "example_cn": "[\"2026-10-11 00:00:00\"]",
+            "requirement": "conditional"
+          }
+        },
         "PreCheckPipelineAsync": {
           "FilePath": {
             "description_cn": "Pipeline YAML 文件在工作空间中的绝对路径，用于文件权限检查",
@@ -144146,6 +144584,48 @@
             "requirement": "required"
           }
         },
+        "PreCheckPipelineDebug": {
+          "FilePath": {
+            "description_cn": "工作区已保存的 .pipeline.yaml 文件路径，可带前导斜杠",
+            "example_cn": "Workspace/Public/daily.pipeline.yaml",
+            "requirement": "required"
+          },
+          "Parameters": {
+            "description_cn": "工作流参数，名称不可重复",
+            "example_cn": "[{\"Name\":\"biz_date\",\"Value\":\"2026-10-11\"}]",
+            "requirement": "optional"
+          },
+          "Parameters.Name": {
+            "description_cn": "名称",
+            "example_cn": "biz_date",
+            "requirement": "conditional"
+          },
+          "Parameters.Value": {
+            "description_cn": "参数值",
+            "example_cn": "2026-10-11",
+            "requirement": "conditional"
+          },
+          "ProfileName": {
+            "description_cn": "部署参数环境名称",
+            "example_cn": "default",
+            "requirement": "optional"
+          },
+          "ProjectId": {
+            "description_cn": "项目 ID",
+            "example_cn": "75205",
+            "requirement": "required"
+          },
+          "SelectedActivities": {
+            "description_cn": "选中节点名称列表，不传表示全部节点",
+            "example_cn": "[\"sql_step\"]",
+            "requirement": "optional"
+          },
+          "TaskTimes": {
+            "description_cn": "调试业务时间列表，最多100个，不传使用当前时间",
+            "example_cn": "[\"2026-10-11 00:00:00\"]",
+            "requirement": "optional"
+          }
+        },
         "PublishPipeline": {
           "FilePath": {
             "description_cn": "完整工作区文件路径",
@@ -144161,6 +144641,37 @@
             "description_cn": "项目 ID",
             "example_cn": "75205",
             "requirement": "required"
+          }
+        },
+        "QueryActivityLog": {
+          "ActivityRunId": {
+            "description_cn": "节点执行记录activity_run.id；日志使用该条记录自己的jobId，不能传JobId或按节点名称取最新执行",
+            "example_cn": "3605199",
+            "requirement": "required"
+          },
+          "Component": {
+            "description_cn": "取自当前执行的组件列表；不设置默认值",
+            "example_cn": "jobmanager",
+            "requirement": "required"
+          },
+          "EngineType": {
+            "description_cn": "取自当前执行的组件列表；不设置默认值",
+            "example_cn": "JM",
+            "requirement": "required"
+          },
+          "Filters": {
+            "description_cn": "动态筛选对象；使用筛选元数据返回的原始键和值类型，省略或null时为{}，不能改成字符串或Name/Value数组",
+            "requirement": "optional"
+          },
+          "Limit": {
+            "description_cn": "返回条数，必须大于0；省略或null时为1000",
+            "example_cn": "1000",
+            "requirement": "optional"
+          },
+          "Offset": {
+            "description_cn": "不透明字符串游标；省略时为0，下一页原样回传NextOffset；切换组件/筛选/排序后重置为0",
+            "example_cn": "0",
+            "requirement": "optional"
           }
         },
         "QueryBackfillInstances": {
@@ -144187,6 +144698,73 @@
           "TriggerId": {
             "description_cn": "触发器 ID。`TriggerId` 和 `BackfillId` 至少传一个。",
             "example_cn": "67890",
+            "requirement": "optional"
+          }
+        },
+        "QueryFileDebugLog": {
+          "Component": {
+            "description_cn": "取自当前执行的组件列表；不设置默认值",
+            "example_cn": "jobmanager",
+            "requirement": "required"
+          },
+          "DebugId": {
+            "description_cn": "调试记录 ID",
+            "example_cn": "7",
+            "requirement": "required"
+          },
+          "EngineType": {
+            "description_cn": "取自当前执行的组件列表；不设置默认值",
+            "example_cn": "JM",
+            "requirement": "required"
+          },
+          "Filters": {
+            "description_cn": "动态筛选对象；使用筛选元数据返回的原始键和值类型，省略或null时为{}，不能改成字符串或Name/Value数组",
+            "requirement": "optional"
+          },
+          "Limit": {
+            "description_cn": "返回条数，必须大于0；省略或null时为1000",
+            "example_cn": "1000",
+            "requirement": "optional"
+          },
+          "Offset": {
+            "description_cn": "不透明字符串游标；省略时为0，下一页原样回传NextOffset；切换组件/筛选/排序后重置为0",
+            "example_cn": "0",
+            "requirement": "optional"
+          },
+          "ProjectId": {
+            "description_cn": "项目 ID",
+            "example_cn": "75205",
+            "requirement": "required"
+          }
+        },
+        "QueryPipelineLog": {
+          "Component": {
+            "description_cn": "取自当前执行的组件列表；不设置默认值",
+            "example_cn": "schedule",
+            "requirement": "required"
+          },
+          "EngineType": {
+            "description_cn": "取自当前执行的组件列表；不设置默认值",
+            "example_cn": "DORADO",
+            "requirement": "required"
+          },
+          "Filters": {
+            "description_cn": "动态筛选对象；使用筛选元数据返回的原始键和值类型，省略或null时为{}，不能改成字符串或Name/Value数组",
+            "requirement": "optional"
+          },
+          "InstanceId": {
+            "description_cn": "调度实例instance.id；Pipeline日志上游jobId使用实例ID",
+            "example_cn": "159290585",
+            "requirement": "required"
+          },
+          "Limit": {
+            "description_cn": "返回条数，必须大于0；省略或null时为1000",
+            "example_cn": "1000",
+            "requirement": "optional"
+          },
+          "Offset": {
+            "description_cn": "不透明字符串游标；省略时为0，下一页原样回传NextOffset；切换组件/筛选/排序后重置为0",
+            "example_cn": "0",
             "requirement": "optional"
           }
         },
@@ -144568,6 +145146,42 @@
             "description_cn": "项目 ID",
             "example_cn": "1",
             "requirement": "required"
+          }
+        },
+        "StopFileDebug": {
+          "DebugId": {
+            "description_cn": "调试记录 ID",
+            "example_cn": "7",
+            "requirement": "required"
+          },
+          "ProjectId": {
+            "description_cn": "项目 ID",
+            "example_cn": "75205",
+            "requirement": "required"
+          }
+        },
+        "StopPipelineDebug": {
+          "DebugId": {
+            "description_cn": "调试记录 ID",
+            "example_cn": "7",
+            "requirement": "required"
+          },
+          "ProjectId": {
+            "description_cn": "项目 ID",
+            "example_cn": "75205",
+            "requirement": "required"
+          }
+        },
+        "StopTaskDebug": {
+          "DebugInstanceId": {
+            "description_cn": "要中止的批任务调试实例 ID，须为正整数。取 `DebugDraftTask` 或 `DebugDraftTaskById` 正式调用返回的值。调用方须拥有该实例所属任务的调试实例操作权限。",
+            "example_cn": "300001",
+            "requirement": "required"
+          },
+          "DryRun": {
+            "description_cn": "true` 只校验实例归属、操作权限和当前状态。`false` 在校验通过后提交停止，实例已处于停止终态时直接返回成功。",
+            "example_cn": "true",
+            "requirement": "optional"
           }
         },
         "StudioListTaskBasicInfos": {
@@ -151502,6 +152116,90 @@
             "requirement": "optional"
           }
         },
+        "DescribeAutoScaleEvents": {
+          "InstanceId": {
+            "description_cn": "InstanceId",
+            "description_en": "InstanceId",
+            "requirement": "required"
+          },
+          "InstanceType": {
+            "description_cn": "InstanceType",
+            "description_en": "InstanceType",
+            "requirement": "required"
+          },
+          "Metric": {
+            "description_cn": "Metric",
+            "description_en": "Metric",
+            "requirement": "required"
+          },
+          "PageNumber": {
+            "description_cn": "分页参数",
+            "description_en": "Pagination parameters",
+            "requirement": "optional"
+          },
+          "PageSize": {
+            "description_cn": "分页参数",
+            "description_en": "Pagination parameters",
+            "requirement": "optional"
+          },
+          "RegionId": {
+            "description_cn": "RegionId",
+            "description_en": "RegionId",
+            "requirement": "required"
+          },
+          "SortBy": {
+            "description_cn": "排序规则,ASC or DESC",
+            "description_en": "Sort order, ASC or DESC",
+            "requirement": "optional"
+          },
+          "autoScaleSearchParam": {
+            "description_cn": "autoScaleSearchParam",
+            "description_en": "autoScaleSearchParam",
+            "requirement": "optional"
+          },
+          "autoScaleSearchParam.Action": {
+            "description_cn": "Action",
+            "description_en": "Action",
+            "requirement": "optional"
+          },
+          "autoScaleSearchParam.EndTime": {
+            "description_cn": "EndTime",
+            "description_en": "EndTime",
+            "requirement": "optional"
+          },
+          "autoScaleSearchParam.EventId": {
+            "description_cn": "EventId",
+            "description_en": "EventId",
+            "requirement": "optional"
+          },
+          "autoScaleSearchParam.StartTime": {
+            "description_cn": "StartTime",
+            "description_en": "StartTime",
+            "requirement": "optional"
+          }
+        },
+        "DescribeAutoScaleRules": {
+          "InstanceId": {
+            "description_cn": "InstanceId",
+            "description_en": "InstanceId",
+            "requirement": "required"
+          },
+          "InstanceType": {
+            "description_cn": "InstanceType",
+            "description_en": "InstanceType",
+            "requirement": "required"
+          },
+          "Metric": {
+            "description_cn": "Metric",
+            "description_en": "Metric",
+            "requirement": "required"
+          },
+          "RegionId": {
+            "description_cn": "RegionId",
+            "description_en": "RegionId",
+            "requirement": "required"
+          }
+        },
         "DescribeFullSqlStatus": {
           "DSType": {
             "description_cn": "实例类型",
@@ -151522,6 +152220,18 @@
             "description_cn": "实例所属Region",
             "description_en": "Instance Region",
             "requirement": "required"
+          }
+        },
+        "DescribeInstanceShards": {
+          "dsType": {
+            "description_cn": "实例类型",
+            "description_en": "Instance Type",
+            "requirement": "optional"
+          },
+          "instanceId": {
+            "description_cn": "实例id",
+            "description_en": "Instance ID",
+            "requirement": "optional"
           }
         },
         "DescribeInstances": {
@@ -151827,6 +152537,65 @@
           "instanceId": {
             "description_cn": "实例ID",
             "description_en": "Instance ID"
+          }
+        },
+        "DisableInstanceManagement": {
+          "InstanceId": {
+            "description_cn": "实例ID",
+            "description_en": "Instance ID",
+            "requirement": "required"
+          },
+          "InstanceType": {
+            "description_cn": "实例类型",
+            "description_en": "Instance Type",
+            "requirement": "required"
+          },
+          "PreCheck": {
+            "description_cn": "预检查是否可以关闭",
+            "description_en": "Pre-check closure",
+            "requirement": "required"
+          },
+          "Source": {
+            "description_cn": "来源",
+            "description_en": "Source",
+            "requirement": "required"
+          }
+        },
+        "EnableInstanceManagement": {
+          "Account": {
+            "description_cn": "账号",
+            "description_en": "Account",
+            "requirement": "required"
+          },
+          "ApprovalConfigId": {
+            "description_cn": "审批配置id",
+            "description_en": "Approval Configuration ID",
+            "requirement": "required"
+          },
+          "DBAUserList": {
+            "description_cn": "DBA userId",
+            "description_en": "DBA userId",
+            "requirement": "required"
+          },
+          "Memo": {
+            "description_cn": "备注",
+            "description_en": "Remarks",
+            "requirement": "optional"
+          },
+          "OwnerUserList": {
+            "description_cn": "Owner  UserID",
+            "description_en": "Owner  UserID",
+            "requirement": "required"
+          },
+          "Password": {
+            "description_cn": "密码",
+            "description_en": "Password",
+            "requirement": "required"
+          },
+          "SecurityRuleId": {
+            "description_cn": "安全规则集id",
+            "description_en": "Security Rule Set ID",
+            "requirement": "required"
           }
         },
         "ExecuteSQL": {
@@ -152174,6 +152943,58 @@
           "PageSize": {
             "description_cn": "每页大小, 1-100",
             "description_en": "Page Size: 1–100",
+            "requirement": "required"
+          }
+        },
+        "UpdateInstanceManagementConfig": {
+          "Account": {
+            "description_cn": "账号",
+            "description_en": "Account",
+            "requirement": "optional"
+          },
+          "ApprovalConfigId": {
+            "description_cn": "审批配置id",
+            "description_en": "Approval Configuration ID",
+            "requirement": "optional"
+          },
+          "DBAUserList": {
+            "description_cn": "dba userid",
+            "description_en": "dba userid",
+            "requirement": "optional"
+          },
+          "InstanceId": {
+            "description_cn": "实例ID",
+            "description_en": "Instance ID",
+            "requirement": "required"
+          },
+          "InstanceType": {
+            "description_cn": "数据库类型",
+            "description_en": "Database Type",
+            "requirement": "required"
+          },
+          "Memo": {
+            "description_cn": "备注",
+            "description_en": "Remarks",
+            "requirement": "optional"
+          },
+          "OwnerUserList": {
+            "description_cn": "owner id",
+            "description_en": "owner id",
+            "requirement": "optional"
+          },
+          "Password": {
+            "description_cn": "密码",
+            "description_en": "Password",
+            "requirement": "optional"
+          },
+          "SecurityRuleId": {
+            "description_cn": "安全规则集id",
+            "description_en": "Security Rule Set ID",
+            "requirement": "optional"
+          },
+          "Source": {
+            "description_cn": "实例来源",
+            "description_en": "Instance Source",
             "requirement": "required"
           }
         }
@@ -246958,60 +247779,69 @@
         "ApplyLiveStreamAudience": {
           "Stream": {
             "description_cn": "业务直播间标识，使用创建直播间时返回的 Stream。",
-            "description_en": "GenLive Stream",
+            "description_en": "Business live room identifier. Use the Stream returned when creating the live room.",
             "example_cn": "studio_01",
-            "example_en": "room_001",
+            "example_en": "studio_01",
             "requirement": "required"
           },
           "UserID": {
             "description_cn": "自定义观众 RTC 用户 ID。省略时由服务分配。",
+            "description_en": "Custom audience RTC user ID. If omitted, the service assigns one.",
             "example_cn": "viewer_01",
+            "example_en": "viewer_01",
             "requirement": "optional"
           }
         },
         "ApplyMaterialUpload": {
           "ClientToken": {
             "description_cn": "上传幂等标识，使用 1 至 64 位字母、数字、下划线或连字符。同一次申请重试时使用相同值。",
-            "description_en": "GenLive ClientToken",
+            "description_en": "Idempotency token for upload, use 1 to 64 letters, digits, underscores, or hyphens. Use the same value for retries of the same request.",
             "example_cn": "upload_wukong01",
+            "example_en": "upload_wukong01",
             "requirement": "required"
           },
           "ContentType": {
             "description_cn": "图片的 MIME 类型，支持 image/png、image/jpeg 和 image/webp。",
-            "description_en": "GenLive ContentType",
+            "description_en": "Image MIME type, supports image/png, image/jpeg, and image/webp.",
             "example_cn": "image/png",
+            "example_en": "image/png",
             "requirement": "required"
           },
           "FileName": {
             "description_cn": "上传图片的文件名，包含扩展名。",
-            "description_en": "GenLive FileName",
+            "description_en": "File name of the uploaded image, including the extension.",
             "example_cn": "wukong.png",
+            "example_en": "wukong.png",
             "requirement": "required"
           },
           "FileSize": {
             "description_cn": "图片字节数，须大于 0，最大为 10485760。",
-            "description_en": "GenLive FileSize",
+            "description_en": "Image byte size, must be greater than 0 and up to 10485760.",
             "example_cn": "155320",
+            "example_en": "155320",
             "requirement": "required"
           },
           "Model": {
             "description_cn": "模型标识，使用 flowverse。",
-            "description_en": "GenLive Model",
+            "description_en": "Model identifier, use flowverse.",
             "example_cn": "flowverse",
-            "example_en": "Flowverse",
+            "example_en": "flowverse",
             "requirement": "required"
           }
         },
         "CompleteMaterialUpload": {
           "IncludeImage": {
             "description_cn": "是否返回可用的图片访问地址及其到期时间。",
+            "description_en": "Whether to return a valid image access URL and its expiration time.",
             "example_cn": "true",
+            "example_en": "true",
             "requirement": "optional"
           },
           "MaterialID": {
             "description_cn": "素材 ID，使用申请上传时返回的标识。",
-            "description_en": "GenLive MaterialID",
+            "description_en": "Material ID. Use the identifier returned when applying for upload.",
             "example_cn": "mat_wukong01",
+            "example_en": "mat_wukong01",
             "requirement": "required"
           }
         },
@@ -247178,13 +248008,14 @@
         "CreateLiveStream": {
           "App": {
             "description_cn": "直播应用名称。",
-            "description_en": "GenLive App",
+            "description_en": "Live application name",
             "example_cn": "live",
+            "example_en": "live",
             "requirement": "optional"
           },
           "Relays": {
             "description_cn": "转推目标列表，最多 5 项。每项按 Type 提供 Url 或 ByteRTC。",
-            "description_en": "GenLive Relays",
+            "description_en": "Relay target list, up to 5 items. Provide either a Url or ByteRTC for each item based on Type",
             "requirement": "optional"
           },
           "Relays.ByteRTC": {
@@ -247236,437 +248067,506 @@
           },
           "Stream": {
             "description_cn": "业务直播间标识，使用 1 至 64 位字母、数字、下划线或连字符。省略时由服务生成。",
-            "description_en": "GenLive Stream",
+            "description_en": "Business live room identifier. Use 1 to 64 letters, numbers, underscores, or hyphens. If omitted, generated by the service",
             "example_cn": "studio_01",
-            "example_en": "room_001",
+            "example_en": "studio_01",
             "requirement": "optional"
           },
           "UID": {
             "description_cn": "自定义主播 RTC 用户 ID。省略时由服务分配，以返回的推流身份为准。",
+            "description_en": "Custom streamer RTC user ID. If omitted, assigned by the service; use the returned push identity",
             "example_cn": "host_01",
+            "example_en": "host_01",
             "requirement": "optional"
           }
         },
         "CreateTemplate": {
           "Duration": {
             "description_cn": "效果生效时长，单位为秒，取值 0 至 86400。0 表示持续生效。",
+            "description_en": "Effect duration in seconds, range 0 to 86400. 0 means continuous effect",
             "example_cn": "0",
+            "example_en": "0",
             "requirement": "optional"
           },
           "MaterialID": {
             "description_cn": "已就绪图片的素材 ID。",
-            "description_en": "GenLive MaterialID",
+            "description_en": "Material ID of the ready image",
             "example_cn": "mat_wukong01",
+            "example_en": "mat_wukong01",
             "requirement": "required"
           },
           "Model": {
             "description_cn": "模型标识，使用 flowverse。",
-            "description_en": "GenLive Model",
+            "description_en": "Model identifier. Use flowverse",
             "example_cn": "flowverse",
-            "example_en": "Flowverse",
+            "example_en": "flowverse",
             "requirement": "required"
           },
           "Name": {
             "description_cn": "模板显示名称。",
-            "description_en": "GenLive Name",
+            "description_en": "Template display name",
             "example_cn": "齐天大圣",
+            "example_en": "Great Sage Equal to Heaven",
             "requirement": "required"
           },
           "PresetName": {
             "description_cn": "模板标识，使用 1 至 64 位字母、数字、下划线或连字符。省略时自动生成。",
-            "description_en": "GenLive PresetName",
+            "description_en": "Template identifier. Use 1 to 64 letters, numbers, underscores, or hyphens. If omitted, it will be generated automatically",
             "example_cn": "cos_wukong",
+            "example_en": "cos_wukong",
             "requirement": "optional"
           },
           "PreviewID": {
             "description_cn": "与当前素材和提示词匹配的预览 ID。",
-            "description_en": "GenLive PreviewID",
+            "description_en": "Preview ID matching the current material and prompt",
             "example_cn": "preview_wukong01",
+            "example_en": "preview_wukong01",
             "requirement": "optional"
           },
           "Prompt": {
             "description_cn": "生成效果使用的模板提示词。",
-            "description_en": "GenLive Prompt",
+            "description_en": "Template prompt used for generating effects",
             "example_cn": "变成手持金箍棒、身披金甲的齐天大圣",
+            "example_en": "Transform into the Great Sage Equal to Heaven wielding the golden staff and clad in golden armor",
             "requirement": "required"
           },
           "Refined": {
             "description_cn": "是否启用精调提示词。启用时需同时传入 V2VText。",
+            "description_en": "Enable refined prompt. If enabled, V2VText must also be provided",
             "example_cn": "true",
+            "example_en": "true",
             "requirement": "optional"
           },
           "Type": {
             "description_cn": "模板类型，支持 gift_preset 和 cosplay_preset。",
-            "description_en": "GenLive Type",
+            "description_en": "Template type. Supports gift_preset and cosplay_preset",
             "example_cn": "cosplay_preset",
+            "example_en": "cosplay_preset",
             "requirement": "required"
           },
           "V2VText": {
             "description_cn": "精调模式下的视频提示词。Refined 为 true 时必填，最多 500 个字符。",
+            "description_en": "Video prompt in refined mode. Required when Refined is true, up to 500 characters",
             "example_cn": "保持画面稳定，突出水彩笔触",
+            "example_en": "Keep the image stable and highlight watercolor brushstrokes",
             "requirement": "optional"
           }
         },
         "CreateTemporaryApiKey": {
           "AllowActions": {
             "description_cn": "允许委派的 Action，最多 32 项。省略或空列表时使用服务端默认列表，且须通过父凭据 IAM 授权。",
-            "description_en": "GenLive AllowActions",
+            "description_en": "Allowed delegated actions, up to 32 items. If omitted or the list is empty, the server default list is used and must be authorized by the parent credential's IAM.",
             "example_cn": "[\"GetGenTask\"]",
+            "example_en": "[\"GetGenTask\"]",
             "requirement": "optional"
           },
           "AllowModels": {
             "description_cn": "可选模型列表，最多 32 项。省略或空列表时不附加模型限制，父 IAM 权限继续生效。",
-            "description_en": "GenLive AllowModels",
+            "description_en": "Optional model list, up to 32 items. If omitted or the list is empty, no model restrictions are applied and the parent IAM permissions remain effective.",
             "example_cn": "[\"flowverse\"]",
+            "example_en": "[\"flowverse\"]",
             "requirement": "optional"
           },
           "AllowOrigins": {
             "description_cn": "可选的精确 HTTPS Origin 列表，最多 16 项。省略或空列表时不附加来源限制。",
-            "description_en": "GenLive AllowOrigins",
+            "description_en": "Optional list of exact HTTPS origins, up to 16 items. If omitted or the list is empty, no origin restrictions are applied.",
             "example_cn": "[\"https://customer.example\"]",
+            "example_en": "[\"https://customer.example\"]",
             "requirement": "optional"
           },
           "DurationSeconds": {
             "description_cn": "有效期，单位秒。省略或为 0 时采用服务端配置的默认值（默认 7200）。正数须满足配置上限（默认 86400）及父凭据剩余有效期。",
-            "description_en": "GenLive DurationSeconds",
+            "description_en": "Validity period in seconds. If omitted or set to 0, the server-configured default value is used (default 7200). Positive values must not exceed the configured maximum (default 86400) and the remaining validity period of the parent credential.",
             "example_cn": "1800",
+            "example_en": "1800",
             "requirement": "optional"
           }
         },
         "DeleteLiveStream": {
           "Stream": {
             "description_cn": "业务直播间标识，使用创建直播间时返回的 Stream。",
-            "description_en": "GenLive Stream",
+            "description_en": "Business live streaming room identifier. Use the Stream returned when creating the live streaming room.",
             "example_cn": "studio_01",
-            "example_en": "room_001",
+            "example_en": "studio_01",
             "requirement": "required"
           }
         },
         "DeleteTemplate": {
           "Model": {
             "description_cn": "模型标识，使用 flowverse。",
-            "description_en": "GenLive Model",
+            "description_en": "Model identifier. Use flowverse.",
             "example_cn": "flowverse",
-            "example_en": "Flowverse",
+            "example_en": "flowverse",
             "requirement": "required"
           },
           "PresetName": {
             "description_cn": "模板标识，使用创建模板时返回的 PresetName。",
-            "description_en": "GenLive PresetName",
+            "description_en": "Template identifier. Use the PresetName returned when creating the template.",
             "example_cn": "cos_wukong",
+            "example_en": "cos_wukong",
             "requirement": "required"
           },
           "Type": {
             "description_cn": "模板类型，支持 gift_preset 和 cosplay_preset。",
-            "description_en": "GenLive Type",
+            "description_en": "Template type. Supports gift_preset and cosplay_preset.",
             "example_cn": "cosplay_preset",
+            "example_en": "cosplay_preset",
             "requirement": "required"
           }
         },
         "DisableLiveStream": {
           "Stream": {
             "description_cn": "业务直播间标识，使用创建直播间时返回的 Stream。",
-            "description_en": "GenLive Stream",
+            "description_en": "Business live room identifier. Use the Stream returned when creating the live room.",
             "example_cn": "studio_01",
-            "example_en": "room_001",
+            "example_en": "studio_01",
             "requirement": "required"
           }
         },
         "EnableLiveStream": {
           "Stream": {
             "description_cn": "业务直播间标识，使用创建直播间时返回的 Stream。",
-            "description_en": "GenLive Stream",
+            "description_en": "Business live room identifier. Use the Stream returned when creating the live room.",
             "example_cn": "studio_01",
-            "example_en": "room_001",
+            "example_en": "studio_01",
             "requirement": "required"
           }
         },
         "GenerateTemplatePreview": {
           "BaseImageURL": {
             "description_cn": "生成预览使用的底图地址，省略时使用默认底图。",
+            "description_en": "Base image URL used for preview generation; if omitted, the default base image is used",
             "example_cn": "https://media.example.com/base.png",
+            "example_en": "https://media.example.com/base.png",
             "requirement": "optional"
           },
           "MaterialID": {
             "description_cn": "已就绪图片的素材 ID。",
-            "description_en": "GenLive MaterialID",
+            "description_en": "Material ID of the ready image",
             "example_cn": "mat_wukong01",
+            "example_en": "mat_wukong01",
             "requirement": "required"
           },
           "Model": {
             "description_cn": "模型标识，使用 flowverse。",
-            "description_en": "GenLive Model",
+            "description_en": "Model identifier, use flowverse",
             "example_cn": "flowverse",
-            "example_en": "Flowverse",
+            "example_en": "flowverse",
             "requirement": "required"
           },
           "Prompt": {
             "description_cn": "生成效果使用的模板提示词。",
-            "description_en": "GenLive Prompt",
+            "description_en": "Template prompt used for generating the effect",
             "example_cn": "变成手持金箍棒、身披金甲的齐天大圣",
+            "example_en": "Transform into the Great Sage Equal to Heaven holding the Golden Staff and wearing golden armor",
             "requirement": "required"
           },
           "Refined": {
             "description_cn": "传入的提示词是否已精调。",
+            "description_en": "Indicates whether the input prompt has been fine-tuned",
             "example_cn": "true",
+            "example_en": "true",
             "requirement": "optional"
           },
           "Type": {
             "description_cn": "模板类型，支持 gift_preset 和 cosplay_preset。",
-            "description_en": "GenLive Type",
+            "description_en": "Template type; supports gift_preset and cosplay_preset",
             "example_cn": "cosplay_preset",
+            "example_en": "cosplay_preset",
             "requirement": "required"
           }
         },
         "GetGenTask": {
           "PromptID": {
             "description_cn": "单次提交 ID，查询该次效果的详情。TaskID 和 PromptID 必须且只能填写一个。",
+            "description_en": "Single submission ID, used to query the details of this effect. Only one of TaskID or PromptID must be provided",
             "example_cn": "prompt_example01",
+            "example_en": "prompt_example01",
             "requirement": "optional"
           },
           "TaskID": {
             "description_cn": "任务 ID，查询任务当前状态。TaskID 和 PromptID 必须且只能填写一个。",
-            "description_en": "GenLive TaskID",
+            "description_en": "Task ID, used to query the current task status. Only one of TaskID or PromptID must be provided",
             "requirement": "optional"
           }
         },
         "GetLiveStream": {
           "Stream": {
             "description_cn": "业务直播间标识，使用创建直播间时返回的 Stream。",
-            "description_en": "GenLive Stream",
+            "description_en": "Business live room identifier, use the Stream returned when creating the live room.",
             "example_cn": "studio_01",
-            "example_en": "room_001",
+            "example_en": "studio_01",
             "requirement": "required"
           }
         },
         "GetMaterial": {
           "ImageVariant": {
             "description_cn": "指定图片版本，公开取值为 original。",
+            "description_en": "Specify the image version. The public value is original.",
             "example_cn": "original",
+            "example_en": "original",
             "requirement": "optional"
           },
           "IncludeImage": {
             "description_cn": "是否返回可用的图片访问地址及其到期时间。",
+            "description_en": "Whether to return the available image access URL and its expiration time.",
             "example_cn": "true",
+            "example_en": "true",
             "requirement": "optional"
           },
           "MaterialID": {
             "description_cn": "素材 ID，使用申请上传时返回的标识。",
-            "description_en": "GenLive MaterialID",
+            "description_en": "Material ID, returned when you apply for upload.",
             "example_cn": "mat_wukong01",
+            "example_en": "mat_wukong01",
             "requirement": "required"
           },
           "Model": {
             "description_cn": "模型标识，使用 flowverse。",
-            "description_en": "GenLive Model",
+            "description_en": "Model identifier. Use flowverse.",
             "example_cn": "flowverse",
-            "example_en": "Flowverse",
+            "example_en": "flowverse",
             "requirement": "required"
           }
         },
         "GetTemplate": {
           "IncludeImage": {
             "description_cn": "是否返回可用的图片访问地址及其到期时间。",
+            "description_en": "Whether to return the available image access URL and its expiration time.",
             "example_cn": "true",
+            "example_en": "true",
             "requirement": "optional"
           },
           "Model": {
             "description_cn": "模型标识，使用 flowverse。",
-            "description_en": "GenLive Model",
+            "description_en": "Model identifier. Use flowverse.",
             "example_cn": "flowverse",
-            "example_en": "Flowverse",
+            "example_en": "flowverse",
             "requirement": "required"
           },
           "PresetName": {
             "description_cn": "模板标识，使用创建模板时返回的 PresetName。",
-            "description_en": "GenLive PresetName",
+            "description_en": "Template identifier. Use the PresetName returned when creating the template.",
             "example_cn": "cos_wukong",
+            "example_en": "cos_wukong",
             "requirement": "required"
           },
           "Scope": {
             "description_cn": "模板归属范围，account 为账号模板，public 为公共模板。",
-            "description_en": "GenLive Scope",
+            "description_en": "Template scope. account means account template; public means public template.",
             "example_cn": "account",
+            "example_en": "account",
             "requirement": "optional"
           },
           "Type": {
             "description_cn": "模板类型，支持 gift_preset 和 cosplay_preset。",
-            "description_en": "GenLive Type",
+            "description_en": "Template type. Supports gift_preset and cosplay_preset.",
             "example_cn": "cosplay_preset",
+            "example_en": "cosplay_preset",
             "requirement": "required"
           }
         },
         "GetUserDefaultConfig": {
           "Region": {
             "description_cn": "业务地域，示例为 cn-north-1。",
-            "description_en": "GenLive business resource region.",
+            "description_en": "Service region, example: cn-north-1",
             "example_cn": "cn-north-1",
-            "example_en": "cn-beijing",
+            "example_en": "cn-north-1",
             "requirement": "required"
           }
         },
         "ListGenTasks": {
           "EffectType": {
             "description_cn": "效果类型，支持 gift_preset 和 cosplay_preset。指定 Stream 时还可用 prompt 筛选自定义效果。",
-            "description_en": "GenLive EffectType",
+            "description_en": "Effect type. Supports gift_preset and cosplay_preset. When Stream is specified, you can also use prompt to filter custom effects.",
             "example_cn": "gift_preset",
+            "example_en": "gift_preset",
             "requirement": "optional"
           },
           "EndTime": {
             "description_cn": "筛选结束时间，Unix 毫秒时间戳。",
-            "description_en": "GenLive EndTime",
+            "description_en": "End time for filtering, Unix millisecond timestamp.",
             "example_cn": "1795737600000",
+            "example_en": "1795737600000",
             "requirement": "optional"
           },
           "Keyword": {
             "description_cn": "仅在指定 Stream 时可用的搜索关键词，最多 128 个字符。",
-            "description_en": "GenLive Keyword",
+            "description_en": "Search keywords available only when Stream is specified, up to 128 characters.",
             "example_cn": "studio",
+            "example_en": "studio",
             "requirement": "optional"
           },
           "Model": {
             "description_cn": "模型标识，使用 flowverse。",
-            "description_en": "GenLive Model",
+            "description_en": "Model identifier. Use flowverse.",
             "example_cn": "flowverse",
-            "example_en": "Flowverse",
+            "example_en": "flowverse",
             "requirement": "required"
           },
           "PageNum": {
             "description_cn": "页码，从 1 开始。",
-            "description_en": "GenLive PageNum",
+            "description_en": "Page number, starting from 1.",
             "example_cn": "1",
+            "example_en": "1",
             "requirement": "optional"
           },
           "PageSize": {
             "description_cn": "每页记录数，取值 1 至 100。",
-            "description_en": "GenLive PageSize",
+            "description_en": "Records per page, value range 1 to 100.",
             "example_cn": "20",
+            "example_en": "20",
             "requirement": "optional"
           },
           "SourceMode": {
             "description_cn": "仅在指定 Stream 时可筛选接入方式，例如 genlive。",
-            "description_en": "GenLive SourceMode",
+            "description_en": "Access mode filter available only when Stream is specified, for example, genlive.",
             "example_cn": "genlive",
+            "example_en": "genlive",
             "requirement": "optional"
           },
           "StartTime": {
             "description_cn": "筛选起始时间，Unix 毫秒时间戳。",
-            "description_en": "GenLive StartTime",
+            "description_en": "Start time for filtering, Unix millisecond timestamp.",
             "example_cn": "1795734000000",
+            "example_en": "1795734000000",
             "requirement": "optional"
           },
           "Status": {
             "description_cn": "任务状态，例如 prepare、running、done 或 error。",
-            "description_en": "GenLive Status",
+            "description_en": "Task status, such as prepare, running, done, or error.",
             "example_cn": "running",
+            "example_en": "running",
             "requirement": "optional"
           },
           "Stream": {
             "description_cn": "业务直播间标识，使用创建直播间时返回的 Stream。",
+            "description_en": "Business live room identifier. Use the Stream returned when creating the live room.",
             "example_cn": "studio_01",
+            "example_en": "studio_01",
             "requirement": "optional"
           },
           "TaskID": {
             "description_cn": "按任务 ID 筛选提交记录，与 Stream 互斥。",
+            "description_en": "Filter submission records by task ID. Mutually exclusive with Stream.",
             "requirement": "optional"
           }
         },
         "ListLiveStreams": {
           "EndTime": {
             "description_cn": "筛选结束时间，Unix 毫秒时间戳。",
-            "description_en": "GenLive EndTime",
+            "description_en": "Filter end time, Unix millisecond timestamp.",
             "example_cn": "1795737600000",
+            "example_en": "1795737600000",
             "requirement": "optional"
           },
           "PageNum": {
             "description_cn": "页码，从 1 开始。",
-            "description_en": "GenLive PageNum",
+            "description_en": "Page number, starting from 1.",
             "example_cn": "1",
+            "example_en": "1",
             "requirement": "optional"
           },
           "PageSize": {
             "description_cn": "每页记录数，取值 1 至 100。",
-            "description_en": "GenLive PageSize",
+            "description_en": "Records per page, range: 1 to 100.",
             "example_cn": "20",
+            "example_en": "20",
             "requirement": "optional"
           },
           "StartTime": {
             "description_cn": "筛选起始时间，Unix 毫秒时间戳。",
-            "description_en": "GenLive StartTime",
+            "description_en": "Filter start time, Unix millisecond timestamp.",
             "example_cn": "1795734000000",
+            "example_en": "1795734000000",
             "requirement": "optional"
           },
           "Status": {
             "description_cn": "直播间状态，idle 表示未直播，live 表示直播中，disabled 表示已禁用。",
-            "description_en": "GenLive Status",
+            "description_en": "Live room status: idle means not live, live means streaming, disabled means disabled.",
             "example_cn": "live",
+            "example_en": "live",
             "requirement": "optional"
           },
           "StreamName": {
             "description_cn": "按业务直播间标识进行模糊匹配。",
-            "description_en": "GenLive StreamName",
+            "description_en": "Fuzzy match by business live room identifier.",
             "example_cn": "studio",
+            "example_en": "studio",
             "requirement": "optional"
           }
         },
         "ListTemplates": {
           "IncludeImage": {
             "description_cn": "是否返回可用的图片访问地址及其到期时间。",
+            "description_en": "Whether to return the available image access URL and its expiration time.",
             "example_cn": "true",
+            "example_en": "true",
             "requirement": "optional"
           },
           "Keyword": {
             "description_cn": "按模板名称、标识或提示词搜索。",
+            "description_en": "Search by template name, identifier, or prompt.",
             "example_cn": "金甲",
+            "example_en": "Golden Armor",
             "requirement": "optional"
           },
           "Model": {
             "description_cn": "模型标识，使用 flowverse。",
-            "description_en": "GenLive Model ID",
+            "description_en": "Model identifier, use flowverse.",
             "example_cn": "flowverse",
+            "example_en": "flowverse",
             "requirement": "required"
           },
           "Name": {
             "description_cn": "按模板显示名称进行模糊匹配。",
-            "description_en": "Filter by Template Name",
+            "description_en": "Fuzzy match by template display name.",
             "example_cn": "studio",
+            "example_en": "studio",
             "requirement": "optional"
           },
           "PageNumber": {
             "description_cn": "页码，从 1 开始。",
-            "description_en": "Page Number",
+            "description_en": "Page number, starting from 1.",
             "example_cn": "1",
+            "example_en": "1",
             "requirement": "optional"
           },
           "PageSize": {
             "description_cn": "每页记录数，取值 1 至 100。",
-            "description_en": "Templates Per Page",
+            "description_en": "Records per page, value from 1 to 100.",
             "example_cn": "20",
+            "example_en": "20",
             "requirement": "optional"
           },
           "Scope": {
             "description_cn": "归属范围，account 为账号模板，public 为公共模板，all 或省略表示全部。",
-            "description_en": "Filter by Template Scope",
+            "description_en": "Scope: account for account templates, public for public templates, all or omitted for all.",
             "example_cn": "account",
+            "example_en": "account",
             "requirement": "optional"
           },
           "Type": {
             "description_cn": "模板类型，支持 gift_preset 和 cosplay_preset。查询全部类型可传 all。",
-            "description_en": "Template Business Type",
+            "description_en": "Template type. Supports gift_preset and cosplay_preset. To query all types, use all.",
             "example_cn": "cosplay_preset",
+            "example_en": "cosplay_preset",
             "requirement": "required"
           }
         },
         "StopGenTask": {
           "PromptID": {
             "description_cn": "可选。仅当任务当前的提交 ID 与此值一致时才停止。",
+            "description_en": "Optional. The task will only be stopped if the current submission ID matches this value.",
             "example_cn": "prompt_example01",
+            "example_en": "prompt_example01",
             "requirement": "optional"
           },
           "TaskID": {
             "description_cn": "效果任务 ID。",
-            "description_en": "GenLive TaskID",
+            "description_en": "Effect task ID.",
             "example_cn": "task_example01",
+            "example_en": "task_example01",
             "requirement": "required"
           }
         },
@@ -247682,67 +248582,89 @@
         "UpdateGenTask": {
           "Prompt": {
             "description_cn": "完整效果参数。按 Type 提供文字、图片或模板标识。",
+            "description_en": "Complete effect parameters. Provide text, image, or template identifier according to Type.",
             "requirement": "required"
           },
           "Prompt.Duration": {
             "description_cn": "效果生效时长，单位为秒，取值 0 至 86400。0 表示持续生效。",
+            "description_en": "Effective duration, positive integer in seconds. If the template is omitted, the default duration is used. If the custom prompt is omitted, there is no time limit.",
             "example_cn": "30",
+            "example_en": "30",
             "requirement": "optional"
           },
           "Prompt.Image": {
             "description_cn": "图片效果 input_image 必填，数组中仅传一个已就绪的素材 ID。",
+            "description_en": "For image prompts, use the input_image material ID of an asset that is ready and approved under this account.",
             "example_cn": "[\"mat_wukong01\"]",
+            "example_en": "[\"mat_example01\"]",
             "requirement": "optional"
           },
           "Prompt.Refined": {
             "description_cn": "自定义效果是否开启精调。开启时 Text 与 V2VText 均必填，使用模板时省略。",
+            "description_en": "Enable refined mode for custom effects. When enabled, both Text and V2VText are required; omit when using a template.",
             "example_cn": "true",
+            "example_en": "true",
             "requirement": "optional"
           },
           "Prompt.Template": {
             "description_cn": "模板标识。使用模板效果时填写对应的 PresetName，同时省略 Text 和 Image。",
+            "description_en": "For template effects, enter the template name (PresetName).",
             "example_cn": "cos_wukong",
+            "example_en": "gold_cloud_jacket",
             "requirement": "optional"
           },
           "Prompt.TemplateScope": {
             "description_cn": "使用模板时指定归属范围，可选 account 或 public。",
+            "description_en": "Template search scope. account refers to account templates, public refers to public templates.",
             "example_cn": "account",
+            "example_en": "public",
             "requirement": "optional"
           },
           "Prompt.Text": {
             "description_cn": "自定义文字或图片效果必填的文字提示词，最多 500 个字符。",
+            "description_en": "Text prompt, up to 500 characters. input_text is required.",
             "example_cn": "把画面变成水彩风格",
+            "example_en": "Turn the image into a watercolor style",
             "requirement": "optional"
           },
           "Prompt.Type": {
             "description_cn": "效果类型，支持 input_text、input_image、gift_preset 和 cosplay_preset。",
+            "description_en": "Supports input_text, input_image, gift_preset, cosplay_preset.",
             "example_cn": "input_text",
+            "example_en": "input_text",
             "requirement": "required"
           },
           "Prompt.V2VText": {
             "description_cn": "精调模式下的视频提示词。Refined 为 true 时必填，最多 500 个字符。",
+            "description_en": "Video prompt in refined mode. Required when Refined is true, up to 500 characters.",
             "example_cn": "人物转身时，红色披风随动作向外展开",
+            "example_en": "When the character turns, the red cape spreads outward with the movement",
             "requirement": "optional"
           },
           "System": {
             "description_cn": "效果系统配置，可设置转场开关。",
+            "description_en": "Effect system configuration, which allows setting the transition switch.",
             "requirement": "optional"
           },
           "System.FVFadeEnable": {
             "description_cn": "是否启用效果切换时的转场。",
+            "description_en": "Enable transition when switching effects",
             "example_cn": "true",
+            "example_en": "true",
             "requirement": "optional"
           },
           "TaskID": {
             "description_cn": "效果任务 ID。",
+            "description_en": "Effect task ID.",
             "example_cn": "task_example01",
+            "example_en": "task_example01",
             "requirement": "required"
           }
         },
         "UpdateLiveStreamRelays": {
           "Relays": {
             "description_cn": "转推目标列表，最多 5 项。每项按 Type 提供 Url 或 ByteRTC。",
-            "description_en": "GenLive Relays",
+            "description_en": "Relay target list, up to 5 items. Provide Url or ByteRTC for each item according to Type.",
             "requirement": "required"
           },
           "Relays.ByteRTC": {
@@ -247794,69 +248716,81 @@
           },
           "Stream": {
             "description_cn": "业务直播间标识，使用创建直播间时返回的 Stream。",
-            "description_en": "GenLive Stream",
+            "description_en": "Business live room identifier. Use the Stream returned when creating the live room.",
             "example_cn": "studio_01",
-            "example_en": "room_001",
+            "example_en": "studio_01",
             "requirement": "required"
           }
         },
         "UpdateTemplate": {
           "Duration": {
             "description_cn": "效果生效时长，单位为秒，取值 0 至 86400。0 表示持续生效。",
+            "description_en": "Effect duration in seconds, range 0 to 86400. 0 means effect is permanent.",
             "example_cn": "60",
+            "example_en": "60",
             "requirement": "optional"
           },
           "MaterialID": {
             "description_cn": "已就绪图片的素材 ID。",
-            "description_en": "GenLive MaterialID",
+            "description_en": "Material ID of the ready image.",
             "example_cn": "mat_wukong01",
+            "example_en": "mat_wukong01",
             "requirement": "optional"
           },
           "Model": {
             "description_cn": "模型标识，使用 flowverse。",
-            "description_en": "GenLive Model",
+            "description_en": "Model identifier. Use flowverse.",
             "example_cn": "flowverse",
-            "example_en": "Flowverse",
+            "example_en": "flowverse",
             "requirement": "required"
           },
           "Name": {
             "description_cn": "模板显示名称。",
-            "description_en": "GenLive Name",
+            "description_en": "Template display name.",
             "example_cn": "金甲齐天大圣",
+            "example_en": "Golden Armor Monkey King",
             "requirement": "optional"
           },
           "PresetName": {
             "description_cn": "模板标识，使用创建模板时返回的 PresetName。",
-            "description_en": "GenLive PresetName",
+            "description_en": "Template identifier. Use the PresetName returned when creating the template.",
             "example_cn": "cos_wukong",
+            "example_en": "cos_wukong",
             "requirement": "required"
           },
           "PreviewID": {
             "description_cn": "与当前素材和提示词匹配的预览 ID。",
-            "description_en": "GenLive PreviewID",
+            "description_en": "Preview ID matching the current material and prompt.",
             "example_cn": "preview_wukong01",
+            "example_en": "preview_wukong01",
             "requirement": "optional"
           },
           "Prompt": {
             "description_cn": "生成效果使用的模板提示词。",
-            "description_en": "GenLive Prompt",
+            "description_en": "Template prompt used to generate the effect.",
             "example_cn": "把画面变成水彩风格",
+            "example_en": "Apply watercolor style to the image",
             "requirement": "optional"
           },
           "Refined": {
             "description_cn": "是否启用精调提示词。启用时需同时传入 V2VText。",
+            "description_en": "Enable refined prompt. If enabled, V2VText must also be provided.",
             "example_cn": "true",
+            "example_en": "true",
             "requirement": "optional"
           },
           "Type": {
             "description_cn": "模板类型，支持 gift_preset 和 cosplay_preset。",
-            "description_en": "GenLive Type",
+            "description_en": "Template type. Supports gift_preset and cosplay_preset.",
             "example_cn": "cosplay_preset",
+            "example_en": "cosplay_preset",
             "requirement": "required"
           },
           "V2VText": {
             "description_cn": "精调模式下的视频提示词。Refined 为 true 时必填，最多 500 个字符。",
+            "description_en": "Video prompt in refined mode. Required when Refined is true, up to 500 characters.",
             "example_cn": "保持画面稳定，突出水彩笔触",
+            "example_en": "Keep the image stable and highlight watercolor brushstrokes",
             "requirement": "optional"
           }
         }
@@ -293589,15 +294523,16 @@
         "DescribeDBAccounts": {
           "AccountName": {
             "description_cn": "账号名称。",
-            "description_en": "Account Name",
+            "description_en": "Account name.",
             "example_cn": "test_user",
             "example_en": "test_user",
             "requirement": "optional"
           },
           "InstanceId": {
             "description_cn": "实例 ID。",
-            "description_en": "Instance ID",
+            "description_en": "Instance ID.",
             "example_cn": "mssql-64504b******",
+            "example_en": "mssql-64504b******",
             "requirement": "required"
           },
           "PageNumber": {
@@ -293823,9 +294758,10 @@
         "DescribeInstanceAllowLists": {
           "InstanceId": {
             "description_cn": "实例 ID。\n您可以调用 [DescribeDBInstances](https://www.volcengine.com/docs/6899/174607) 接口查询目标地域下所有 SQL Server 实例的基本信息，包括实例 ID。",
-            "description_en": "Instance ID",
+            "description_en": "Instance ID.\nYou can call the [DescribeDBInstances](https://www.volcengine.com/docs/6899/174607) API to query basic information for all SQL Server instances in the target region, including instance IDs.",
             "example_cn": "mssql-04a9110****",
-            "requirement": "optional"
+            "example_en": "mssql-04a9110****",
+            "requirement": "required"
           },
           "RegionId": {
             "description_cn": "地域 ID。\n您可以调用 [DescribeRegions](https://www.volcengine.com/docs/6899/174602) 接口查看地域 ID。",
@@ -423244,7 +424180,7 @@
           },
           "NextToken": {
             "description_cn": "分页查询凭证，用于标记分页的位置。\n* 不填则从头开始查询。\n* 传入之前调用本API返回的`NextToken`，则从该次API调用标记分页的位置往后开始查询。",
-            "description_en": "Pagination token for paginated queries, used to mark the position of pagination.\n\n* If not provided, the query starts from the beginning.\n* If you pass in the `NextToken` returned from a previous call to this API, the query starts from the position marked by that API call.",
+            "description_en": "Pagination token used to mark the position in paginated queries\n* If not provided, the query starts from the beginning\n* If you pass in the `NextToken` returned by a previous call to this API, the query continues from the position marked by that API call",
             "example_cn": "caeba0bbb2be03f84eb48b699f0a****",
             "example_en": "caeba0bbb2be03f84eb48b699f0a****",
             "requirement": "optional"
@@ -423272,28 +424208,28 @@
           },
           "SecurityGroupIds": {
             "description_cn": "安全组的ID列表。\n* 参数 - N：表示安全组ID的序号，单次调用数量上限为100个。\n* 多个安全组用\u0026分隔。\n参数`SecurityGroupIds.N`和`SecurityGroupNames.N`二者不可同时传入。",
-            "description_en": "Security group ID list.\n\n* Parameter - N: Indicates the sequence number of the security group ID. The maximum number per call is 100.\n* Multiple security groups are separated by \u0026.\n\nParameters `SecurityGroupIds.N` and `SecurityGroupNames.N` cannot be passed at the same time.",
+            "description_en": "List of security group IDs\n* Parameter - N: Indicates the sequence number of the security group ID. The maximum number per call is 100\n* Use \u0026 to separate multiple security groups\nParameters `SecurityGroupIds.N` and `SecurityGroupNames.N` cannot be passed at the same time",
             "example_cn": "[\"sg-bp67acfmxazb4p****\"]",
             "example_en": "[\"sg-bp67acfmxazb4p****\"]",
             "requirement": "optional"
           },
           "SecurityGroupIds.N": {
             "description_cn": "安全组的ID列表。\n* 参数 - N：表示安全组ID的序号，单次调用数量上限为100个。\n* 多个安全组用\u0026分隔。\n参数`SecurityGroupIds.N`和`SecurityGroupNames.N`二者不可同时传入。",
-            "description_en": "Security group ID list.\n\n* Parameter - N: Indicates the sequence number of the security group ID. The maximum number per call is 100.\n* Multiple security groups are separated by \u0026.\n\nParameters `SecurityGroupIds.N` and `SecurityGroupNames.N` cannot be passed at the same time.",
+            "description_en": "List of security group IDs\n* Parameter - N: Indicates the sequence number of the security group ID. The maximum number per call is 100\n* Use \u0026 to separate multiple security groups\nParameters `SecurityGroupIds.N` and `SecurityGroupNames.N` cannot be passed at the same time",
             "example_cn": "[\"sg-bp67acfmxazb4p****\"]",
             "example_en": "[\"sg-bp67acfmxazb4p****\"]",
             "requirement": "optional"
           },
           "SecurityGroupNames": {
             "description_cn": "安全组名称列表。\n* 参数 - N：表示安全组名称的序号，单次调用数量上限为100个。\n* 多个安全组用\u0026分隔。\n参数`SecurityGroupIds.N`和`SecurityGroupNames.N`二者不可同时传入。",
-            "description_en": "Security group name list.\n\n* Parameter - N: Indicates the sequence number of the security group name. The maximum number per call is 100.\n* Multiple security groups are separated by \u0026.\n\nParameters `SecurityGroupIds.N` and `SecurityGroupNames.N` cannot be passed at the same time.",
+            "description_en": "Security group name list\n* Parameter - N: Indicates the sequence number of the security group name. The maximum number per call is 100\n* Use \u0026 to separate multiple security groups\nParameters `SecurityGroupIds.N` and `SecurityGroupNames.N` cannot be passed simultaneously",
             "example_cn": "[\"test-sg-1\"]",
             "example_en": "[\"test-sg-1\"]",
             "requirement": "optional"
           },
           "SecurityGroupNames.N": {
             "description_cn": "安全组名称列表。\n* 参数 - N：表示安全组名称的序号，单次调用数量上限为100个。\n* 多个安全组用\u0026分隔。\n参数`SecurityGroupIds.N`和`SecurityGroupNames.N`二者不可同时传入。",
-            "description_en": "Security group name list.\n\n* Parameter - N: Indicates the sequence number of the security group name. The maximum number per call is 100.\n* Multiple security groups are separated by \u0026.\n\nParameters `SecurityGroupIds.N` and `SecurityGroupNames.N` cannot be passed at the same time.",
+            "description_en": "Security group name list\n* Parameter - N: Indicates the sequence number of the security group name. The maximum number per call is 100\n* Use \u0026 to separate multiple security groups\nParameters `SecurityGroupIds.N` and `SecurityGroupNames.N` cannot be passed simultaneously",
             "example_cn": "[\"test-sg-1\"]",
             "example_en": "[\"test-sg-1\"]",
             "requirement": "optional"
