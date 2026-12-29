@@ -278,6 +278,9 @@ ve login -p dev -r cn-beijing
 
 # 登录时不自动打开浏览器
 ve login -p dev -r cn-beijing --no-browser
+
+# 只输出一个已带用户码的地址
+ve login -p dev -r cn-beijing --code-in-url
 ```
 
 参数说明：
@@ -286,6 +289,7 @@ ve login -p dev -r cn-beijing --no-browser
 --profile, -p: profile 名称，默认 default。
 --region, -r: 地域；未指定时会提示输入，直接回车使用 cn-beijing。
 --no-browser: 登录时不自动打开浏览器。
+--code-in-url: 把用户码放进验证地址，页面打开时已填好用户码。默认关闭。
 --endpoint-url: 登录服务地址，默认 https://signin.volcengine.com，通常无需修改。
 ```
 
@@ -294,6 +298,7 @@ ve login -p dev -r cn-beijing --no-browser
 - CLI 发起设备码授权，输出 `verification_uri` 和 `user_code`，并在你完成授权前持续轮询 Token。
 - 授权在打开该 URL 的任意设备上完成，所以本机、无图形界面的远程服务器和容器都用同一条命令。
 - CLI 默认尝试打开浏览器，但无论浏览器是否成功打开，终端都会显示 URL、用户码和有效期。
+- 加上 `--code-in-url` 后，终端输出的 URL 和浏览器打开的 URL 都通过 `user_code` 参数带上用户码，不用再手动输入。终端仍会显示用户码，确认授权前请核对页面上的用户码与终端一致。不加这个参数时输出不变。它可以和 `--no-browser` 一起用，适合由 Agent 或脚本把地址转给你的场景。
 - `--remote` 已废弃、不再出现在帮助里，且不产生任何效果。CLI 仅为命令行参数兼容而继续接受它，避免因未知参数直接失败；依赖旧版授权码提示或 stdin 输入的自动化脚本需要适配新的设备码流程。
 
 登录成功后，profile 会写为 `console-login` 模式，并记录 `login-session`。使用非 `default` profile 登录后，业务命令不会自动切换 profile，需要执行：
@@ -344,7 +349,7 @@ ve logout --all
 
 **没有图形界面的机器怎么登录？**
 
-SSO 和 Console Login 都使用 `--no-browser`。Console Login 执行 `ve login --no-browser`，在其他设备输入终端显示的用户码，CLI 会自动轮询授权结果。
+SSO 和 Console Login 都使用 `--no-browser`。Console Login 执行 `ve login --no-browser`，在其他设备输入终端显示的用户码，CLI 会自动轮询授权结果。加上 `--code-in-url` 可以只拿到一个已带用户码的地址。
 
 **Scopes 应该怎么填？**
 

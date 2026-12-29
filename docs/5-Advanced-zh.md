@@ -417,7 +417,7 @@ Console Login：
 ve login --profile dev --region cn-beijing --no-browser
 ```
 
-Console Login 统一使用设备码授权。加上 `--no-browser` 后，CLI 只输出验证地址和用户码，你在其他设备完成授权，CLI 自动轮询结果。
+Console Login 统一使用设备码授权。加上 `--no-browser` 后，CLI 只输出验证地址和用户码，你在其他设备完成授权，CLI 自动轮询结果。再加上 `--code-in-url`，可以只拿到一个已带用户码的地址。
 
 ### JSON body 报 `json format error` 怎么办？
 

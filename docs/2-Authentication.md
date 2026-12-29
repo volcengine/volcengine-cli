@@ -278,6 +278,9 @@ ve login -p dev -r cn-beijing
 
 # Log in without automatically opening a browser
 ve login -p dev -r cn-beijing --no-browser
+
+# Get a single URL that already carries the user code
+ve login -p dev -r cn-beijing --code-in-url
 ```
 
 Options:
@@ -286,6 +289,7 @@ Options:
 --profile, -p: Profile name. Defaults to default.
 --region, -r: Region. When omitted, the CLI prompts and uses cn-beijing if you press Enter.
 --no-browser: Do not automatically open a browser during login.
+--code-in-url: Put the user code in the verification URL, so the page opens with the code filled in. Off by default.
 --endpoint-url: Sign-in service endpoint. Defaults to https://signin.volcengine.com and normally does not need changes.
 ```
 
@@ -294,6 +298,7 @@ How login works:
 - The CLI starts a Device Authorization Grant, prints `verification_uri` and `user_code`, and polls the token endpoint until you finish authorizing.
 - Because authorization happens on whichever device opens the URL, the same command works on a laptop, a headless server, or inside a container.
 - The CLI tries to open a browser by default, but always prints the URL, user code, and expiry even when the browser opens successfully.
+- With `--code-in-url`, the printed URL and the one opened in the browser carry the user code as the `user_code` query parameter, so you do not type the code. The code is still printed: check that the page shows the same code before you confirm the authorization. Without this option the output is unchanged. It combines with `--no-browser`, which is useful when an agent or a script passes the URL on to you.
 - `--remote` is deprecated, hidden from help, and ignored. It remains accepted only for command-line compatibility, so invocations do not fail with an unknown-flag error. Scripts that automate the previous authorization-code prompts or stdin input must be updated for the device-code flow.
 
 After login, the profile is written as `console-login` mode with a `login-session`. Logging into a non-`default` profile does not switch active profile automatically:
@@ -344,7 +349,7 @@ The first `ve configure sso` already authorizes. Daily service commands reuse or
 
 **How do I log in on a machine without a graphical browser?**
 
-Use `--no-browser` for both SSO and Console Login. For Console Login, run `ve login --no-browser`, enter the printed user code on another device, and let the CLI poll for completion.
+Use `--no-browser` for both SSO and Console Login. For Console Login, run `ve login --no-browser`, enter the printed user code on another device, and let the CLI poll for completion. Add `--code-in-url` to get a single URL that already carries the user code.
 
 **What should I enter for Scopes?**
 

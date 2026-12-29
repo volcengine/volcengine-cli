@@ -75,18 +75,21 @@ Login uses the OAuth 2.0 Device Authorization Grant: the CLI prints a
 verification URL and a user code, then polls for the token until you finish
 authorizing on any device.
 
-Use --no-browser to skip opening the default browser.`: `登录火山引擎控制台，并在本地缓存临时 STS 凭证。
+Use --no-browser to skip opening the default browser.
+Use --code-in-url to get a single URL that already carries the user code.`: `登录火山引擎控制台，并在本地缓存临时 STS 凭证。
 
 登录统一使用 OAuth 2.0 设备码授权：CLI 会输出验证地址和用户码，
 并在你于任意设备完成授权前持续轮询令牌。
 
-可使用 --no-browser 禁止自动打开默认浏览器。`,
+可使用 --no-browser 禁止自动打开默认浏览器。
+可使用 --code-in-url 让输出的地址直接带上用户码，只需打开这一个地址。`,
 	"Configuration profile name":                                                                                  "配置档案名称",
 	"Region (prompts when omitted; empty input defaults to cn-beijing)":                                           "地域（省略时交互输入，直接回车默认使用 cn-beijing）",
 	"Deprecated: cross-device login is now the only mode":                                                         "已废弃：跨设备登录现已是唯一模式",
 	"Warning: --remote is deprecated and ignored; 've login' always uses cross-device device code authorization.": "警告：--remote 已废弃且不再生效，'ve login' 统一使用跨设备的设备码授权。",
 	"Please migrate to API %s using ve %s.":                                                                       "请迁移至 API %s，使用 ve %s。",
 	"%s API %s has been retired and is no longer available.":                                                      "%s API %s 已下线，不再提供调用。",
+	"Put the user code in the verification URL so the page opens with it filled in":                               "把用户码放进验证地址，打开页面时已自动填入",
 	"Do not automatically open the browser during login":                                                          "登录期间不自动打开浏览器",
 	"Override signin service endpoint URL":                                                                        "覆盖登录服务接入地址",
 	"Log out of Volcengine Console and clear cached credentials":                                                  "退出火山引擎控制台登录并清除缓存凭证",
@@ -132,6 +135,7 @@ Modes:
 	"Browser will not be automatically opened.":                                 "浏览器不会自动打开。",
 	"Open the following URL to authorize this device:":                          "请打开以下地址授权此设备：",
 	"Then enter the code:\n\n%s\n":                                              "然后输入以下用户码：\n\n%s\n",
+	"The page opens with the code filled in. Check that it shows:\n\n%s\n":      "页面打开时已填入用户码，请核对页面显示的是：\n\n%s\n",
 	"Alternatively, open the following URL to prefill the code:":                "也可以打开以下地址自动填入用户码：",
 	"This device code expires in %d seconds.\n":                                 "此设备码将在 %d 秒后过期。\n",
 	"Profile %q does not have an active login session. Nothing to do.\n":        "配置档案 %q 没有有效登录会话，无需操作。\n",

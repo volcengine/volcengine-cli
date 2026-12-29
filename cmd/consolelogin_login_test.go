@@ -18,7 +18,7 @@ import (
 
 func TestNewLoginCmdRegistersLoginFlags(t *testing.T) {
 	command := newLoginCmd()
-	for _, flag := range []string{"profile", "region", "no-browser", "remote", "endpoint-url"} {
+	for _, flag := range []string{"profile", "region", "no-browser", "code-in-url", "remote", "endpoint-url"} {
 		if command.Flags().Lookup(flag) == nil {
 			t.Fatalf("flag --%s was not registered", flag)
 		}
@@ -555,19 +555,314 @@ func TestConsoleLoginDeviceCodePersistsProfileAndCache(t *testing.T) {
 	}
 }
 
+func TestNewLoginCmdCodeInURLDefaultsToOff(t *testing.T) {
+	command := newLoginCmd()
+	if err := command.ParseFlags([]string{"--region", "cn-beijing"}); err != nil {
+		t.Fatalf("parsing flags returned error: %v", err)
+	}
+	codeInURL, err := command.Flags().GetBool("code-in-url")
+	if err != nil {
+		t.Fatalf("reading --code-in-url returned error: %v", err)
+	}
+	if codeInURL {
+		t.Fatal("--code-in-url must be off unless requested, so existing output stays unchanged")
+	}
+}
+
+func TestConsoleVerificationURLWithUserCode(t *testing.T) {
+	cases := []struct {
+		name            string
+		verificationURI string
+		userCode        string
+		want            string
+	}{
+		{
+			name:            "keeps the trace_id the signin service returns",
+			verificationURI: "https://signin.volcengine.com/authorize/oauth/device?trace_id=abc123",
+			userCode:        "AB1C-2D3E",
+			want:            "https://signin.volcengine.com/authorize/oauth/device?trace_id=abc123&user_code=AB1C-2D3E",
+		},
+		{
+			name:            "adds the query when there is none",
+			verificationURI: "https://example.com/device",
+			userCode:        "USER-CODE",
+			want:            "https://example.com/device?user_code=USER-CODE",
+		},
+		{
+			name:            "replaces a user_code already in the URL",
+			verificationURI: "https://example.com/device?user_code=OLD&trace_id=t",
+			userCode:        "NEW-CODE",
+			want:            "https://example.com/device?trace_id=t&user_code=NEW-CODE",
+		},
+		{
+			name:            "keeps the fragment after the query",
+			verificationURI: "https://example.com/device?trace_id=t#step",
+			userCode:        "USER-CODE",
+			want:            "https://example.com/device?trace_id=t&user_code=USER-CODE#step",
+		},
+		{
+			name:            "escapes characters that are not URL safe",
+			verificationURI: "https://example.com/device",
+			userCode:        "A B&C",
+			want:            "https://example.com/device?user_code=A+B%26C",
+		},
+		{
+			name:            "trims surrounding whitespace",
+			verificationURI: "  https://example.com/device  ",
+			userCode:        " USER-CODE ",
+			want:            "https://example.com/device?user_code=USER-CODE",
+		},
+		{
+			name:            "empty user code",
+			verificationURI: "https://example.com/device",
+			userCode:        "  ",
+			want:            "",
+		},
+		{
+			name:            "relative verification URI",
+			verificationURI: "/authorize/oauth/device?trace_id=t",
+			userCode:        "USER-CODE",
+			want:            "",
+		},
+		{
+			name:            "unparsable verification URI",
+			verificationURI: "https://example.com/%zz",
+			userCode:        "USER-CODE",
+			want:            "",
+		},
+		{
+			name:            "unparsable query",
+			verificationURI: "https://example.com/device?trace_id=%zz",
+			userCode:        "USER-CODE",
+			want:            "",
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := consoleVerificationURLWithUserCode(tc.verificationURI, tc.userCode)
+			if got != tc.want {
+				t.Fatalf("consoleVerificationURLWithUserCode(%q, %q) = %q, want %q", tc.verificationURI, tc.userCode, got, tc.want)
+			}
+		})
+	}
+}
+
+// runDeviceCodeAuthorizeForOutput runs deviceCodeAuthorize against a signin
+// server that answers with authResp and returns what was printed and which
+// URLs were handed to the browser.
+func runDeviceCodeAuthorizeForOutput(
+	t *testing.T,
+	login *ConsoleLogin,
+	authResp ConsoleDeviceAuthorizationResponse,
+) (string, []string) {
+	t.Helper()
+	server := newDeviceCodeServer(t, authResp)
+	defer server.Close()
+
+	var browserURLs []string
+	now := time.Unix(1000, 0)
+	restore := setConsoleDeviceAuthorizationHooks(
+		t,
+		func(gotURL string) error {
+			browserURLs = append(browserURLs, gotURL)
+			return nil
+		},
+		func(_ context.Context, wait time.Duration) error {
+			now = now.Add(wait)
+			return nil
+		},
+		func() time.Time { return now },
+	)
+	defer restore()
+
+	output := captureConsoleLoginStdout(t, func() {
+		client := NewConsoleOAuthClient(&ConsoleOAuthClientConfig{
+			EndpointURL: server.URL,
+			HTTPClient:  server.Client(),
+		})
+		if _, err := login.deviceCodeAuthorize(context.Background(), client); err != nil {
+			t.Fatalf("deviceCodeAuthorize returned error: %v", err)
+		}
+	})
+	return output, browserURLs
+}
+
+// The production signin service returns verification_uri with a trace_id and
+// no verification_uri_complete.
+func productionLikeDeviceAuthorization() ConsoleDeviceAuthorizationResponse {
+	return ConsoleDeviceAuthorizationResponse{
+		DeviceCode:      "device-code",
+		UserCode:        "AB1C-2D3E",
+		VerificationURI: "https://example.com/authorize/oauth/device?trace_id=abc123",
+		ExpiresIn:       300,
+		Interval:        5,
+	}
+}
+
+func TestDeviceCodeAuthorizeCodeInURLBuildsCompleteURL(t *testing.T) {
+	const wantURL = "https://example.com/authorize/oauth/device?trace_id=abc123&user_code=AB1C-2D3E"
+
+	output, browserURLs := runDeviceCodeAuthorizeForOutput(t, &ConsoleLogin{CodeInURL: true}, productionLikeDeviceAuthorization())
+
+	if len(browserURLs) != 1 || browserURLs[0] != wantURL {
+		t.Fatalf("browser URLs = %q, want [%q]", browserURLs, wantURL)
+	}
+	for _, expected := range []string{
+		"Open the following URL to authorize this device:",
+		"\n" + wantURL + "\n",
+		"The page opens with the code filled in. Check that it shows:\n\nAB1C-2D3E\n",
+		"300",
+	} {
+		if !strings.Contains(output, expected) {
+			t.Fatalf("output %q does not contain %q", output, expected)
+		}
+	}
+	for _, unexpected := range []string{
+		"Then enter the code:",
+		"Alternatively, open the following URL",
+		"device?trace_id=abc123\n",
+	} {
+		if strings.Contains(output, unexpected) {
+			t.Fatalf("output %q must not contain %q: --code-in-url prints one URL that carries the code", output, unexpected)
+		}
+	}
+}
+
+func TestDeviceCodeAuthorizeCodeInURLWithNoBrowser(t *testing.T) {
+	const wantURL = "https://example.com/authorize/oauth/device?trace_id=abc123&user_code=AB1C-2D3E"
+
+	output, browserURLs := runDeviceCodeAuthorizeForOutput(
+		t,
+		&ConsoleLogin{CodeInURL: true, NoBrowser: true},
+		productionLikeDeviceAuthorization(),
+	)
+
+	if len(browserURLs) != 0 {
+		t.Fatalf("browser URLs = %q, want none with --no-browser", browserURLs)
+	}
+	for _, expected := range []string{
+		"Browser will not be automatically opened.",
+		"\n" + wantURL + "\n",
+		"AB1C-2D3E",
+	} {
+		if !strings.Contains(output, expected) {
+			t.Fatalf("output %q does not contain %q", output, expected)
+		}
+	}
+}
+
+// When the signin service already returns verification_uri_complete, that URL
+// is authoritative: --code-in-url prints it instead of building its own.
+func TestDeviceCodeAuthorizeCodeInURLPrefersServerCompleteURL(t *testing.T) {
+	authResp := productionLikeDeviceAuthorization()
+	authResp.VerificationURIComplete = "https://example.com/authorize/oauth/device/complete?code=AB1C-2D3E"
+
+	output, browserURLs := runDeviceCodeAuthorizeForOutput(t, &ConsoleLogin{CodeInURL: true}, authResp)
+
+	if len(browserURLs) != 1 || browserURLs[0] != authResp.VerificationURIComplete {
+		t.Fatalf("browser URLs = %q, want [%q]", browserURLs, authResp.VerificationURIComplete)
+	}
+	if !strings.Contains(output, "\n"+authResp.VerificationURIComplete+"\n") {
+		t.Fatalf("output %q does not contain the server's verification_uri_complete", output)
+	}
+	if strings.Contains(output, "user_code=") {
+		t.Fatalf("output %q must not contain a URL built by the CLI", output)
+	}
+	if strings.Contains(output, "Then enter the code:") {
+		t.Fatalf("output %q must not ask the user to type the code", output)
+	}
+}
+
+// When the code cannot be put in the URL, login must still be completable:
+// the CLI falls back to printing the URL and the code separately.
+func TestDeviceCodeAuthorizeCodeInURLFallsBackWhenURLCannotBeBuilt(t *testing.T) {
+	authResp := productionLikeDeviceAuthorization()
+	authResp.VerificationURI = "example.com/device"
+
+	output, browserURLs := runDeviceCodeAuthorizeForOutput(t, &ConsoleLogin{CodeInURL: true}, authResp)
+
+	if len(browserURLs) != 1 || browserURLs[0] != "example.com/device" {
+		t.Fatalf("browser URLs = %q, want the verification URI as returned", browserURLs)
+	}
+	for _, expected := range []string{
+		"\nexample.com/device\n",
+		"Then enter the code:\n\nAB1C-2D3E\n",
+	} {
+		if !strings.Contains(output, expected) {
+			t.Fatalf("output %q does not contain %q", output, expected)
+		}
+	}
+	if strings.Contains(output, "The page opens with the code filled in.") {
+		t.Fatalf("output %q claims the code is filled in although the URL does not carry it", output)
+	}
+}
+
+// Without --code-in-url the output and the browser URL stay as released:
+// the code never appears in a URL unless the signin service put it there.
+func TestDeviceCodeAuthorizeWithoutCodeInURLKeepsCodeOutOfURL(t *testing.T) {
+	output, browserURLs := runDeviceCodeAuthorizeForOutput(t, &ConsoleLogin{}, productionLikeDeviceAuthorization())
+
+	const wantURL = "https://example.com/authorize/oauth/device?trace_id=abc123"
+	if len(browserURLs) != 1 || browserURLs[0] != wantURL {
+		t.Fatalf("browser URLs = %q, want [%q]", browserURLs, wantURL)
+	}
+	for _, expected := range []string{
+		"\n" + wantURL + "\n",
+		"Then enter the code:\n\nAB1C-2D3E\n",
+	} {
+		if !strings.Contains(output, expected) {
+			t.Fatalf("output %q does not contain %q", output, expected)
+		}
+	}
+	for _, unexpected := range []string{"user_code=", "The page opens with the code filled in."} {
+		if strings.Contains(output, unexpected) {
+			t.Fatalf("output %q must not contain %q", output, unexpected)
+		}
+	}
+}
+
+// Without --code-in-url, a verification_uri_complete from the signin service
+// is still offered as an alternative and opened in the browser, as released.
+func TestDeviceCodeAuthorizeWithoutCodeInURLKeepsServerCompleteURLAsAlternative(t *testing.T) {
+	authResp := productionLikeDeviceAuthorization()
+	authResp.VerificationURIComplete = authResp.VerificationURI + "&user_code=AB1C-2D3E"
+
+	output, browserURLs := runDeviceCodeAuthorizeForOutput(t, &ConsoleLogin{}, authResp)
+
+	if len(browserURLs) != 1 || browserURLs[0] != authResp.VerificationURIComplete {
+		t.Fatalf("browser URLs = %q, want [%q]", browserURLs, authResp.VerificationURIComplete)
+	}
+	for _, expected := range []string{
+		"\n" + authResp.VerificationURI + "\n",
+		"Then enter the code:\n\nAB1C-2D3E\n",
+		"Alternatively, open the following URL to prefill the code:\n\n" + authResp.VerificationURIComplete + "\n",
+	} {
+		if !strings.Contains(output, expected) {
+			t.Fatalf("output %q does not contain %q", output, expected)
+		}
+	}
+}
+
 func newSuccessfulDeviceCodeServer(t *testing.T) *httptest.Server {
+	t.Helper()
+	return newDeviceCodeServer(t, ConsoleDeviceAuthorizationResponse{
+		DeviceCode:              "device-code",
+		UserCode:                "USER-CODE",
+		VerificationURI:         "https://example.com/device",
+		VerificationURIComplete: "https://example.com/device?user_code=USER-CODE",
+		ExpiresIn:               300,
+		Interval:                5,
+	})
+}
+
+// newDeviceCodeServer answers device authorization with authResp and the first
+// token poll with a successful token response.
+func newDeviceCodeServer(t *testing.T, authResp ConsoleDeviceAuthorizationResponse) *httptest.Server {
 	t.Helper()
 	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case consoleDeviceAuthorizationPath:
-			_ = json.NewEncoder(w).Encode(ConsoleDeviceAuthorizationResponse{
-				DeviceCode:              "device-code",
-				UserCode:                "USER-CODE",
-				VerificationURI:         "https://example.com/device",
-				VerificationURIComplete: "https://example.com/device?user_code=USER-CODE",
-				ExpiresIn:               300,
-				Interval:                5,
-			})
+			_ = json.NewEncoder(w).Encode(authResp)
 		case consoleTokenPath:
 			_ = json.NewEncoder(w).Encode(ConsoleTokenResponse{
 				AccessToken:  `{"access_key_id":"ak","secret_access_key":"sk","session_token":"st"}`,

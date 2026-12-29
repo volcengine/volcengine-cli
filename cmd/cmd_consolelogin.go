@@ -25,7 +25,8 @@ Login uses the OAuth 2.0 Device Authorization Grant: the CLI prints a
 verification URL and a user code, then polls for the token until you finish
 authorizing on any device.
 
-Use --no-browser to skip opening the default browser.`),
+Use --no-browser to skip opening the default browser.
+Use --code-in-url to get a single URL that already carries the user code.`),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			warnDeprecatedRemoteFlag(cmd)
 			return login.Login()
@@ -39,6 +40,7 @@ Use --no-browser to skip opening the default browser.`),
 	cmd.Flags().StringVarP(&login.Region, "region", "r", "", tr("Region (prompts when omitted; empty input defaults to cn-beijing)"))
 	cmd.Flags().Bool("remote", false, tr("Deprecated: cross-device login is now the only mode"))
 	cmd.Flags().BoolVar(&login.NoBrowser, "no-browser", false, tr("Do not automatically open the browser during login"))
+	cmd.Flags().BoolVar(&login.CodeInURL, "code-in-url", false, tr("Put the user code in the verification URL so the page opens with it filled in"))
 	cmd.Flags().StringVar(&login.EndpointURL, "endpoint-url", "https://signin.volcengine.com", tr("Override signin service endpoint URL"))
 
 	// --remote shipped in released versions and is kept as a hidden no-op so
