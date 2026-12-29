@@ -65,33 +65,87 @@ func (m *module) searchDocuments(ctx context.Context, query string, options Sear
 	return result, nil
 }
 
+type fetchedDocumentPage struct {
+	requestID string
+	url       string
+	title     string
+	content   string
+	total     int
+	start     int
+	end       int
+	truncated bool
+}
+
 func (m *module) fetchDocument(ctx context.Context, cleanURL string, options FetchOptions, clientID string) (FetchResult, error) {
+	page, found, err := m.fetchDocumentPage(ctx, cleanURL, options.StartIndex, options.MaxLength, clientID, true)
+	if err != nil {
+		return FetchResult{}, err
+	}
+	if !found {
+		// The v1 service represented missing articles as an empty successful
+		// result. Preserve that CLI contract only for an explicit not_found.
+		return FetchResult{
+			RequestID:  page.requestID,
+			URL:        cleanURL,
+			HasContent: false,
+		}, nil
+	}
+
+	prefix := ""
+	if page.start > 0 && page.content != "" {
+		prefix, err = m.fetchDocumentPrefix(ctx, page.url, page.start, page.total, clientID)
+		if err != nil {
+			return FetchResult{}, err
+		}
+	}
+
+	remaining := page.total - page.end
+	content := cleanMarkdownPageWithPrefix(prefix, page.content)
+	result := FetchResult{
+		RequestID:           page.requestID,
+		Title:               page.title,
+		URL:                 page.url,
+		Content:             content,
+		StartIndex:          page.start,
+		RemainingCharacters: remaining,
+		HasMore:             page.truncated,
+		// total_length describes the whole article. A page past the end or a
+		// truncated leading page that cleans to empty does not mean the article
+		// has no content; only an un-truncated empty first page means no readable
+		// article content.
+		HasContent: page.total > 0 && (page.start > 0 || page.truncated || strings.TrimSpace(content) != ""),
+	}
+	if page.truncated {
+		next := page.end
+		result.NextStartIndex = &next
+	}
+	return result, nil
+}
+
+func (m *module) fetchDocumentPage(ctx context.Context, cleanURL string, startIndex, maxLength int, clientID string, allowNotFound bool) (fetchedDocumentPage, bool, error) {
 	payload := struct {
 		URL        string `json:"url"`
 		StartIndex int    `json:"start_index"`
 		MaxLength  int    `json:"max_length"`
 	}{
 		URL:        cleanURL,
-		StartIndex: options.StartIndex,
-		MaxLength:  options.MaxLength,
+		StartIndex: startIndex,
+		MaxLength:  maxLength,
 	}
 	var response v2FetchResponse
 	if err := m.postWithClientID(ctx, "fetch", payload, &response, clientID); err != nil {
 		var upstream *UpstreamError
-		if errors.As(err, &upstream) && upstream.HTTPStatus == http.StatusNotFound && upstream.Code == "not_found" {
-			// The v1 service represented missing articles as an empty successful
-			// result. Preserve that CLI contract only for an explicit not_found.
-			return FetchResult{
-				RequestID:  upstream.RequestID,
-				URL:        cleanURL,
-				HasContent: false,
-			}, nil
+		if allowNotFound && errors.As(err, &upstream) && upstream.HTTPStatus == http.StatusNotFound && upstream.Code == "not_found" {
+			return fetchedDocumentPage{
+				requestID: upstream.RequestID,
+				url:       cleanURL,
+			}, false, nil
 		}
-		return FetchResult{}, err
+		return fetchedDocumentPage{}, false, err
 	}
 	if response.Content == nil || response.TotalLength == nil || response.StartIndex == nil ||
 		response.EndIndex == nil || response.Truncated == nil {
-		return FetchResult{}, fmt.Errorf("documentation protocol error: fetch response is missing required fields")
+		return fetchedDocumentPage{}, false, fmt.Errorf("documentation protocol error: fetch response is missing required fields")
 	}
 
 	total := *response.TotalLength
@@ -99,44 +153,63 @@ func (m *module) fetchDocument(ctx context.Context, cleanURL string, options Fet
 	end := *response.EndIndex
 	truncated := *response.Truncated
 	if total < 0 || start < 0 || start > total || end < start || end > total {
-		return FetchResult{}, fmt.Errorf("documentation protocol error: invalid fetch range start=%d end=%d total=%d", start, end, total)
+		return fetchedDocumentPage{}, false, fmt.Errorf("documentation protocol error: invalid fetch range start=%d end=%d total=%d", start, end, total)
 	}
 	if truncated {
 		if end <= start || end >= total {
-			return FetchResult{}, fmt.Errorf("documentation protocol error: invalid continuation range start=%d end=%d total=%d", start, end, total)
+			return fetchedDocumentPage{}, false, fmt.Errorf("documentation protocol error: invalid continuation range start=%d end=%d total=%d", start, end, total)
 		}
 	} else if end != total {
-		return FetchResult{}, fmt.Errorf("documentation protocol error: truncated=false but end=%d total=%d", end, total)
+		return fetchedDocumentPage{}, false, fmt.Errorf("documentation protocol error: truncated=false but end=%d total=%d", end, total)
 	}
 
 	resultURL := cleanURL
 	if strings.TrimSpace(response.URL) != "" {
 		normalized, err := normalizeDocumentURL(response.URL)
 		if err != nil {
-			return FetchResult{}, fmt.Errorf("documentation protocol error: invalid response URL: %w", err)
+			return fetchedDocumentPage{}, false, fmt.Errorf("documentation protocol error: invalid response URL: %w", err)
 		}
 		resultURL = normalized
 	}
-	remaining := total - end
-	content := cleanMarkdownPage(*response.Content)
-	result := FetchResult{
-		RequestID:           response.RequestID,
-		Title:               response.Title,
-		URL:                 resultURL,
-		Content:             content,
-		StartIndex:          start,
-		RemainingCharacters: remaining,
-		HasMore:             truncated,
-		// total_length describes the whole article. A page past the end can be
-		// empty even though the article itself has content; an empty first page
-		// still means no readable article content.
-		HasContent: total > 0 && (start > 0 || strings.TrimSpace(content) != ""),
+	return fetchedDocumentPage{
+		requestID: response.RequestID,
+		url:       resultURL,
+		title:     response.Title,
+		content:   *response.Content,
+		total:     total,
+		start:     start,
+		end:       end,
+		truncated: truncated,
+	}, true, nil
+}
+
+// fetchDocumentPrefix retrieves the raw document text preceding a continuation
+// page so Markdown code fences and inline code spanning page boundaries are
+// recognized consistently across stateless CLI and MCP calls.
+func (m *module) fetchDocumentPrefix(ctx context.Context, cleanURL string, targetEnd, expectedTotal int, clientID string) (string, error) {
+	var prefix strings.Builder
+	for offset := 0; offset < targetEnd; {
+		chunkMax := targetEnd - offset
+		if chunkMax > MaxFetchLength {
+			chunkMax = MaxFetchLength
+		}
+		chunk, _, err := m.fetchDocumentPage(ctx, cleanURL, offset, chunkMax, clientID, false)
+		if err != nil {
+			return "", fmt.Errorf("fetch documentation prefix at %d: %w", offset, err)
+		}
+		if chunk.total != expectedTotal {
+			return "", fmt.Errorf("documentation protocol error: document length changed during pagination (%d != %d)", chunk.total, expectedTotal)
+		}
+		if chunk.start != offset || chunk.end <= offset || chunk.end > targetEnd {
+			return "", fmt.Errorf("documentation protocol error: invalid prefix range start=%d end=%d want_start=%d max_end=%d", chunk.start, chunk.end, offset, targetEnd)
+		}
+		prefix.WriteString(chunk.content)
+		offset = chunk.end
+		if !chunk.truncated && offset < targetEnd {
+			return "", fmt.Errorf("documentation protocol error: prefix ended early at %d before %d", offset, targetEnd)
+		}
 	}
-	if truncated {
-		next := end
-		result.NextStartIndex = &next
-	}
-	return result, nil
+	return prefix.String(), nil
 }
 
 func isNumericDocumentURL(cleanURL string) bool {

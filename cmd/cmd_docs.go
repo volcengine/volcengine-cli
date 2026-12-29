@@ -242,14 +242,20 @@ func fetchTextOutput(result docs.FetchResult) string {
 	}
 	output.WriteString(result.URL)
 	output.WriteString("\n\n")
-	if !result.HasContent {
+	hasContinuation := result.HasMore && result.NextStartIndex != nil
+	if !result.HasContent && !hasContinuation {
 		output.WriteString(tr("This URL has no specific article content."))
 		output.WriteByte('\n')
 		return output.String()
 	}
-	output.WriteString(strings.TrimSpace(result.Content))
-	if result.HasMore && result.NextStartIndex != nil {
-		fmt.Fprintf(&output, tr("\n\n[Continue] %d characters remain. Run fetch again with --start-index %d."), result.RemainingCharacters, *result.NextStartIndex)
+	trimmedContent := strings.TrimSpace(result.Content)
+	output.WriteString(trimmedContent)
+	if hasContinuation {
+		notice := fmt.Sprintf(tr("\n\n[Continue] %d characters remain. Run fetch again with --start-index %d."), result.RemainingCharacters, *result.NextStartIndex)
+		if trimmedContent == "" {
+			notice = strings.TrimLeft(notice, "\n")
+		}
+		output.WriteString(notice)
 	}
 	output.WriteByte('\n')
 	return output.String()

@@ -113,13 +113,19 @@ func TestSearchEmptyResultsReturnsNonNilDocuments(t *testing.T) {
 }
 
 func TestFetchSendsCleanURLAndServerPagination(t *testing.T) {
-	var gotPayload map[string]interface{}
+	var payloads []map[string]interface{}
 	server := httptest.NewServer(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		if request.URL.Path != "/fetch" {
 			t.Errorf("path = %s, want /fetch", request.URL.Path)
 		}
-		if err := json.NewDecoder(request.Body).Decode(&gotPayload); err != nil {
+		var payload map[string]interface{}
+		if err := json.NewDecoder(request.Body).Decode(&payload); err != nil {
 			t.Fatalf("decode request: %v", err)
+		}
+		payloads = append(payloads, payload)
+		if payload["start_index"] == float64(0) {
+			io.WriteString(writer, `{"request_id":"req-prefix","url":"https://www.volcengine.com/docs/tos/article","title":"文章","content":"甲","total_length":5,"start_index":0,"end_index":1,"truncated":true}`)
+			return
 		}
 		io.WriteString(writer, `{"request_id":"req-fetch","url":"https://www.volcengine.com/docs/tos/article","title":"文章","content":"<b>乙</b>丙","total_length":5,"start_index":1,"end_index":3,"truncated":true}`)
 	}))
@@ -138,8 +144,16 @@ func TestFetchSendsCleanURLAndServerPagination(t *testing.T) {
 		"start_index": float64(1),
 		"max_length":  float64(2),
 	}
-	if !reflect.DeepEqual(gotPayload, wantPayload) {
-		t.Fatalf("payload = %#v, want %#v", gotPayload, wantPayload)
+	if len(payloads) != 2 || !reflect.DeepEqual(payloads[0], wantPayload) {
+		t.Fatalf("payloads = %#v, want primary %#v", payloads, wantPayload)
+	}
+	wantPrefixPayload := map[string]interface{}{
+		"url":         "https://www.volcengine.com/docs/tos/article",
+		"start_index": float64(0),
+		"max_length":  float64(1),
+	}
+	if !reflect.DeepEqual(payloads[1], wantPrefixPayload) {
+		t.Fatalf("prefix payload = %#v, want %#v", payloads[1], wantPrefixPayload)
 	}
 	if result.Content != "乙丙" || result.RemainingCharacters != 2 || !result.HasMore || result.NextStartIndex == nil || *result.NextStartIndex != 3 {
 		t.Fatalf("pagination result = %#v", result)
