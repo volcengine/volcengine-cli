@@ -10,12 +10,12 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"regexp"
 	"strings"
 	"time"
 
 	"github.com/volcengine/volcengine-cli/internal/clientid"
 	"github.com/volcengine/volcengine-cli/util"
+	"golang.org/x/net/html"
 )
 
 const (
@@ -27,8 +27,6 @@ const (
 	DefaultFetchLength   = 5000
 	MaxFetchLength       = 30000
 )
-
-var htmlLineBreak = regexp.MustCompile(`(?i)<br\b[^>]*>`)
 
 // Module is the public documentation search interface used by the command
 // adapter. Authentication, profiles and regions are deliberately absent.
@@ -323,17 +321,18 @@ func cleanMarkdownText(input string, trimSpace bool) string {
 	}
 	cleaned := strings.ReplaceAll(input, "\r\n", "\n")
 	cleaned = strings.ReplaceAll(cleaned, "\r", "\n")
-	cleaned = replaceMarkdownLineBreaks(cleaned)
+	cleaned = cleanMarkdownSegments(cleaned)
 	if trimSpace {
 		return strings.TrimSpace(cleaned)
 	}
 	return cleaned
 }
 
-// replaceMarkdownLineBreaks keeps Markdown and angle-bracket literals intact.
-// v2 uses <br> inside table cells; replacing those tags with a space keeps list
-// items readable without introducing a newline that breaks the table row.
-func replaceMarkdownLineBreaks(input string) string {
+// cleanMarkdownSegments keeps Markdown, code and unknown angle-bracket literals
+// intact while removing presentational HTML outside code regions. v2 uses <br>
+// inside table cells; replacing those tags with a space keeps list items readable
+// without introducing a newline that breaks the table row.
+func cleanMarkdownSegments(input string) string {
 	var output strings.Builder
 	var ordinary strings.Builder
 	var fenceChar byte
@@ -343,7 +342,7 @@ func replaceMarkdownLineBreaks(input string) string {
 		if ordinary.Len() == 0 {
 			return
 		}
-		output.WriteString(replaceInlineCodeLineBreaks(ordinary.String()))
+		output.WriteString(cleanInlineCodeAndHTML(ordinary.String()))
 		ordinary.Reset()
 	}
 
@@ -400,17 +399,17 @@ func isMarkdownFenceClosing(line string, char byte, minimumLength int) bool {
 	return length >= minimumLength && strings.TrimSpace(trimmed[length:]) == ""
 }
 
-func replaceInlineCodeLineBreaks(input string) string {
+func cleanInlineCodeAndHTML(input string) string {
 	var output strings.Builder
 	for position := 0; position < len(input); {
 		if input[position] != '`' {
 			nextBacktick := strings.IndexByte(input[position:], '`')
 			if nextBacktick < 0 {
-				output.WriteString(htmlLineBreak.ReplaceAllString(input[position:], " "))
+				output.WriteString(cleanHTMLSegment(input[position:]))
 				break
 			}
 			nextBacktick += position
-			output.WriteString(htmlLineBreak.ReplaceAllString(input[position:nextBacktick], " "))
+			output.WriteString(cleanHTMLSegment(input[position:nextBacktick]))
 			position = nextBacktick
 			continue
 		}
@@ -427,6 +426,39 @@ func replaceInlineCodeLineBreaks(input string) string {
 		}
 		output.WriteString(input[position:codeEnd])
 		position = codeEnd
+	}
+	return output.String()
+}
+
+func cleanHTMLSegment(input string) string {
+	if input == "" {
+		return ""
+	}
+	tokenizer := html.NewTokenizer(strings.NewReader(input))
+	var output strings.Builder
+	for {
+		tokenType := tokenizer.Next()
+		if tokenType == html.ErrorToken {
+			break
+		}
+		switch tokenType {
+		case html.TextToken:
+			// Token.Data contains decoded entities such as &amp; and &lt;.
+			output.WriteString(tokenizer.Token().Data)
+		case html.StartTagToken, html.SelfClosingTagToken, html.EndTagToken:
+			raw := append([]byte(nil), tokenizer.Raw()...)
+			token := tokenizer.Token()
+			name := strings.ToLower(token.Data)
+			if token.DataAtom == 0 {
+				// Custom names and placeholders such as <bucket-name> are content,
+				// not known HTML elements. Preserve their original spelling.
+				output.Write(raw)
+				continue
+			}
+			if name == "br" && tokenType != html.EndTagToken {
+				output.WriteByte(' ')
+			}
+		}
 	}
 	return output.String()
 }
