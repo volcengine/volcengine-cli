@@ -391,10 +391,11 @@ func TestClientIDFailurePreventsBothRequests(t *testing.T) {
 	}
 }
 
-func TestCleanHTMLUsesParserDecodesEntitiesAndFoldsBlankLines(t *testing.T) {
-	input := "  <div>&lt;标题&gt;&amp;</div>\r\n\r\n \r\n\t\r\n正文  "
-	if got, want := cleanHTML(input), "<标题>&\n\n正文"; got != want {
-		t.Fatalf("cleanHTML = %q, want %q", got, want)
+func TestCleanMarkdownPreservesCodeAndPlaceholders(t *testing.T) {
+	input := "  ```go\r\nList<String> // <br>\r\n```\r\n\r\n| `T` | <bucket-name> |\r\n| --- |\r\n| first<br>second |  "
+	want := "```go\nList<String> // <br>\n```\n\n| `T` | <bucket-name> |\n| --- |\n| first second |"
+	if got := cleanMarkdown(input); got != want {
+		t.Fatalf("cleanMarkdown = %q, want %q", got, want)
 	}
 }
 

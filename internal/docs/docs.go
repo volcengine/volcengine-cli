@@ -16,7 +16,6 @@ import (
 
 	"github.com/volcengine/volcengine-cli/internal/clientid"
 	"github.com/volcengine/volcengine-cli/util"
-	"golang.org/x/net/html"
 )
 
 const (
@@ -29,7 +28,7 @@ const (
 	MaxFetchLength       = 30000
 )
 
-var excessBlankLines = regexp.MustCompile(`\n[ \t]*\n[ \t]*(?:\n[ \t]*)+`)
+var htmlLineBreak = regexp.MustCompile(`(?i)<br\b[^>]*>`)
 
 // Module is the public documentation search interface used by the command
 // adapter. Authentication, profiles and regions are deliberately absent.
@@ -308,51 +307,147 @@ func normalizeDocumentURL(raw string) (string, error) {
 	return parsed.String(), nil
 }
 
-func cleanHTML(input string) string {
-	return cleanHTMLText(input, true)
+func cleanMarkdown(input string) string {
+	return cleanMarkdownText(input, true)
 }
 
-// cleanHTMLPage preserves leading and trailing whitespace at page boundaries so
+// cleanMarkdownPage preserves leading and trailing whitespace at page boundaries so
 // adjacent v2 pages can be concatenated without losing separator characters.
-func cleanHTMLPage(input string) string {
-	return cleanHTMLText(input, false)
+func cleanMarkdownPage(input string) string {
+	return cleanMarkdownText(input, false)
 }
 
-func cleanHTMLText(input string, trimSpace bool) string {
+func cleanMarkdownText(input string, trimSpace bool) string {
 	if input == "" {
 		return ""
 	}
-	document, err := html.Parse(strings.NewReader(input))
-	if err != nil {
-		if trimSpace {
-			return strings.TrimSpace(input)
-		}
-		return input
-	}
-	var text strings.Builder
-	var walk func(*html.Node)
-	walk = func(node *html.Node) {
-		if node.Type == html.TextNode {
-			text.WriteString(node.Data)
-		}
-		if node.Type == html.ElementNode && node.Data == "br" {
-			// v2 returns Markdown with <br> inside table cells. A space keeps
-			// list items readable without introducing a newline that would break
-			// the surrounding Markdown table row.
-			text.WriteByte(' ')
-		}
-		for child := node.FirstChild; child != nil; child = child.NextSibling {
-			walk(child)
-		}
-	}
-	walk(document)
-	cleaned := strings.ReplaceAll(text.String(), "\r\n", "\n")
+	cleaned := strings.ReplaceAll(input, "\r\n", "\n")
 	cleaned = strings.ReplaceAll(cleaned, "\r", "\n")
-	cleaned = excessBlankLines.ReplaceAllString(cleaned, "\n\n")
+	cleaned = replaceMarkdownLineBreaks(cleaned)
 	if trimSpace {
 		return strings.TrimSpace(cleaned)
 	}
 	return cleaned
+}
+
+// replaceMarkdownLineBreaks keeps Markdown and angle-bracket literals intact.
+// v2 uses <br> inside table cells; replacing those tags with a space keeps list
+// items readable without introducing a newline that breaks the table row.
+func replaceMarkdownLineBreaks(input string) string {
+	var output strings.Builder
+	var ordinary strings.Builder
+	var fenceChar byte
+	var fenceLength int
+
+	flushOrdinary := func() {
+		if ordinary.Len() == 0 {
+			return
+		}
+		output.WriteString(replaceInlineCodeLineBreaks(ordinary.String()))
+		ordinary.Reset()
+	}
+
+	for _, line := range strings.SplitAfter(input, "\n") {
+		if line == "" {
+			continue
+		}
+		content := strings.TrimSuffix(line, "\n")
+		if fenceChar != 0 {
+			output.WriteString(line)
+			if isMarkdownFenceClosing(content, fenceChar, fenceLength) {
+				fenceChar = 0
+			}
+			continue
+		}
+		if char, length, ok := markdownFenceOpening(content); ok {
+			flushOrdinary()
+			fenceChar = char
+			fenceLength = length
+			output.WriteString(line)
+			continue
+		}
+		ordinary.WriteString(line)
+	}
+	flushOrdinary()
+	return output.String()
+}
+
+func markdownFenceOpening(line string) (byte, int, bool) {
+	trimmed := strings.TrimLeft(line, " \t")
+	if len(trimmed) < 3 || (trimmed[0] != '`' && trimmed[0] != '~') {
+		return 0, 0, false
+	}
+	char := trimmed[0]
+	length := 0
+	for length < len(trimmed) && trimmed[length] == char {
+		length++
+	}
+	if length < 3 {
+		return 0, 0, false
+	}
+	return char, length, true
+}
+
+func isMarkdownFenceClosing(line string, char byte, minimumLength int) bool {
+	trimmed := strings.TrimSpace(line)
+	if len(trimmed) < minimumLength || trimmed[0] != char {
+		return false
+	}
+	length := 0
+	for length < len(trimmed) && trimmed[length] == char {
+		length++
+	}
+	return length >= minimumLength && strings.TrimSpace(trimmed[length:]) == ""
+}
+
+func replaceInlineCodeLineBreaks(input string) string {
+	var output strings.Builder
+	for position := 0; position < len(input); {
+		if input[position] != '`' {
+			nextBacktick := strings.IndexByte(input[position:], '`')
+			if nextBacktick < 0 {
+				output.WriteString(htmlLineBreak.ReplaceAllString(input[position:], " "))
+				break
+			}
+			nextBacktick += position
+			output.WriteString(htmlLineBreak.ReplaceAllString(input[position:nextBacktick], " "))
+			position = nextBacktick
+			continue
+		}
+
+		runLength := 0
+		for position+runLength < len(input) && input[position+runLength] == '`' {
+			runLength++
+		}
+		codeEnd := findInlineCodeSpanEnd(input, position+runLength, runLength)
+		if codeEnd < 0 {
+			output.WriteString(input[position : position+runLength])
+			position += runLength
+			continue
+		}
+		output.WriteString(input[position:codeEnd])
+		position = codeEnd
+	}
+	return output.String()
+}
+
+func findInlineCodeSpanEnd(input string, start, runLength int) int {
+	for position := start; position < len(input); {
+		nextBacktick := strings.IndexByte(input[position:], '`')
+		if nextBacktick < 0 {
+			return -1
+		}
+		position += nextBacktick
+		length := 0
+		for position+length < len(input) && input[position+length] == '`' {
+			length++
+		}
+		if length == runLength {
+			return position + length
+		}
+		position += length
+	}
+	return -1
 }
 
 func truncateRunes(text string, limit int) string {

@@ -59,7 +59,7 @@ func (m *module) searchDocuments(ctx context.Context, query string, options Sear
 		result.Documents = append(result.Documents, SearchDocument{
 			Title:   document.Title,
 			URL:     document.URL,
-			Snippet: truncateRunes(cleanHTML(document.Context), options.SnippetLength),
+			Snippet: truncateRunes(cleanMarkdown(document.Context), options.SnippetLength),
 		})
 	}
 	return result, nil
@@ -118,7 +118,7 @@ func (m *module) fetchDocument(ctx context.Context, cleanURL string, options Fet
 		resultURL = normalized
 	}
 	remaining := total - end
-	content := cleanHTMLPage(*response.Content)
+	content := cleanMarkdownPage(*response.Content)
 	result := FetchResult{
 		RequestID:           response.RequestID,
 		Title:               response.Title,
