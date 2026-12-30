@@ -101,6 +101,10 @@ func newDocsSearchCommand(module docs.Module) *cobra.Command {
 	command.Flags().StringVar(&outputFormat, "output", "json", tr("Output format: json, text, yaml, or table"))
 	command.Flags().StringVar(&query, "query", "", tr("JMESPath expression applied before formatting"))
 	_ = command.Flags().MarkHidden("query")
+	// Accepted and silently ignored for backwards compatibility with callers
+	// passing the retired singular --service-code flag.
+	command.Flags().StringArray("service-code", nil, tr("Ignored for public documentation requests"))
+	_ = command.Flags().MarkHidden("service-code")
 	return command
 }
 
