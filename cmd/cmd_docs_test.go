@@ -9,16 +9,14 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/spf13/cobra"
 	"github.com/volcengine/volcengine-cli/internal/docs"
 )
 
-func TestDocsSearchCommandDefaultsAndRepeatedServiceCodes(t *testing.T) {
+func TestDocsSearchCommandDefaultsAndIgnoredSystemFlags(t *testing.T) {
 	fake := &fakeDocsModule{searchResult: docs.SearchResult{Documents: []docs.SearchDocument{}}}
 	stdout, stderr, err := executeDocsCommand(t, fake,
 		"search", "对象存储",
-		"--service-code", " tos ",
-		"--service-code", "",
-		"--service-code", "ecs",
 		"--profile", "missing-profile",
 		"--region", "moon-1",
 		"--endpoint", "ignored.example.com",
@@ -30,7 +28,6 @@ func TestDocsSearchCommandDefaultsAndRepeatedServiceCodes(t *testing.T) {
 	want := docs.SearchOptions{
 		Query:         "对象存储",
 		Limit:         docs.DefaultSearchLimit,
-		ServiceCodes:  []string{" tos ", "", "ecs"},
 		SnippetLength: docs.DefaultSnippetLength,
 	}
 	if !reflect.DeepEqual(fake.searchOptions, want) {
@@ -51,12 +48,72 @@ func TestDocsSearchCommandDefaultsAndRepeatedServiceCodes(t *testing.T) {
 	}
 }
 
+func TestDocsSearchSilentlyIgnoresLegacyServiceCodeFlag(t *testing.T) {
+	tests := []struct {
+		name string
+		args []string
+	}{
+		{
+			name: "single service-code",
+			args: []string{"search", "对象存储", "--service-code", "tos"},
+		},
+		{
+			name: "repeated and empty service-code",
+			args: []string{"search", "对象存储", "--service-code", "tos", "--service-code", "", "--service-code", "ecs", "--limit", "3"},
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			fake := &fakeDocsModule{searchResult: docs.SearchResult{Documents: []docs.SearchDocument{}}}
+			stdout, stderr, err := executeDocsCommand(t, fake, tc.args...)
+			if err != nil {
+				t.Fatalf("execute: %v; stderr=%s", err, stderr)
+			}
+			if stderr != "" {
+				t.Fatalf("expected empty stderr, got %q", stderr)
+			}
+			wantLimit := docs.DefaultSearchLimit
+			if tc.name == "repeated and empty service-code" {
+				wantLimit = 3
+			}
+			want := docs.SearchOptions{
+				Query:         "对象存储",
+				Limit:         wantLimit,
+				SnippetLength: docs.DefaultSnippetLength,
+			}
+			if !reflect.DeepEqual(fake.searchOptions, want) {
+				t.Fatalf("SearchOptions = %#v, want %#v", fake.searchOptions, want)
+			}
+			if fake.searchCalls != 1 || fake.fetchCalls != 0 {
+				t.Fatalf("calls: search=%d fetch=%d", fake.searchCalls, fake.fetchCalls)
+			}
+			if !strings.Contains(stdout, `"documents"`) {
+				t.Fatalf("unexpected stdout: %s", stdout)
+			}
+		})
+	}
+
+	t.Run("plural service-codes still rejected", func(t *testing.T) {
+		fake := &fakeDocsModule{}
+		stdout, _, err := executeDocsCommand(t, fake, "search", "TOS", "--service-codes", "tos")
+		if err == nil || !strings.Contains(err.Error(), "unknown flag: --service-codes") {
+			t.Fatalf("error = %v, want unknown flag: --service-codes", err)
+		}
+		if stdout != "" {
+			t.Fatalf("error path wrote stdout: %q", stdout)
+		}
+		if fake.searchCalls != 0 {
+			t.Fatalf("rejected flag triggered %d search calls", fake.searchCalls)
+		}
+	})
+}
+
 func TestDocsSearchTextGolden(t *testing.T) {
 	fake := &fakeDocsModule{searchResult: docs.SearchResult{
 		RequestID: "request-id-not-rendered-in-text",
 		Documents: []docs.SearchDocument{
-			{Title: "计费概述", URL: "https://docs.volcengine.com/docs/6349/78455", ServiceCodes: []string{"tos"}, Snippet: "第一段摘要"},
-			{Title: "", URL: "https://www.volcengine.com/docs/6349/2", ServiceCodes: []string{"tos", "billing"}, Snippet: "第二段摘要"},
+			{Title: "计费概述", URL: "https://docs.volcengine.com/docs/6349/78455", Snippet: "第一段摘要"},
+			{Title: "", URL: "https://www.volcengine.com/docs/6349/2", Snippet: "第二段摘要"},
 		},
 	}}
 	restore := setLanguageForTest(LanguageSimplifiedChinese)
@@ -67,7 +124,6 @@ func TestDocsSearchTextGolden(t *testing.T) {
 	}
 	want := `## 1. 计费概述
 https://docs.volcengine.com/docs/6349/78455
-ServiceCodes: tos
 
 第一段摘要
 
@@ -75,7 +131,6 @@ ServiceCodes: tos
 
 ## 2. 无标题
 https://www.volcengine.com/docs/6349/2
-ServiceCodes: tos, billing
 
 第二段摘要
 `
@@ -151,6 +206,59 @@ func TestDocsFetchEmptyContentText(t *testing.T) {
 	}
 }
 
+func TestDocsFetchEmptyPageWithContinuationText(t *testing.T) {
+	next := 120
+	tests := []struct {
+		name   string
+		result docs.FetchResult
+		want   string
+	}{
+		{
+			name: "empty content with HasContent true",
+			result: docs.FetchResult{
+				Title:               "表格页",
+				URL:                 "https://docs.volcengine.com/docs/tos/table",
+				Content:             "   ",
+				StartIndex:          0,
+				NextStartIndex:      &next,
+				RemainingCharacters: 400,
+				HasMore:             true,
+				HasContent:          true,
+			},
+			want: "# 表格页\nhttps://docs.volcengine.com/docs/tos/table\n\n【续读】还有 400 字。重新调用 fetch 并加参数 --start-index 120 继续读。\n",
+		},
+		{
+			name: "empty content with HasContent false and continuation",
+			result: docs.FetchResult{
+				URL:                 "https://docs.volcengine.com/docs/tos/table",
+				Content:             "",
+				StartIndex:          0,
+				NextStartIndex:      &next,
+				RemainingCharacters: 400,
+				HasMore:             true,
+				HasContent:          false,
+			},
+			want: "https://docs.volcengine.com/docs/tos/table\n\n【续读】还有 400 字。重新调用 fetch 并加参数 --start-index 120 继续读。\n",
+		},
+	}
+	restore := setLanguageForTest(LanguageSimplifiedChinese)
+	defer restore()
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got := fetchTextOutput(test.result)
+			if got != test.want {
+				t.Fatalf("fetchTextOutput = %q, want %q", got, test.want)
+			}
+			if strings.Contains(got, "该链接没有具体文章正文") {
+				t.Fatalf("unexpected no-content message in %q", got)
+			}
+			if strings.Contains(got, "\n\n\n") {
+				t.Fatalf("unexpected extra blank line before continuation notice: %q", got)
+			}
+		})
+	}
+}
+
 func TestDocsFetchStructuredOutputPinsPaginationFields(t *testing.T) {
 	fake := &fakeDocsModule{fetchResult: docs.FetchResult{
 		RequestID:  "request-id",
@@ -208,7 +316,7 @@ func TestDocsStructuredOutputFormats(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			fake := &fakeDocsModule{searchResult: docs.SearchResult{RequestID: "r", Documents: []docs.SearchDocument{{Title: "t", URL: "u", ServiceCodes: []string{}, Snippet: "s"}}}}
+			fake := &fakeDocsModule{searchResult: docs.SearchResult{RequestID: "r", Documents: []docs.SearchDocument{{Title: "t", URL: "u", Snippet: "s"}}}}
 			stdout, _, err := executeDocsCommand(t, fake, "search", "q", "--output", test.format)
 			if err != nil {
 				t.Fatalf("execute: %v", err)
@@ -262,21 +370,105 @@ func TestDocsModuleErrorsDoNotWriteStdout(t *testing.T) {
 
 func TestDocsHelpShowsInterfaceAndDefaults(t *testing.T) {
 	fake := &fakeDocsModule{}
-	stdout, _, err := executeDocsCommand(t, fake, "search", "--help")
-	if err != nil {
-		t.Fatalf("help: %v", err)
+	for _, tc := range []struct {
+		name        string
+		args        []string
+		wantSection string
+	}{
+		{
+			name: "default EN",
+			args: []string{"docs", "--help"},
+			wantSection: "Available Commands:\n" +
+				"  fetch       Fetch a Volcengine documentation article\n" +
+				"  search      Search Volcengine documentation\n\n" +
+				"Flags:",
+		},
+		{
+			name: "ZH",
+			args: []string{"docs", "--help", "--lang", "ZH"},
+			wantSection: "可用命令：\n" +
+				"  fetch       获取火山引擎文档正文\n" +
+				"  search      检索火山引擎文档\n\n" +
+				"参数：",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			resolvedArgs, language, err := resolveLanguage(tc.args, func(string) (string, bool) { return "", false })
+			if err != nil {
+				t.Fatalf("resolveLanguage(%v): %v", tc.args, err)
+			}
+			restore := setLanguageForTest(language)
+			defer restore()
+
+			root := &cobra.Command{Use: "ve"}
+			root.AddCommand(newDocsCommand(fake))
+			localizeHelpFlags(root)
+			var stdoutBuffer, stderrBuffer bytes.Buffer
+			root.SetOut(&stdoutBuffer)
+			root.SetErr(&stderrBuffer)
+			root.SetArgs(resolvedArgs)
+			if err := root.Execute(); err != nil {
+				t.Fatalf("docs help (%s): %v; stderr=%s", tc.name, err, stderrBuffer.String())
+			}
+			stdout := stdoutBuffer.String()
+			if !strings.Contains(stdout, tc.wantSection) {
+				t.Errorf("docs help (%s) missing expected Available Commands block:\nwant substring:\n%s\ngot:\n%s", tc.name, tc.wantSection, stdout)
+			}
+			if strings.Contains(stdout, "\n\n\n") {
+				t.Errorf("docs help (%s) contains extra blank line:\n%q", tc.name, stdout)
+			}
+			assertDocsHelpHidesCompatibilityFlags(t, stdout)
+		})
 	}
-	for _, expected := range []string{"docs search <text> [flags]", "--limit int", "(default 10)", "--service-code stringArray", "--snippet-length int", "--output string"} {
-		if !strings.Contains(stdout, expected) {
-			t.Errorf("help missing %q:\n%s", expected, stdout)
-		}
+
+	for _, tc := range []struct {
+		name string
+		args []string
+		want []string
+	}{
+		{
+			name: "search help EN",
+			args: []string{"docs", "search", "--help"},
+			want: []string{"ve docs search <text> [flags]", "--limit int", "(default 10)", "--snippet-length int", "--output string"},
+		},
+		{
+			name: "search help ZH",
+			args: []string{"docs", "search", "--help", "--lang", "ZH"},
+			want: []string{"ve docs search <text> [flags]", "--limit int", "--snippet-length int", "--output string", "参数："},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			resolvedArgs, language, err := resolveLanguage(tc.args, func(string) (string, bool) { return "", false })
+			if err != nil {
+				t.Fatalf("resolveLanguage(%v): %v", tc.args, err)
+			}
+			restore := setLanguageForTest(language)
+			defer restore()
+
+			root := &cobra.Command{Use: "ve"}
+			root.AddCommand(newDocsCommand(fake))
+			localizeHelpFlags(root)
+			var stdoutBuffer, stderrBuffer bytes.Buffer
+			root.SetOut(&stdoutBuffer)
+			root.SetErr(&stderrBuffer)
+			root.SetArgs(resolvedArgs)
+			if err := root.Execute(); err != nil {
+				t.Fatalf("search help (%s): %v; stderr=%s", tc.name, err, stderrBuffer.String())
+			}
+			stdout := stdoutBuffer.String()
+			for _, expected := range tc.want {
+				if !strings.Contains(stdout, expected) {
+					t.Errorf("%s missing %q:\n%s", tc.name, expected, stdout)
+				}
+			}
+			assertDocsHelpHidesCompatibilityFlags(t, stdout)
+		})
 	}
-	assertDocsHelpHidesCompatibilityFlags(t, stdout)
 	if fake.searchCalls != 0 {
 		t.Fatalf("help made %d search calls", fake.searchCalls)
 	}
 
-	stdout, _, err = executeDocsCommand(t, fake, "fetch", "--help")
+	stdout, _, err := executeDocsCommand(t, fake, "fetch", "--help")
 	if err != nil {
 		t.Fatalf("fetch help: %v", err)
 	}
@@ -293,7 +485,7 @@ func TestDocsHelpShowsInterfaceAndDefaults(t *testing.T) {
 
 func assertDocsHelpHidesCompatibilityFlags(t *testing.T, help string) {
 	t.Helper()
-	for _, forbidden := range []string{"--query", "Global Flags:", "--profile", "--region", "--endpoint", "--lang"} {
+	for _, forbidden := range []string{"--query", "Global Flags:", "--profile", "--region", "--endpoint", "--lang", "--service-code"} {
 		if strings.Contains(help, forbidden) {
 			t.Errorf("help unexpectedly exposes %q:\n%s", forbidden, help)
 		}

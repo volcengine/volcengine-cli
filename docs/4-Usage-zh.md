@@ -70,11 +70,11 @@ ve -v
 ## 搜索和获取公开文档
 
 ```shell
-ve docs search "对象存储快速入门" --service-code tos --limit 3
+ve docs search "对象存储快速入门" --limit 3
 ve docs fetch "https://www.volcengine.com/docs/6349/74830" --max-length 1000
 ```
 
-这两个命令无需登录。
+这两个命令无需登录。`--limit` 范围为 1–50，`--max-length` 范围为 1–30000；旧数字链接会自动解析为可读取的英文路径。
 
 ### 客户端标识
 

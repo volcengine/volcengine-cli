@@ -13,8 +13,8 @@
 所有 MCP Tool 都按官方 API 目录的方式标识一个 API：service code、API 版本和 action（例如 `iam`、`2021-08-01`、`CreateProject`）。`list_apis`、`get_api_parameters` 和 `call_api` 的 `service` 与 `version` 为必填，请原样使用 `search_api`、`list_services` 或 `list_apis` 返回的值。service code 不区分大小写。MCP Tool 不接受 `iam20210801` 这类 CLI 命令名。
 - `call_api`：每次 Tool 调用执行一个 CLI 支持的 API。火山引擎 IAM 对云凭证进行权限判断；本地 CLI 安全策略会在解析凭证和发送请求之前执行检查。
 - `run_script`（需显式开启，仅 stdio）：运行 Python 脚本编排多个 API 调用，支持循环、分支、分页、数据处理和有上限的并发。详见 [run_script](#run_script)。
-- `search_docs`：搜索公开的火山引擎文档，可按 service code 过滤，并返回标题、URL 和正文摘要。该工具无需云账号凭证。
-- `fetch_docs`：读取 `search_docs` 返回的火山引擎文档 URL，支持通过 Unicode 字符索引分段读取正文。该工具无需云账号凭证。
+- `search_docs`：搜索公开的火山引擎文档（`limit` 范围 1–50，默认 10），返回标题、URL 和正文摘要。该工具无需云账号凭证。
+- `fetch_docs`：读取 `search_docs` 返回的火山引擎文档 URL（旧数字文档 URL 会自动解析为英文 slug 路径），支持通过 Unicode 字符索引分段读取正文（`max_length` 范围 1–30000，默认 5000）；续读时传入返回的 `url` 并将 `start_index` 设为 `next_start_index`。该工具无需云账号凭证。
 
 ## 传输协议
 

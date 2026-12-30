@@ -56,8 +56,8 @@ func docsUsageTemplate() string {
 	return tr("Usage:") + `
   {{.UseLine}}{{if .HasAvailableSubCommands}}
 
-` + tr("Available Commands:") + `
-{{range .Commands}}{{if .IsAvailableCommand}}  {{rpad .Name .NamePadding }} {{.Short}}{{end}}{{end}}{{end}}{{if .HasAvailableLocalFlags}}
+` + tr("Available Commands:") + `{{range .Commands}}{{if .IsAvailableCommand}}
+  {{rpad .Name .NamePadding }} {{.Short}}{{end}}{{end}}{{end}}{{if .HasAvailableLocalFlags}}
 
 ` + tr("Flags:") + `
 {{.LocalFlags.FlagUsages | trimTrailingWhitespaces}}{{end}}{{if .HasAvailableSubCommands}}
@@ -69,7 +69,6 @@ func docsUsageTemplate() string {
 func newDocsSearchCommand(module docs.Module) *cobra.Command {
 	var (
 		limit         int
-		serviceCodes  []string
 		snippetLength int
 		outputFormat  string
 		query         string
@@ -89,7 +88,6 @@ func newDocsSearchCommand(module docs.Module) *cobra.Command {
 			result, err := module.Search(command.Context(), docs.SearchOptions{
 				Query:         args[0],
 				Limit:         limit,
-				ServiceCodes:  serviceCodes,
 				SnippetLength: snippetLength,
 			})
 			if err != nil {
@@ -98,12 +96,15 @@ func newDocsSearchCommand(module docs.Module) *cobra.Command {
 			return plan.render(result, searchTextOutput(result))
 		},
 	}
-	command.Flags().IntVar(&limit, "limit", docs.DefaultSearchLimit, tr("Maximum number of documents to return (positive integer)"))
-	command.Flags().StringArrayVar(&serviceCodes, "service-code", nil, tr("Filter by service code; repeat for multiple codes"))
+	command.Flags().IntVar(&limit, "limit", docs.DefaultSearchLimit, tr("Maximum number of documents to return (1-50)"))
 	command.Flags().IntVar(&snippetLength, "snippet-length", docs.DefaultSnippetLength, tr("Maximum Unicode characters per snippet (positive integer)"))
 	command.Flags().StringVar(&outputFormat, "output", "json", tr("Output format: json, text, yaml, or table"))
 	command.Flags().StringVar(&query, "query", "", tr("JMESPath expression applied before formatting"))
 	_ = command.Flags().MarkHidden("query")
+	// Accepted and silently ignored for backwards compatibility with callers
+	// passing the retired singular --service-code flag.
+	command.Flags().StringArray("service-code", nil, tr("Ignored for public documentation requests"))
+	_ = command.Flags().MarkHidden("service-code")
 	return command
 }
 
@@ -138,7 +139,7 @@ func newDocsFetchCommand(module docs.Module) *cobra.Command {
 		},
 	}
 	command.Flags().IntVar(&startIndex, "start-index", 0, tr("Zero-based Unicode character index at which to start"))
-	command.Flags().IntVar(&maxLength, "max-length", docs.DefaultFetchLength, tr("Maximum Unicode characters to return (positive integer)"))
+	command.Flags().IntVar(&maxLength, "max-length", docs.DefaultFetchLength, tr("Maximum Unicode characters to return (1-30000)"))
 	command.Flags().StringVar(&outputFormat, "output", "json", tr("Output format: json, text, or yaml"))
 	command.Flags().StringVar(&query, "query", "", tr("JMESPath expression applied before formatting"))
 	_ = command.Flags().MarkHidden("query")
@@ -233,7 +234,7 @@ func searchTextOutput(result docs.SearchResult) string {
 		if strings.TrimSpace(title) == "" {
 			title = tr("Untitled")
 		}
-		fmt.Fprintf(&output, "## %d. %s\n%s\nServiceCodes: %s\n\n%s\n", index+1, title, document.URL, strings.Join(document.ServiceCodes, ", "), document.Snippet)
+		fmt.Fprintf(&output, "## %d. %s\n%s\n\n%s\n", index+1, title, document.URL, document.Snippet)
 	}
 	return output.String()
 }
@@ -245,14 +246,20 @@ func fetchTextOutput(result docs.FetchResult) string {
 	}
 	output.WriteString(result.URL)
 	output.WriteString("\n\n")
-	if !result.HasContent {
+	hasContinuation := result.HasMore && result.NextStartIndex != nil
+	if !result.HasContent && !hasContinuation {
 		output.WriteString(tr("This URL has no specific article content."))
 		output.WriteByte('\n')
 		return output.String()
 	}
-	output.WriteString(result.Content)
-	if result.HasMore && result.NextStartIndex != nil {
-		fmt.Fprintf(&output, tr("\n\n[Continue] %d characters remain. Run fetch again with --start-index %d."), result.RemainingCharacters, *result.NextStartIndex)
+	trimmedContent := strings.TrimSpace(result.Content)
+	output.WriteString(trimmedContent)
+	if hasContinuation {
+		notice := fmt.Sprintf(tr("\n\n[Continue] %d characters remain. Run fetch again with --start-index %d."), result.RemainingCharacters, *result.NextStartIndex)
+		if trimmedContent == "" {
+			notice = strings.TrimLeft(notice, "\n")
+		}
+		output.WriteString(notice)
 	}
 	output.WriteByte('\n')
 	return output.String()
